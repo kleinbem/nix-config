@@ -72,12 +72,6 @@
       url = "github:homeassistant-ai/skills";
       flake = false;
     };
-    # Upstream Rust agent skills (rust-best-practices, rust-review, rust-port)
-    # from morganlinton/BeautifulRust; fanned out next to the kleinbem ones.
-    rust-skills = {
-      url = "github:morganlinton/BeautifulRust";
-      flake = false;
-    };
 
     # Modules & Configurations (Pulled from local submodules for speed)
     nix-hardware = {
