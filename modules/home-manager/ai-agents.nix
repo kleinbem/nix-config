@@ -157,11 +157,13 @@ let
   # kleinbem-fleet teaches any agent how this workspace is shaped; the deep
   # detail lives in each repo's AGENTS.md and in nix-config/docs/*.md.
   skillsRepo = inputs.kleinbem-skills;
-  # Plus the upstream Home Assistant skills (homeassistant-ai/skills, the
-  # ha-mcp authors' marketplace: skills/<skill>/SKILL.md at the repo root).
-  # They teach the agent HA automation/helper/dashboard conventions for the
-  # home-assistant MCP server (modules.mcp.homeAssistant).
-  haSkillsRepo = inputs.home-assistant-skills;
+  # Plus upstream skills repos using the root `skills/<skill>/SKILL.md` layout:
+  # Home Assistant (homeassistant-ai/skills) and Rust (morganlinton/BeautifulRust).
+  rootSkills =
+    repo:
+    lib.mapAttrs (skill: _: "${repo}/skills/${skill}") (
+      lib.filterAttrs (_: type: type == "directory") (builtins.readDir "${repo}/skills")
+    );
   skills =
     lib.concatMapAttrs (
       plugin: _:
@@ -175,9 +177,8 @@ let
         )
       )
     ) (builtins.readDir "${skillsRepo}/plugins")
-    // lib.mapAttrs (skill: _: "${haSkillsRepo}/skills/${skill}") (
-      lib.filterAttrs (_: type: type == "directory") (builtins.readDir "${haSkillsRepo}/skills")
-    );
+    // rootSkills inputs.home-assistant-skills
+    // rootSkills inputs.rust-skills;
 
   # Deep-merges declared keys into a JSON settings file (lists are replaced).
   # Reads comments, as Gemini CLI does (strip-json-comments). Exit 3 = nothing
