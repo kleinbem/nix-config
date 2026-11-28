@@ -3532,7 +3532,6 @@
         "nixvim": "nixvim",
         "nur": "nur",
         "revue": "revue_2",
-        "rust-skills": "rust-skills",
         "sops-nix": "sops-nix",
         "treefmt-nix": "treefmt-nix_8"
       }
@@ -3619,22 +3618,6 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "rust-skills": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794158470,
-        "narHash": "sha256-wXqdHFZ1BgdoVminLY0NvUAKwu1qLol+5bsAGWcggiU=",
-        "owner": "morganlinton",
-        "repo": "BeautifulRust",
-        "rev": "b9718436d77ee7bcf17cdcb6aa27628feb95d97a",
-        "type": "github"
-      },
-      "original": {
-        "owner": "morganlinton",
-        "repo": "BeautifulRust",
         "type": "github"
       }
     },
