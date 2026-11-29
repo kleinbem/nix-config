@@ -1,6 +1,7 @@
-# Nightly agy pass over coderabbit-steward status=real findings: picks at most
-# one repo per night, fixes verified findings in a fresh jj workspace, and opens
-# one tested Draft PR (never merges blindly overnight).
+# Nightly agy pass over coderabbit-steward findings: picks at most one repo per
+# night (preferring status=real, falling back to status=new), triages findings
+# against main in a fresh jj workspace, and opens one tested Draft PR (never
+# merges blindly overnight — the Draft PR is Martin's review gate).
 # Host-specific: requires the live ~/Develop/github.com/kleinbem checkouts,
 # YubiKey no-touch signing, and /run/secrets/cr_steward_cli_token.
 { config, pkgs, ... }:
@@ -23,36 +24,40 @@ let
 
     # Pass the bearer token via curl stdin config (-K -) so it never appears in
     # process arguments. Fail loudly on API/jq/gh errors instead of exiting 0.
-    findings_json=$(
-      printf 'header = "Authorization: Bearer %s"\n' "$(cat "${tokenFile}")" \
-        | "$CURL" -fsS -K - "$API/findings?status=real"
-    )
-    repos=$(printf '%s' "$findings_json" | "$JQ" -r '[.[].repo] | unique | .[]')
-
     target_repo=""
-    for repo in $repos; do
-      name="''${repo#*/}"
-      [ -d "${workspace}/$name" ] || continue
-      open_fix=$("$GH" pr list --repo "$repo" --state open --json headRefName \
-        --jq '[.[] | select(.headRefName | startswith("fix/cr-findings-"))] | length')
-      if [ "$open_fix" = "0" ]; then
-        target_repo="$repo"
-        break
-      fi
+    target_status=""
+    for status in real new; do
+      findings_json=$(
+        printf 'header = "Authorization: Bearer %s"\n' "$(cat "${tokenFile}")" \
+          | "$CURL" -fsS -K - "$API/findings?status=$status"
+      )
+      repos=$(printf '%s' "$findings_json" | "$JQ" -r '[.[].repo] | unique | .[]')
+
+      for repo in $repos; do
+        name="''${repo#*/}"
+        [ -d "${workspace}/$name" ] || continue
+        open_fix=$("$GH" pr list --repo "$repo" --state open --json headRefName \
+          --jq '[.[] | select(.headRefName | startswith("fix/cr-findings-"))] | length')
+        if [ "$open_fix" = "0" ]; then
+          target_repo="$repo"
+          target_status="$status"
+          break 2
+        fi
+      done
     done
 
     if [ -z "$target_repo" ]; then
-      echo "steward-findings: no eligible repo with status=real findings"
+      echo "steward-findings: no eligible repo with real or new findings"
       exit 0
     fi
 
     today="$(date -u +%Y-%m-%d)"
-    echo "steward-findings: selected $target_repo (status=real)"
+    echo "steward-findings: selected $target_repo (priority status=$target_status)"
 
     prompt="Load and follow the steward-findings skill. Work ONLY on repository $target_repo (workspace dir: ''${target_repo#*/}).
-    1. Fetch status=real findings for $target_repo from https://steward.kleinbem.dev/api/v1/findings?repo=$target_repo&status=real using /run/secrets/cr_steward_cli_token (cap at 8 findings in one focused batch; do not process raw status=new findings).
+    1. Fetch findings for $target_repo from https://steward.kleinbem.dev/api/v1/findings?repo=$target_repo using /run/secrets/cr_steward_cli_token (prioritize status=real, then status=new; cap at 8 findings in one focused batch).
     2. Claim a fresh jj workspace (just jj::ws-new ''${target_repo#*/} cr-findings-$today) and rebase onto main@origin.
-    3. Verify each finding against current main: mark any stale or invalid finding as false and any ambiguous design trade-off as needs-martin via PATCH /api/v1/findings/<id>.
+    3. Verify each finding against current main: mark false positives as false, ambiguous design trade-offs as needs-martin, and genuine bugs as real via PATCH /api/v1/findings/<id>.
     4. Fix the verified real issues minimally and run the repo's real test/check suite (cargo test + clippy, nix flake check, pytest, etc.).
     5. If at least one real issue was fixed and all checks pass, push bookmark fix/cr-findings-$today and open ONE Draft PR (gh pr create --draft --label cr-review) referencing the repo's cr-findings issue and listing each finding ID addressed. Do NOT arm auto-merge."
 
@@ -66,7 +71,7 @@ let
 in
 {
   systemd.user.services.steward-findings = {
-    Unit.Description = "Nightly agy draft fix PR for coderabbit-steward status=real findings";
+    Unit.Description = "Nightly agy triage and draft fix PR for coderabbit-steward findings";
     Service = {
       Type = "oneshot";
       WorkingDirectory = workspace;
