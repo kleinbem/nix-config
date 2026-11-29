@@ -24,7 +24,7 @@ jobs:
     steps:
       - name: Mint GitHub App installation token
         id: app-token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
@@ -39,7 +39,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Nix
-        uses: kleinbem/actions/nix-setup@7ec628296d5194e6e10031706387b992a10a1638 # v1.0.1
+        uses: kleinbem/actions/nix-setup@d5aec5d8fbed30867e0b2c1d781992844240ee1e # v1.10.0
         with:
           github-token: ${{ steps.app-token.outputs.token }}
 
@@ -48,7 +48,7 @@ jobs:
 
       - name: What this PR breaks
         id: holds
-        uses: kleinbem-dev/nix-detour/update@31a0e6f79d7d6082f1d47c16d25e2d4a2bd31dba # v0.4.0
+        uses: kleinbem-dev/nix-detour/update@92d9d15cdc8945903b261e69e2072acacc2108bd # v0.5.0
         with:
           token: ${{ steps.app-token.outputs.token }}
           directory: nix-config
@@ -64,7 +64,7 @@ jobs:
       # The first token has expired by now: the builds take hours.
       - name: Mint a token for the comment
         id: comment-token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
