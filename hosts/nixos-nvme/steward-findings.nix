@@ -55,7 +55,7 @@ let
     echo "steward-findings: selected $target_repo (priority status=$target_status)"
 
     prompt="Load and follow the steward-findings skill. Work ONLY on repository $target_repo (workspace dir: ''${target_repo#*/}).
-    1. Fetch findings for $target_repo from https://steward.kleinbem.dev/api/v1/findings?repo=$target_repo using /run/secrets/cr_steward_cli_token (prioritize status=real, then status=new; cap at 8 findings in one focused batch).
+    1. Fetch findings for $target_repo from https://steward.kleinbem.dev/api/v1/findings?repo=$target_repo&status=$target_status using /run/secrets/cr_steward_cli_token (cap at 8 findings in one focused batch).
     2. Claim a fresh jj workspace (just jj::ws-new ''${target_repo#*/} cr-findings-$today) and rebase onto main@origin.
     3. Verify each finding against current main: mark false positives as false, ambiguous design trade-offs as needs-martin, and genuine bugs as real via PATCH /api/v1/findings/<id>.
     4. Fix the verified real issues minimally and run the repo's real test/check suite (cargo test + clippy, nix flake check, pytest, etc.).
