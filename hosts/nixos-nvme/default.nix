@@ -258,6 +258,9 @@
       # Keeps the Obsidian vault self-maintaining (organize/distill-flag/
       # link-docs) instead of relying on manual `just os notes::*` runs.
       ./notes-maintenance.nix
+      # Nightly agy worker that triages coderabbit-steward findings and opens
+      # at most one tested Draft PR per night.
+      ./steward-findings.nix
     ];
   };
   home-manager.users.dhirujaan = import "${self}/users/dhirujaan/home.nix";
