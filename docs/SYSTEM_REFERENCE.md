@@ -12,7 +12,7 @@
 - **home-manager**: `54f903fd`
 - **sops-nix**: `d5abe5e5`
 - **devenv**: `8566ba53`
-- **nix-packages**: `e7ab14a4`
+- **nix-packages**: `2c7e542e`
 - **nix-hardware**: `fd76748f`
 - **nix-presets**: `326552e8`
 - **nix-devshells**: `ae052530`
