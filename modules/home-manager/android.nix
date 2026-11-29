@@ -295,6 +295,23 @@ let
       ${pkgs.scrcpy}/bin/scrcpy -s "''${SERIAL}" --max-fps 60 --video-bit-rate 16M --stay-awake "$@"
     }
 
+    cmd_webcam() {
+      check_device
+      if [ ! -e /dev/video10 ]; then
+        echo "Error: /dev/video10 not found (enable v4l2loopback / webcam module)." >&2
+        exit 1
+      fi
+      echo "Streaming Phone (''${SERIAL}) camera to /dev/video10 (DroidCam)..."
+      ${pkgs.scrcpy}/bin/scrcpy -s "''${SERIAL}" \
+        --v4l2-sink=/dev/video10 \
+        --video-source=camera \
+        --camera-facing=front \
+        --camera-size=1920x1080 \
+        --no-audio \
+        --no-playback \
+        "$@"
+    }
+
     cmd_devcheck() {
       check_device
       echo "Granting DevCheck elevated permissions..."
@@ -312,6 +329,7 @@ let
       shizuku) cmd_shizuku ;;
       install) shift; cmd_install "$@" ;;
       scrcpy) shift; cmd_scrcpy "$@" ;;
+      webcam) shift; cmd_webcam "$@" ;;
       devcheck) cmd_devcheck ;;
       help|--help|-h)
         echo "Usage: phone <command>"
@@ -320,6 +338,7 @@ let
         echo "  shizuku    - Verify or start the Shizuku privilege server"
         echo "  install    - Headless APK install from local file or package ID via apkeep"
         echo "  scrcpy     - Launch scrcpy screen mirror"
+        echo "  webcam     - Stream phone front camera to /dev/video10 (DroidCam)"
         echo "  devcheck   - Grant diagnostics permissions and launch DevCheck"
         ;;
       *)
