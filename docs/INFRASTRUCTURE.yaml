@@ -1088,12 +1088,14 @@ hosts:
       desktop:
       - bottles.enable
       - claude.enable
+      - cosmic.enable
       - gnome.enable
       - nixAppCenter.enable
       - omarchy.enable
       - sandboxedApps
       - sandboxedApps.enable
       - sandboxedApps.extraBindRw.lmstudio
+      - sway.enable
       machineId:
       - enabled
       monitoring:

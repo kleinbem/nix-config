@@ -29,6 +29,8 @@ in
   options.my.desktop = {
     gnome.enable = lib.mkEnableOption "Desktop Environment (GNOME 50)";
     omarchy.enable = lib.mkEnableOption "Omarchy Desktop Environment (Hyprland + QuickShell)";
+    cosmic.enable = lib.mkEnableOption "COSMIC Desktop Environment";
+    sway.enable = lib.mkEnableOption "Sway Wayland compositor";
   };
 
   imports = [
@@ -102,8 +104,9 @@ in
         )
       ];
 
-      # Same Secret portal in every session; the Hyprland and Sway defaults have none.
+      # Same Secret portal in every session; the COSMIC, Hyprland and Sway defaults have none.
       xdg.portal.config = {
+        cosmic."org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
         hyprland = {
           default = [
             "hyprland"
@@ -414,10 +417,13 @@ in
         };
 
         # Prevent mako (installed for other sessions) from D-Bus-activating under
-        # Hyprland/Omarchy where Quickshell's omarchy-notifications owns the layer.
+        # Hyprland/Omarchy or COSMIC where their own notification daemons own the layer.
         mako = {
           overrideStrategy = "asDropin";
-          unitConfig.ConditionEnvironment = "!HYPRLAND_INSTANCE_SIGNATURE";
+          unitConfig.ConditionEnvironment = [
+            "!HYPRLAND_INSTANCE_SIGNATURE"
+            "!XDG_CURRENT_DESKTOP=COSMIC"
+          ];
         };
       };
 
@@ -434,6 +440,30 @@ in
           };
         };
       };
+    })
+
+    # ==========================================
+    # DESKTOP (COSMIC)
+    # ==========================================
+    (lib.mkIf cfg.cosmic.enable {
+      services.desktopManager.cosmic.enable = true;
+
+      home-manager.users.${config.my.username}.xdg.configFile."cosmic/com.system76.CosmicTheme.Mode/v1/is_dark".text =
+        "true";
+    })
+
+    # ==========================================
+    # DESKTOP (SWAY)
+    # ==========================================
+    (lib.mkIf cfg.sway.enable {
+      programs.sway = {
+        enable = true;
+        wrapperFeatures.gtk = true;
+      };
+
+      environment.etc."sway/config.d/99-background.conf".text = ''
+        output * bg #000000 solid_color
+      '';
     })
   ];
 }

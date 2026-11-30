@@ -148,6 +148,8 @@
     desktop = {
       gnome.enable = true;
       omarchy.enable = true;
+      cosmic.enable = true;
+      sway.enable = true;
       nixAppCenter.enable = true;
       claude.enable = true;
       # Windows apps via Bottles (ntsync, 32-bit graphics; no gaming tweaks)
