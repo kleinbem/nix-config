@@ -94,8 +94,9 @@
       git-sign-nostr # NIP-GS commit/tag signing program using Nostr secp256k1 keys
       buzz-dev-mcp # Model Context Protocol (MCP) server for Buzz developers and AI coding agents
       buzz-agent # Minimal, unbreakable ACP-compliant autonomous AI agent for Buzz workspace
-      buzz-app # Buzz 1.0 desktop app (NixOS/nixpkgs#577918 via nix-packages' nixpkgs-prs pin)
+      buzz-app-preview # Buzz desktop app at the newest release tag, previews included (nix-packages; NixOS/nixpkgs#577918 stays at the stable release)
       berd # Berd desktop app for Goose agents (NixOS/nixpkgs#580616 via nix-packages' nixpkgs-prs pin)
+      google-colab-cli # Colab CLI for G4 GPU test runs (NixOS/nixpkgs#592096 via nix-packages' nixpkgs-prs pin)
 
       # RDP clients for mac-mini (`ssh -L 3389:localhost:3389 mac-mini`).
       # GNOME Connections hides errors; freerdp prints them, remmina is the GUI.
@@ -132,12 +133,14 @@
       enable = true;
       device = "/dev/disk/by-id/ata-WD_Red_SA500_2.5_2TB_2548TKD00121";
     };
-    deploy.autoUpgrade = {
+    deploy.comin = {
       enable = true;
       # CI builds this host's packages (build-nvme.yaml), the host only
-      # assembles the system; a missing package skips the cycle.
+      # assembles the system.
       requireCache = true;
       localAssembly = true;
+      # A desktop: switch only overnight, not under its user.
+      deployAt = "*-*-* 04..05:00/15";
     };
     # Claude Code's permission and auto-mode policy, as read-only managed
     # settings (modules/nixos/claude-code.nix).
@@ -145,6 +148,8 @@
     desktop = {
       gnome.enable = true;
       omarchy.enable = true;
+      cosmic.enable = true;
+      sway.enable = true;
       nixAppCenter.enable = true;
       claude.enable = true;
       # Windows apps via Bottles (ntsync, 32-bit graphics; no gaming tweaks)
@@ -256,6 +261,9 @@
       # Keeps the Obsidian vault self-maintaining (organize/distill-flag/
       # link-docs) instead of relying on manual `just os notes::*` runs.
       ./notes-maintenance.nix
+      # Nightly agy worker that triages coderabbit-steward findings and opens
+      # at most one tested Draft PR per night.
+      ./steward-findings.nix
     ];
   };
   home-manager.users.dhirujaan = import "${self}/users/dhirujaan/home.nix";

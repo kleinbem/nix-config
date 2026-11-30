@@ -269,7 +269,7 @@ let
     coderabbit-steward = {
       ip = "${myInventory.network.nodes.coderabbit-steward.ip}/24"; # nasbook
       hostDataDir = dataDir "coderabbit-steward";
-      mode = "observe";
+      mode = "full";
       trustAuthentikHeader = true;
       secretsFile = "/run/secrets/factory-dummy";
       privateKeyFile = "/run/secrets/factory-dummy";
