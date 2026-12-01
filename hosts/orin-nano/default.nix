@@ -168,7 +168,7 @@ in
                               if [ ! -e tools/include/uapi/asm-generic/int-ll64.h ] || ! grep -q '__u128' tools/include/uapi/asm-generic/int-ll64.h; then
                                 for f in tools/include/uapi/linux/types.h tools/include/linux/types.h; do
                                   if [ -e "$f" ] && ! grep -q '__u128' "$f"; then
-                                    awk '/#endif/{last=NR} {lines[NR]=$0} END{for(i=1;i<=NR;i++){if(i==last){print "#if defined(__SIZEOF_INT128__) && !defined(__TOOLS_HAVE_U128)"; print "#define __TOOLS_HAVE_U128 1"; print "typedef __signed__ __int128 __s128 __attribute__((aligned(16)));"; print "typedef unsigned __int128 __u128 __attribute__((aligned(16)));"; print "#endif"} print lines[i]}}' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+                                    awk '/#endif/{last=NR} {lines[NR]=$0} END{for(i=1;i<=NR;i++){if(i==last){print "#if !defined(__ASSEMBLY__) && defined(__SIZEOF_INT128__) && !defined(__TOOLS_HAVE_U128)"; print "#define __TOOLS_HAVE_U128 1"; print "typedef __signed__ __int128 __s128 __attribute__((aligned(16)));"; print "typedef unsigned __int128 __u128 __attribute__((aligned(16)));"; print "#endif"} print lines[i]}}' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
                                   fi
                                 done
                               fi
