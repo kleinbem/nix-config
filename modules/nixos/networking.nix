@@ -13,8 +13,8 @@ let
 
   vnc = config.my.services.netbird.vnc;
 
-  # The embedded VNC server needs client 0.84+. Drops out once nixpkgs catches up.
-  netbirdVnc =
+  # The embedded VNC server needs client 0.84+ (tracking: NixOS/nixpkgs#595954).
+  netbird084 =
     if lib.versionAtLeast pkgs.netbird.version "0.84" then
       pkgs.netbird
     else
@@ -28,6 +28,16 @@ let
         };
         vendorHash = "sha256-PVwfCc3U3Px1IYafpkoC9GRdurwFlysmokO7IQWxbiE=";
       };
+
+  # "New desktop" sessions get a hardcoded FHS PATH, where dbus-launch finds no session
+  # command on NixOS. --replace-fail flags the patch once upstream changes it.
+  netbirdVnc = netbird084.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      substituteInPlace client/vnc/server/virtual_x11.go --replace-fail \
+        '"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",' \
+        '"PATH=/run/wrappers/bin:/etc/profiles/per-user/" + vs.user.Username + "/bin:/run/current-system/sw/bin",'
+    '';
+  });
 in
 {
   options.my.services.netbird = {
@@ -88,14 +98,29 @@ in
       );
     };
 
-    # Read into config.json on every start, so no re-`netbird up` is needed (unlike the SSH flag).
-    services.netbird = lib.mkIf vnc.enable {
-      package = netbirdVnc;
-      clients.default.config = {
-        ServerVNCAllowed = true;
-        DisableVNCApproval = !vnc.requireApproval;
-      };
+    # Merged into config.json on every start, so no re-`netbird up` is needed (unlike the SSH
+    # flag). Written on every NetBird host: config.json keeps old values, so disabling must say false.
+    services.netbird = lib.mkMerge [
+      (lib.mkIf config.services.netbird.enable {
+        clients.default.config = {
+          ServerVNCAllowed = vnc.enable;
+          DisableVNCApproval = vnc.enable && !vnc.requireApproval;
+        };
+      })
+      (lib.mkIf vnc.enable { package = netbirdVnc; })
+    ];
+
+    # The daemon asks netbird-ui to approve each session; an older UI can't answer and every
+    # connection is denied after a timeout.
+    assertions = lib.optional (vnc.enable && vnc.requireApproval) {
+      assertion =
+        config.services.netbird.ui.enable
+        && lib.versionAtLeast config.services.netbird.ui.package.version "0.84";
+      message = "my.services.netbird.vnc.requireApproval needs netbird-ui >= 0.84 running on this host; set requireApproval = false on headless hosts.";
     };
+
+    # The session's PATH (patched above) is the system and user profiles, not the daemon's.
+    environment.systemPackages = lib.mkIf vnc.enable vnc.sessionPackages;
 
     # Keyboard and mouse input for console and virtual sessions.
     boot.kernelModules = lib.mkIf vnc.enable [ "uinput" ];
