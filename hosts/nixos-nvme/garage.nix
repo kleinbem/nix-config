@@ -6,30 +6,10 @@
   config,
   pkgs,
   lib,
-  inputs,
   secretFile,
   myInventory,
   ...
 }:
-let
-  # Authentik OIDC client secret for the garage-ui container, written to
-  # nix/per-container/garage-ui.yaml by `tf-apply` (oidc_apps in
-  # nix/infra/authentik.tf). Gated on the key existing: a declared but missing
-  # key freezes every secret on the host.
-  garageUiOidc = (import ../../lib/secrets.nix { inherit lib inputs; }).mkOidcSecret {
-    inherit config;
-    container = "garage-ui";
-  };
-  garageUiIp = myInventory.network.nodes.garage-ui.ip;
-
-  # garage-ui's read-only admin token (`just containers::garage-ui-token`),
-  # same file and same gating. Without it the UI gets no token at all and
-  # can't start: it never falls back to the full admin token.
-  garageUiTokenKey = "garage_ui_admin_token";
-  hasGarageUiToken =
-    builtins.pathExists garageUiOidc.sopsFile
-    && lib.hasInfix "\n${garageUiTokenKey}:" ("\n" + builtins.readFile garageUiOidc.sopsFile);
-in
 {
   # --- Secrets ------------------------------------------------------------
   # The RPC secret and admin token live in infra/terraform.yaml, not the
@@ -42,12 +22,6 @@ in
       garage_admin_token = {
         sopsFile = secretFile "infra/terraform.yaml";
       };
-    }
-    // lib.optionalAttrs garageUiOidc.hasSecret {
-      ${garageUiOidc.secretKey}.sopsFile = garageUiOidc.sopsFile;
-    }
-    // lib.optionalAttrs hasGarageUiToken {
-      ${garageUiTokenKey}.sopsFile = garageUiOidc.sopsFile;
     };
 
     # Rendered env file injected into the service (keeps secrets OUT of the
@@ -56,22 +30,12 @@ in
       GARAGE_RPC_SECRET=${config.sops.placeholder.garage_rpc_secret}
       GARAGE_ADMIN_TOKEN=${config.sops.placeholder.garage_admin_token}
     '';
-
-    # Bind-mounted into the garage-ui container (containers.nix).
-    templates."garage-ui.env".content =
-      lib.optionalString hasGarageUiToken ''
-        GARAGE_UI_GARAGE_ADMIN_TOKEN=${config.sops.placeholder.${garageUiTokenKey}}
-      ''
-      + lib.optionalString garageUiOidc.hasSecret ''
-        GARAGE_UI_AUTH_OIDC_CLIENT_SECRET=${config.sops.placeholder.${garageUiOidc.secretKey}}
-      '';
   };
 
-  # The garage-ui container reaches the S3 and admin APIs on the bridge
-  # address, and Gatus on core-pi probes /health on 3903.
+  # Caddy on core-pi proxies the web admin UI (garage-webadmin in
+  # inventory.nix) and Gatus probes /health, both on the admin port 3903.
   networking.firewall.extraInputRules = ''
-    iifname "${config.my.network.bridge}" ip saddr ${garageUiIp} tcp dport { 3900, 3903 } accept
-    ip saddr { ${myInventory.hosts.core-pi.ip}, ${myInventory.hosts.core-pi.netbirdIp}, ${myInventory.network.nodes.gatus.ip} } tcp dport 3903 accept comment "gatus garage health"
+    ip saddr { ${myInventory.hosts.core-pi.ip}, ${myInventory.hosts.core-pi.netbirdIp}, ${myInventory.network.nodes.gatus.ip} } tcp dport 3903 accept comment "caddy web admin, gatus garage health"
   '';
 
   # --- Storage dirs on /mnt/data, owned by a static garage user ---------------
@@ -133,7 +97,8 @@ in
   # --- The service ------------------------------------------------------------
   services.garage = {
     enable = true;
-    package = pkgs.garage_2; # v2.3.0 (pkgs.garage_1 is the old 1.3.x line)
+    # Built withWebAdmin: the UI is served on the admin port under /ui/.
+    package = pkgs.garage_2;
     environmentFile = config.sops.templates."garage.env".path;
 
     settings = {
@@ -161,10 +126,9 @@ in
         root_domain = ".s3.kleinbem.dev"; # vhost-style bucket addressing
       };
 
-      # All interfaces, like the S3 API, so the garage-ui container can reach
-      # it on the bridge IP; the firewall rule above admits only that
-      # container, and every call needs the admin token. (Binding the bridge
-      # IP itself would race cbr0 coming up at boot.)
+      # All interfaces, so Caddy on core-pi can reach the web admin; the
+      # firewall rule above admits only core-pi and Gatus, and every API call
+      # needs an admin token.
       admin.api_bind_addr = "[::]:3903";
       # Garage writes consistent sqlite snapshots itself; back those up instead of
       # stopping the S3 endpoint (backups/tofu-state buckets) during the job.

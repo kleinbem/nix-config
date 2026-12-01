@@ -241,13 +241,6 @@ let
       ip = "${myInventory.network.nodes.caido.ip}/24"; # nixos-nvme
       hostDataDir = dataDir "caido";
     };
-    garage-ui = {
-      ip = "${myInventory.network.nodes.garage-ui.ip}/24"; # nixos-nvme
-      hostDataDir = dataDir "garage-ui";
-      secretsFile = "/run/secrets/factory-dummy";
-      # Baked into the closure: the OIDC login block only exists when set here.
-      oidc.enable = true;
-    };
     revue = {
       ip = ip 52;
       hostDataDir = dataDir "revue";
@@ -356,7 +349,6 @@ in
     inputs.nix-presets.nixosModules.gatus
     inputs.nix-presets.nixosModules.dev-db
     inputs.nix-presets.nixosModules.caido
-    inputs.nix-presets.nixosModules.garage-ui
     inputs.nix-presets.nixosModules.qbittorrent
     inputs.nix-presets.nixosModules.miniflux
     inputs.nix-presets.nixosModules.revue
