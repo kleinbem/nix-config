@@ -507,7 +507,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 
 ### `my.services.netbird`
 
-- **Declared:** `nix-config/modules/nixos/networking.nix:33`
+- **Declared:** `nix-config/modules/nixos/networking.nix:43`
 - **Sub-options:** `allowServerSsh`, `vnc.enable`, `vnc.requireApproval`, `vnc.sessionPackages`
 - **Configured in:** `host:mac-mini`
 
