@@ -286,5 +286,15 @@ in
     "console=ttyTCU0,115200"
   ];
 
+  # nixpkgs' linuxHeaders declare arm64 UAPI fields as __u128, which the 6.8
+  # L4T kernel's tools/include lacks, so resolve_btfids fails to build.
+  # WORKAROUND(jetpack-nixos): upstream: anduril/jetpack-nixos#618
+  boot.kernelPatches = [
+    {
+      name = "tools-u128-typedef";
+      patch = ./0001-tools-linux-types.h-Add-128-bit-integer-types-for-arm.patch;
+    }
+  ];
+
   system.stateVersion = "25.11";
 }
