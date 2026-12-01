@@ -116,6 +116,17 @@ in
     desktop.gnome.enable = true;
     desktop.sandboxedApps.enable = true;
 
+    # Fallback to RDP from the NetBird Dashboard's browser viewer: "New desktop" opens
+    # an Openbox X session (Xvfb), "Current screen" shows the text console. Headless, so no approval.
+    services.netbird.vnc = {
+      enable = true;
+      requireApproval = false;
+      sessionPackages = [
+        pkgs.openbox
+        pkgs.xterm
+      ];
+    };
+
     # comin follows the production branch. requireCache keeps the 2011 Sandy
     # Bridge from ever compiling a closure locally.
     deploy = {

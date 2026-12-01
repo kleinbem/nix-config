@@ -638,6 +638,10 @@ hosts:
       network:
       - externalInterface
       services:
+      - netbird.vnc
+      - netbird.vnc.enable
+      - netbird.vnc.requireApproval
+      - netbird.vnc.sessionPackages
       - tang.enable
       virtualisation:
       - enable
@@ -2252,7 +2256,8 @@ modules_system:
   networking.nix:
     file: nix-config/modules/nixos/networking.nix
     purpose: NixOS system module.
-    declared_options: []
+    declared_options:
+    - my.services.netbird
   nix-app-center.nix:
     file: nix-config/modules/nixos/nix-app-center.nix
     purpose: NixOS system module.
