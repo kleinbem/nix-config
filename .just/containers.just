@@ -107,3 +107,17 @@ rollback name host="":
     else
         ssh -t "$TARGET" "sudo systemctl start 'update-container-rollback@{{ name }}.service' && echo '✅ Done on $TARGET. Active generation:' && sudo ls -l '/var/lib/machines/{{ name }}/current'"
     fi
+
+# Garage's web admin login (garage.kleinbem.dev) takes this token, never
+# GARAGE_ADMIN_TOKEN: the tofu bootstrap shares that one. Full scope, since the
+# UI manages buckets and keys; it expires, and a rerun revokes the previous one.
+#
+# Mint a Garage web admin login token (nixos-nvme)
+[group("Containers")]
+garage-webadmin-token expires="90d":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    NAME=garage-webadmin
+    old=$(sudo garage admin-token list | awk -v n="$NAME" 'NR > 1 && $3 == n { print $1 }')
+    sudo garage admin-token create -q --expires-in "{{ expires }}" "$NAME"
+    for id in $old; do sudo garage admin-token delete --yes "$id" >/dev/null; done

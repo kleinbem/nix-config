@@ -128,7 +128,7 @@
 
       # All interfaces, so Caddy on core-pi can reach the web admin; the
       # firewall rule above admits only core-pi, Caddy and Gatus, and every
-      # API call needs an admin token.
+      # API call needs an admin token (UI logins: `just containers::garage-webadmin-token`).
       admin.api_bind_addr = "[::]:3903";
       # Garage writes consistent sqlite snapshots itself; back those up instead of
       # stopping the S3 endpoint (backups/tofu-state buckets) during the job.
