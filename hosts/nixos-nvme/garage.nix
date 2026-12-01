@@ -35,7 +35,7 @@
   # Caddy on core-pi proxies the web admin UI (garage-webadmin in
   # inventory.nix) and Gatus probes /health, both on the admin port 3903.
   networking.firewall.extraInputRules = ''
-    ip saddr { ${myInventory.hosts.core-pi.ip}, ${myInventory.hosts.core-pi.netbirdIp}, ${myInventory.network.nodes.gatus.ip} } tcp dport 3903 accept comment "caddy web admin, gatus garage health"
+    ip saddr { ${myInventory.hosts.core-pi.ip}, ${myInventory.hosts.core-pi.netbirdIp}, ${myInventory.network.nodes.caddy.ip}, ${myInventory.network.nodes.gatus.ip} } tcp dport 3903 accept comment "caddy web admin, gatus garage health"
   '';
 
   # --- Storage dirs on /mnt/data, owned by a static garage user ---------------
