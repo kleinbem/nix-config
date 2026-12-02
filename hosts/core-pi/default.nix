@@ -299,8 +299,6 @@ in
     };
 
     firewall = {
-      # Open all ports that Caddy is proxying to allow external access
-      allowedTCPPorts = lib.unique caddyPortsList;
       interfaces."wt0".allowedTCPPorts = [ 22 ] ++ lib.unique caddyPortsList;
       interfaces."end0".allowedTCPPorts = [ 7654 ]; # Tang
       extraForwardRules = ''
