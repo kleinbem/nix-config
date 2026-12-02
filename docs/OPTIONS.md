@@ -6,7 +6,7 @@
 
 Use this index to find (1) where an option is declared and (2) which hosts / users / presets set it (any value, `enable = false` included). Before editing a module, grep this file for the namespace to see the blast radius.
 
-**Declarations indexed:** 85  
+**Declarations indexed:** 84  
 **Consumer files scanned:** 43
 
 ---
@@ -196,12 +196,6 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 - **Declared:** `nix-presets/containers/frigate.nix:32`
 - **Sub-options:** `detector`, `enable`, `enableGPU`, `enableHailo`, `environmentFile`, `hostDataDir`, `innerConfig`, `ip`, `jetson`, `jetsonDevices`, `mediaDir`, `memoryLimit`
 - **Configured in:** `host:orin-nano`
-
-### `my.containers.garage-ui`
-
-- **Declared:** `nix-presets/containers/garage-ui.nix:104`
-- **Sub-options:** `adminPort`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `port`, `region`, `rootUrl`, `s3Port`, `secretsFile`, `tokenLogin`
-- **Configured in:** _(not set anywhere)_
 
 ### `my.containers.gatus`
 
