@@ -2192,11 +2192,11 @@
         "treefmt-nix": "treefmt-nix_4"
       },
       "locked": {
-        "lastModified": 1795948322,
-        "narHash": "sha256-Ah3vAb9931DCjK0DYT7uxiAg6Ztxka0azv/hdF76cAQ=",
+        "lastModified": 1796157803,
+        "narHash": "sha256-EiKuiCdrBBBdNmHHkkQF7irLVFAcOyV3+3iJ5BntR24=",
         "owner": "kleinbem",
         "repo": "nix-hardware",
-        "rev": "27cd531379818db0b124fa8a0d72368a2fcea431",
+        "rev": "3ad64cf660adc77eb809f38ca38ef20be2ab9400",
         "type": "github"
       },
       "original": {
@@ -2618,11 +2618,11 @@
         "nixpkgs": "nixpkgs_7"
       },
       "locked": {
-        "lastModified": 1795690694,
-        "narHash": "sha256-9QjYnidlKg7EtcPkr07D3epP7I1WuVBfA5nk47+I5dc=",
+        "lastModified": 1796139414,
+        "narHash": "sha256-StunNPOxevK93m78TUXd9/29ICxojoQiyM+wOK4g+wo=",
         "owner": "NixOS",
         "repo": "nixos-hardware",
-        "rev": "ec39df522f291a1da3bee80d3ff67d99c57a17b0",
+        "rev": "274a526859231d19c0de183ffb3b97857461b6c8",
         "type": "github"
       },
       "original": {
