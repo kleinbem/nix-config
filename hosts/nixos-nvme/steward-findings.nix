@@ -60,8 +60,9 @@ let
     3. Verify each finding against current main: mark false positives as false, ambiguous design trade-offs as needs-martin, and genuine bugs as real via PATCH /api/v1/findings/<id>.
     4. Fix the verified real issues minimally and run the repo's real test/check suite (cargo test + clippy, nix flake check, pytest, etc.).
     5. If at least one real issue was fixed and all checks pass, push bookmark fix/cr-findings-$today and open ONE PR referencing the repo's cr-findings issue and listing each finding ID addressed:
-       - For nix-config, nix-presets, github-config, or changes touching auth, firewall, secrets, or data deletion: open with --draft --label cr-review and do NOT arm auto-merge.
-       - Otherwise: open ready with --label cr-review and arm gh pr merge --auto --squash."
+       - Pass --label cr-review only on public repos (when the cr-review label exists).
+       - For nix-config, nix-presets, github-config, or changes touching auth, firewall, secrets, or data deletion: open with --draft and do NOT arm auto-merge.
+       - Otherwise: open ready and arm gh pr merge <pr-url> --auto --squash (or fix/cr-findings-$today; never omit the PR target on detached jj HEAD)."
 
     cd "${workspace}"
     exec agy \
