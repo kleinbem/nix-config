@@ -31,7 +31,7 @@ let
 
   # "New desktop" sessions get a hardcoded FHS PATH, where dbus-launch finds no session
   # command on NixOS. --replace-fail flags the patch once upstream changes it.
-  # no-link: upstream report pending (NetBird takes bugs as Issue Triage discussions).
+  # tracking: kleinbem/nix-config#1013 (upstream report pending).
   netbirdVnc = netbird084.overrideAttrs (old: {
     postPatch = (old.postPatch or "") + ''
       substituteInPlace client/vnc/server/virtual_x11.go --replace-fail \
