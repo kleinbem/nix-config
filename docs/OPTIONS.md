@@ -201,7 +201,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 
 - **Declared:** `nix-presets/containers/garage-ui.nix:104`
 - **Sub-options:** `adminPort`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `port`, `region`, `rootUrl`, `s3Port`, `secretsFile`, `tokenLogin`
-- **Configured in:** `host:nixos-nvme`
+- **Configured in:** _(not set anywhere)_
 
 ### `my.containers.gatus`
 

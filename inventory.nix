@@ -871,21 +871,20 @@ in
           description = "Headless web security proxy & auditing daemon.";
         };
       };
-      garage-ui = {
-        ip = "10.85.46.134"; # nixos-nvme bridge, next to host-native Garage
-        port = 8080;
+      garage-webadmin = {
+        ip = "10.85.46.1"; # Garage's built-in web admin on the host admin port
+        port = 3903;
         externalPort = 443;
         domain = "garage.kleinbem.dev";
         meshOnly = true;
-        # Mesh-only (no public tunnel). auth = false: the UI logs users in
-        # itself via Authentik OIDC (oidc_apps in nix/infra/authentik.tf),
-        # same as Grafana, instead of Caddy's forward_auth gate.
-        auth = false;
+        # Authentik forward_auth (fleet_services in nix/infra/authentik.tf) in
+        # front of the UI's own admin-token login.
+        auth = true;
         meta = {
-          name = "Garage UI";
+          name = "Garage Web Admin";
           category = "Infrastructure";
           icon = "🪣";
-          description = "Web dashboard for Garage S3: buckets, objects, keys, layout.";
+          description = "Garage's built-in admin UI: buckets, keys, layout.";
         };
       };
       qbittorrent = {

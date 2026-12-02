@@ -202,7 +202,7 @@ let
     (direct "frigate" "/api/version" answers)
     # The admin API's health page: the S3 port answers 403 without a key.
     (direct "garage" "/" [ "[STATUS] == 200" ] // { url = "http://${nodes.garage.ip}:3903/health"; })
-    (direct "garage-ui" "/" answers)
+    (direct "garage-webadmin" "/ui/" up)
     (direct "buzz" "/" answers)
   ];
   gatusEndpointsFile = (pkgs.formats.yaml { }).generate "gatus-endpoints.yaml" {
