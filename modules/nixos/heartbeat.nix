@@ -7,7 +7,7 @@
 # External dead-man's switch (healthchecks.io). Local alerting lives on core-pi
 # or the watched host, so a dead host goes silent; missing pings alert from
 # outside the fleet instead. Pings: <host>-alive every 5 min, and
-# <host>-backup-<job> after each backup job.
+# <host>-backup after each backup job (one check for all jobs).
 #
 # my.heartbeat.checks feeds nix/infra/healthchecks.tf via infra/heartbeats.json
 # (slug = check name). Only for always-on hosts: the alive check alerts on any gap.
@@ -74,16 +74,13 @@ in
             grace = 1800;
           };
         }
-        // lib.listToAttrs (
-          map (
-            job:
-            lib.nameValuePair "${host}-backup-${job}" {
-              kind = "backup";
-              timeout = 86400; # daily timers
-              grace = 6 * 3600; # RandomizedDelaySec + slow Drive uploads
-            }
-          ) config.my.backup.jobs
-        )
+        // lib.optionalAttrs (config.my.backup.jobs != [ ]) {
+          "${host}-backup" = {
+            kind = "backup";
+            timeout = 86400; # daily timers
+            grace = 6 * 3600; # RandomizedDelaySec + slow Drive uploads
+          };
+        }
       );
     }
 
