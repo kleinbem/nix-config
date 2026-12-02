@@ -14,7 +14,7 @@
 - **devenv**: `8566ba53`
 - **nix-packages**: `9b3ba039`
 - **nix-hardware**: `3ad64cf6`
-- **nix-presets**: `d52fe0d7`
+- **nix-presets**: `87273d02`
 - **nix-devshells**: `ae052530`
 - **nix-gantry**: `fec8d5ff`
 
@@ -97,7 +97,6 @@
 - `common` _[src: nix-presets/containers/common.nix:1]_
 - `ente-web` — Ente Auth Web
 - `garage` — Garage S3
-- `garage-ui` _[src: nix-presets/containers/garage-ui.nix:104]_
 - `garage-webadmin` — Garage Web Admin
 - `github-runner` — GitHub Runner _[src: nix-presets/containers/github-runner.nix:82]_
 - `langflow` — Langflow _[src: nix-presets/containers/langflow.nix:13]_
