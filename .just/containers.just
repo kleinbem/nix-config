@@ -114,7 +114,7 @@ rollback name host="":
 #
 # Mint a Garage web admin login token (nixos-nvme)
 [group("Containers")]
-garage-webadmin-token expires="90d":
+garage-webadmin-token expires="365d":
     #!/usr/bin/env bash
     set -euo pipefail
     NAME=garage-webadmin
