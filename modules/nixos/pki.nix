@@ -24,26 +24,33 @@ let
       inherit (node) ip;
     in
     ''
-      if [ ! -f "${pkiDir}/certs/${name}.crt" ]; then
+      if [ ! -f "${pkiDir}/certs/${name}.crt" ] || [ ! -f "${pkiDir}/certs/${name}.key" ]; then
         echo "  Generating certificate for: ${name} (${ip})"
+        tmp_key="${pkiDir}/certs/${name}.key.new"
+        tmp_crt="${pkiDir}/certs/${name}.crt.new"
+        tmp_csr="/tmp/pki-${name}.csr"
+        rm -f "$tmp_key" "$tmp_crt" "$tmp_csr"
         ${lib.getExe pkgs.openssl} req -new -nodes \
-          -keyout "${pkiDir}/certs/${name}.key" \
-          -out "/tmp/pki-${name}.csr" \
+          -keyout "$tmp_key" \
+          -out "$tmp_csr" \
           -subj "/CN=${name}/O=kleinbem" \
           -addext "subjectAltName=DNS:${name},DNS:${name}.local,IP:${ip}"
 
         ${lib.getExe pkgs.openssl} x509 -req \
-          -in "/tmp/pki-${name}.csr" \
+          -in "$tmp_csr" \
           -CA "${pkiDir}/ca.crt" \
           -CAkey "${pkiDir}/ca.key" \
           -CAcreateserial \
-          -out "${pkiDir}/certs/${name}.crt" \
+          -out "$tmp_crt" \
           -days ${certDays} \
           -extfile <(echo "subjectAltName=DNS:${name},DNS:${name}.local,IP:${ip}")
 
-        chmod 644 "${pkiDir}/certs/${name}.crt"
-        chmod 600 "${pkiDir}/certs/${name}.key"
-        rm -f "/tmp/pki-${name}.csr"
+        ${lib.getExe pkgs.openssl} x509 -in "$tmp_crt" -noout >/dev/null
+        chmod 600 "$tmp_key"
+        chmod 644 "$tmp_crt"
+        mv -f "$tmp_key" "${pkiDir}/certs/${name}.key"
+        mv -f "$tmp_crt" "${pkiDir}/certs/${name}.crt"
+        rm -f "$tmp_csr"
       fi
     '';
 

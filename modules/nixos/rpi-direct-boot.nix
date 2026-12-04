@@ -91,21 +91,26 @@ in
                 INITRD_PATH=''${INITRD_PATH#/}
                 FDT_PATH=''${FDT_PATH#/}
 
+                [ -n "$KERNEL_PATH" ] && [ -n "$INITRD_PATH" ] && [ -n "$FDT_PATH" ] || {
+                  echo "Missing boot file path in $CONF (kernel='$KERNEL_PATH' initrd='$INITRD_PATH' fdt='$FDT_PATH')" >&2
+                  exit 1
+                }
+
                 echo "Kernel:  $KERNEL_PATH"
                 echo "Initrd:  $INITRD_PATH"
                 echo "DTB:     $FDT_PATH"
                 echo "Cmdline: $APPEND_TEXT"
 
-                echo "Copying boot files to short names to bypass 98-char config.txt limit..."
-                cp "$ESP/$KERNEL_PATH" "$ESP/kernel.img"
-                cp "$ESP/$INITRD_PATH" "$ESP/initrd.img"
-                cp "$ESP/$FDT_PATH" "$ESP/pi.dtb"
+                echo "Staging boot files on ESP..."
+                cp "$ESP/$KERNEL_PATH" "$ESP/kernel.img.new"
+                cp "$ESP/$INITRD_PATH" "$ESP/initrd.img.new"
+                cp "$ESP/$FDT_PATH" "$ESP/pi.dtb.new"
 
-                # Update cmdline.txt
-                echo "$APPEND_TEXT" > "$ESP/cmdline.txt"
+                # Stage cmdline.txt
+                echo "$APPEND_TEXT" > "$ESP/cmdline.txt.new"
 
-                # Update config.txt
-                cat > "$ESP/config.txt" <<EOF
+                # Stage config.txt
+                cat > "$ESP/config.txt.new" <<EOF
         [all]
         kernel=kernel.img
         initramfs initrd.img followkernel
@@ -119,6 +124,12 @@ in
         hdmi_force_hotplug=1
         EOF
 
+                sync
+                mv -f "$ESP/kernel.img.new" "$ESP/kernel.img"
+                mv -f "$ESP/initrd.img.new" "$ESP/initrd.img"
+                mv -f "$ESP/pi.dtb.new" "$ESP/pi.dtb"
+                mv -f "$ESP/cmdline.txt.new" "$ESP/cmdline.txt"
+                mv -f "$ESP/config.txt.new" "$ESP/config.txt"
                 sync
                 echo "✅ Raspberry Pi boot files successfully synced."
       '';

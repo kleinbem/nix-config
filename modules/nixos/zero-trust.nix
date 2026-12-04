@@ -20,7 +20,7 @@ let
     {
       src = inv.nodes.caddy.ip;
       dst = inv.nodes.dashboard.ip;
-      dport = 80;
+      dport = inv.nodes.dashboard.port;
       comment = "Caddy -> Dashboard";
     }
     {
@@ -175,13 +175,18 @@ in
   # These rules run ON THE HOST and filter traffic forwarded between
   # container veth interfaces on the bridge. Containers themselves
   # don't need any configuration changes.
+  # Native nftables bridge filtering (requires nf_conntrack_bridge for `ct state`
+  # without the global br_netfilter sysctl side effects).
+  boot.kernelModules = [ "nf_conntrack_bridge" ];
+
   networking.nftables.tables.zero-trust-bridge = {
-    family = "inet";
+    family = "bridge";
     content = ''
         chain forward {
           type filter hook forward priority filter; policy accept;
 
-          # Only apply to bridge traffic (container subnet)
+          # Only apply to IPv4 bridge traffic (container subnet)
+          ether type != ip accept
           ip saddr != ${subnet} accept
           ip daddr != ${subnet} accept
 

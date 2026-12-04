@@ -13,6 +13,8 @@ jobs:
   # ── Fast checks on GitHub-hosted runner ──────────────────────
   check:
     runs-on: ubuntu-latest
+    env:
+      APP_ID: ${{ secrets.APP_ID }}
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -22,6 +24,7 @@ jobs:
 
     - name: Mint GitHub App installation token
       id: app-token
+      if: env.APP_ID != ''
       uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
       with:
         client-id: ${{ secrets.APP_ID }}
@@ -31,7 +34,7 @@ jobs:
 
     - uses: kleinbem/actions/nix-setup@7ec628296d5194e6e10031706387b992a10a1638 # v1.0.1
       with:
-        github-token: ${{ steps.app-token.outputs.token }}
+        github-token: ${{ steps.app-token.outputs.token || github.token }}
         nix-path: nixpkgs=channel:nixos-unstable
 
     - name: Set up dummy secrets

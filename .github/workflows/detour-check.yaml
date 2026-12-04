@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 300
     permissions:
       contents: read
+      pull-requests: write
     steps:
       - name: Mint GitHub App installation token
         id: app-token
@@ -50,7 +51,7 @@ jobs:
         id: holds
         uses: kleinbem-dev/nix-detour/update@31a0e6f79d7d6082f1d47c16d25e2d4a2bd31dba # v0.4.0
         with:
-          token: ${{ steps.app-token.outputs.token }}
+          token: ${{ github.token }}
           directory: nix-config
           skip-unmoved: true
           base: ${{ github.event.pull_request.base.ref }}

@@ -18,7 +18,7 @@ in
       attic_pull_token = { };
       # ntfy topic for autoUpgrade notifications, shared (nix/shared.yaml).
       ntfy_deploy_topic = { };
-      paperless_password = { };
+      paperless_password = lib.mkIf config.my.containers.paperless.enable { };
       restic_password = { };
       rclone_config = { };
       # Lets the nix daemon fetch the private kleinbem-secrets repo (core.nix

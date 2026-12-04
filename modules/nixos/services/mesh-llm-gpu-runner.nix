@@ -96,7 +96,12 @@ in
           user = "root";
           group = "mesh-llm-build-window";
         };
-        "${buildWindowDir}/manual.lock".f = {
+        "/run/mesh-llm-build-window-lock".d = {
+          mode = "0750";
+          user = "root";
+          group = "mesh-llm-build-window";
+        };
+        "/run/mesh-llm-build-window-lock/manual.lock".f = {
           mode = "0660";
           user = "root";
           group = "mesh-llm-build-window";
@@ -118,6 +123,7 @@ in
           serviceConfig.Type = "oneshot";
           script = ''
             rm -f ${buildWindowDir}/start ${buildWindowDir}/done
+            touch ${buildWindowState}/open
             if systemctl is-active --quiet mesh-llm.service; then
               touch ${buildWindowState}/stopped
               systemctl stop mesh-llm.service
@@ -129,18 +135,27 @@ in
           serviceConfig.Type = "oneshot";
           path = [ pkgs.util-linux ];
           script = ''
-            rm -f ${buildWindowDir}/done
+            had_done=0
+            if [ -e ${buildWindowDir}/done ]; then
+              had_done=1
+              rm -f ${buildWindowDir}/done
+            fi
             # A manual build (.just/lib/mesh-build-window.sh) holds this lock
             # and restarts the node itself when it ends. Held through the
             # restart, so a new manual build waits and then stops it again.
-            exec 9>${buildWindowDir}/manual.lock
+            exec 9>/run/mesh-llm-build-window-lock/manual.lock
             if ! flock -n -x 9; then
               echo "manual build still running; it restarts mesh-llm"
               exit 0
             fi
+            if [ "$had_done" -eq 0 ] && [ -e ${buildWindowState}/open ] && [ -e ${buildWindowState}/fallback-check ] && [ ${buildWindowState}/open -nt ${buildWindowState}/fallback-check ]; then
+              echo "new build window opened after fallback check; leaving mesh-llm stopped"
+              exit 0
+            fi
+            rm -f ${buildWindowState}/open
             if [ -e ${buildWindowState}/stopped ]; then
-              rm -f ${buildWindowState}/stopped
               systemctl restart mesh-llm.service
+              rm -f ${buildWindowState}/stopped
             fi
           '';
         };
@@ -150,6 +165,7 @@ in
           path = [ pkgs.procps ];
           # Not while a job still runs: it needs the window open.
           script = ''
+            touch ${buildWindowState}/fallback-check
             if ! pgrep -x Runner.Worker >/dev/null; then
               systemctl start mesh-llm-build-window-end.service
             fi
