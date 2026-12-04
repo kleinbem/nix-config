@@ -12,10 +12,10 @@
 - **home-manager**: `782454e2`
 - **sops-nix**: `d797e27c`
 - **devenv**: `a025877b`
-- **nix-packages**: `0561d68e`
+- **nix-packages**: `3011aaba`
 - **nix-hardware**: `954e9eba`
 - **nix-presets**: `d79739e3`
-- **nix-devshells**: `219c4b26`
+- **nix-devshells**: `51c8950c`
 - **nix-gantry**: `87ab7f56`
 
 ## 🖥️ Managed Hosts
