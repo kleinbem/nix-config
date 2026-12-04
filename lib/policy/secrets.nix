@@ -4,8 +4,8 @@
 #
 # Two directions:
 # - per host: a secret or template belongs to the feature its name starts with
-#   (`litellm_master_key` → my.containers.litellm, `garage-ui.env` →
-#   garage-ui), and that feature must be on wherever it's declared;
+#   (`litellm_master_key` → my.containers.litellm, `langfuse.env` →
+#   langfuse), and that feature must be on wherever it's declared;
 # - default-off: all modules imported, nothing enabled, must declare only the
 #   baseline; enabling a feature must declare its secret (the canaries).
 { lib }:
@@ -37,7 +37,7 @@ let
     }
   ];
 
-  # meshLlm → mesh_llm, garage-ui → garage_ui, so names compare as one form.
+  # meshLlm → mesh_llm, coderabbit-steward → coderabbit_steward, so names compare as one form.
   normalise =
     s:
     lib.toLower (

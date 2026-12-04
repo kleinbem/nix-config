@@ -24,7 +24,7 @@ in
       bambu-studio # Bambu Lab's official slicer
 
       # CAD / modelling
-      openscad-unstable # Script-based CAD (nightly; stable openscad is the stale 2021.01)
+      stable.openscad-unstable # Cached nightly on stable; unstable's llvmpipe CTest fails
       blender # Mesh modelling / sculpting
       stable.freecad # Stock cached variant pinned to stable
 

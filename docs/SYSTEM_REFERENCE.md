@@ -1,6 +1,6 @@
 # 🏗️ System Reference (Auto-generated)
 
-*Pin: nixpkgs `2786a2a7` · home-manager `54f903fd` · sops-nix `d5abe5e5`*
+*Pin: nixpkgs `c5553051` · home-manager `782454e2` · sops-nix `d797e27c`*
 
 > [!IMPORTANT]
 > This file contains the "ground truth" for the current NixOS infrastructure.
@@ -8,15 +8,15 @@
 
 ## 📦 Core Revisions
 
-- **nixpkgs**: [`2786a2a7`](https://github.com/NixOS/nixpkgs/commit/2786a2a7)
-- **home-manager**: `54f903fd`
-- **sops-nix**: `d5abe5e5`
-- **devenv**: `8566ba53`
-- **nix-packages**: `e7ab14a4`
-- **nix-hardware**: `fd76748f`
-- **nix-presets**: `326552e8`
+- **nixpkgs**: [`c5553051`](https://github.com/NixOS/nixpkgs/commit/c5553051)
+- **home-manager**: `782454e2`
+- **sops-nix**: `d797e27c`
+- **devenv**: `a025877b`
+- **nix-packages**: `6f8e53e8`
+- **nix-hardware**: `4cbc8f7a`
+- **nix-presets**: `b613f189`
 - **nix-devshells**: `ae052530`
-- **nix-gantry**: `b4b208bc`
+- **nix-gantry**: `8e3bdc25`
 
 ## 🖥️ Managed Hosts
 
@@ -78,7 +78,6 @@
 - 🛡️ **Caido Security** (`caido`) `10.85.46.133:8080` → `caido.kleinbem.dev` — Headless web security proxy & auditing daemon. _[src: nix-presets/containers/caido.nix:16]_
 - 💻 **Code Server** (`code-server`) `10.85.46.22:4444` → `code.kleinbem.dev` — VS Code IDE in a hardened core container. _[src: nix-presets/containers/code-server.nix:14]_
 - 🗄️ **Dev Database** (`dev-db`) `10.85.46.132:5432` — Shared PostgreSQL 17 & Redis instance for devshells. _[src: nix-presets/containers/dev-db.nix:16]_
-- 🪣 **Garage UI** (`garage-ui`) `10.85.46.134:8080` → `garage.kleinbem.dev` — Web dashboard for Garage S3: buckets, objects, keys, layout. _[src: nix-presets/containers/garage-ui.nix:104]_
 - 📊 **Netdata** (`netdata`) `10.85.46.122:19999` — Real-time per-second telemetry. _[src: nix-presets/containers/netdata.nix:13]_
 - 🔄 **Syncthing (Nasbook)** (`syncthing`) `10.85.47.127:8384` → `syncthing.kleinbem.dev` — File synchronization for the Fleet (Nasbook). _[src: nix-presets/containers/syncthing.nix:12]_
 
@@ -98,6 +97,7 @@
 - `common` _[src: nix-presets/containers/common.nix:1]_
 - `ente-web` — Ente Auth Web
 - `garage` — Garage S3
+- `garage-webadmin` — Garage Web Admin
 - `github-runner` — GitHub Runner _[src: nix-presets/containers/github-runner.nix:82]_
 - `langflow` — Langflow _[src: nix-presets/containers/langflow.nix:13]_
 - `langfuse` — Langfuse _[src: nix-presets/containers/langfuse.nix:17]_

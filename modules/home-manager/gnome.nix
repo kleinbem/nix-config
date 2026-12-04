@@ -95,6 +95,8 @@
         Theme=${config.gtk.iconTheme.name}''}
     '';
 
+    gtk.gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
+
     dconf.settings = {
       "org/gnome/desktop/interface" = {
         color-scheme = "prefer-dark";
@@ -112,6 +114,13 @@
 
       "org/gnome/desktop/calendar" = {
         show-weekdate = true;
+      };
+
+      "org/gnome/desktop/background" = {
+        picture-options = "none";
+        color-shading-type = "solid";
+        primary-color = "#000000";
+        secondary-color = "#000000";
       };
 
       "org/gnome/desktop/wm/preferences" = {
