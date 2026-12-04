@@ -9,6 +9,7 @@ let
   reapScript = pkgs.writeShellApplication {
     name = "cargo-target-reaper";
     runtimeInputs = [
+      pkgs.cargo
       pkgs.cargo-sweep
       pkgs.coreutils
       pkgs.findutils
