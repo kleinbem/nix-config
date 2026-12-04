@@ -7,7 +7,7 @@
 Which hosts (and home-manager `user@host`s) load each module file, read from the evaluated module graph. Unlike `IMPORTS.md` this includes transitive imports. Grep a path to see who a change reaches. nix-on-droid hosts are not covered.
 
 **Hosts evaluated:** 9  
-**Files indexed:** 187
+**Files indexed:** 188
 
 ## Inputs → consumers
 
@@ -60,6 +60,7 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `hosts/nixos-nvme/caddy-ca-refresh.nix` ← hm: martin@nixos-nvme
 - `hosts/nixos-nvme/containers.nix` ← nixos-nvme
 - `hosts/nixos-nvme/default.nix` ← nixos-nvme; hm: dhirujaan@nixos-nvme, martin@nixos-nvme
+- `hosts/nixos-nvme/disk-hygiene.nix` ← hm: martin@nixos-nvme
 - `hosts/nixos-nvme/disko.nix` ← nixos-nvme
 - `hosts/nixos-nvme/garage.nix` ← nixos-nvme
 - `hosts/nixos-nvme/hardware-boot.nix` ← nixos-nvme
@@ -169,6 +170,7 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `flake.nix#nixosModules.orin-nano` ← orin-nano, orin-nano-bootstrap
 - `flake.nix#nixosModules.rpi5` ← core-pi, hass-pi
 - `orin-nano.nix` ← orin-nano, orin-nano-bootstrap
+- `rpi5.nix` ← core-pi, hass-pi
 
 ## `nix-omarchy`
 
@@ -200,7 +202,6 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `flake.nix#nixosModules.ente` ← container-factory, container-factory-aarch64, core-pi
 - `flake.nix#nixosModules.forgejo` ← container-factory, container-factory-aarch64, nasbook
 - `flake.nix#nixosModules.frigate` ← container-factory, container-factory-aarch64, orin-nano
-- `flake.nix#nixosModules.garage-ui` ← container-factory, container-factory-aarch64
 - `flake.nix#nixosModules.gatus` ← container-factory, container-factory-aarch64, core-pi
 - `flake.nix#nixosModules.herdr-remote-client` ← core-pi, hass-pi, mac-mini, nasbook, orin-nano
 - `flake.nix#nixosModules.hermes` ← container-factory, container-factory-aarch64, mac-mini
