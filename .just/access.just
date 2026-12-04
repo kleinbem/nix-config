@@ -82,7 +82,7 @@ data-key-backup host:
     #!/usr/bin/env bash
     set -euo pipefail
     read -r key name < <(just access::_data-key {{host}})
-    secrets="${KLEINBEM_SECRETS:-../kleinbem-secrets}"
+    secrets="{{KLEINBEM_SECRETS}}"
     f=nix/per-host/{{host}}.yaml
     # sudo asks on the host's TTY. Everything but the key line goes to the
     # terminal (the prompt ends in a newline, so it shows at once); only the
@@ -112,7 +112,7 @@ data-key-restore host:
     #!/usr/bin/env bash
     set -euo pipefail
     read -r key name < <(just access::_data-key {{host}})
-    secrets="${KLEINBEM_SECRETS:-../kleinbem-secrets}"
+    secrets="{{KLEINBEM_SECRETS}}"
     tmp=$(mktemp -p "${XDG_RUNTIME_DIR:-/tmp}")
     rtmp=""
     trap 'rm -f "$tmp"; [ -z "$rtmp" ] || ssh {{host}} rm -f "$rtmp"' EXIT
@@ -135,7 +135,7 @@ unlock-audit host:
     set -euo pipefail
     crypt=$(nix eval --raw .#nixosConfigurations.{{host}}.config.my.boot.clevis-initrd.luksDevice)
     thp=$(nix eval --raw --impure --expr '(import ./inventory.nix).tang."{{host}}".thp')
-    jwe=$(base64 -w0 < "${KLEINBEM_SECRETS:-../kleinbem-secrets}/initrd/cryptroot_{{host}}.jwe")
+    jwe=$(base64 -w0 < "{{KLEINBEM_SECRETS}}/initrd/cryptroot_{{host}}.jwe")
     script=$(cat <<SCRIPT
     set -u
     dev=\$(cryptsetup status $crypt | sed -n 's/^ *device: *//p')

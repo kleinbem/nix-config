@@ -21,11 +21,6 @@ ai-shell:
 ai-logs *args:
     @journalctl -p 3 -n 50 --no-pager {{args}} | nix run nixpkgs#llm -- "Explain these errors in simple terms and suggest fixes."
 
-[group("Debugging")]
-ai-team-logs:
-    @echo "👥 Viewing Agent Team activity..."
-    @tail -f /var/log/agent-team.log
-
 [group("Workflow")]
 ai-init-safe:
     @echo "🌡️ Starting AI stack in Safe Mode..."
