@@ -265,9 +265,44 @@ in
         fi
       '';
     };
+
+    # Monthly filtered balance reclaims empty Btrfs chunks back to unallocated
+    # space so metadata chunks can still grow after big cache/build deletions.
+    btrfs-balance = {
+      description = "Monthly filtered Btrfs balance on local filesystems";
+      serviceConfig = {
+        Type = "oneshot";
+        Nice = 19;
+        IOSchedulingClass = "idle";
+        CPUSchedulingPolicy = "idle";
+      };
+      path = with pkgs; [
+        btrfs-progs
+        util-linux
+      ];
+      script = ''
+        set -euo pipefail
+        for mp in /home /nix /mnt/data; do
+          mountpoint -q "$mp" || continue
+          btrfs balance start -dusage=50 -musage=50 "$mp"
+        done
+      '';
+    };
   };
 
-  # Both scrubs (/home and /nix) start at the same moment, and after a
-  # week powered off they catch up right at boot. Spread them out.
-  systemd.timers."btrfs-scrub@".timerConfig.RandomizedDelaySec = "1h";
+  systemd.timers = {
+    # Both scrubs (/home and /nix) start at the same moment, and after a
+    # week powered off they catch up right at boot. Spread them out.
+    "btrfs-scrub@".timerConfig.RandomizedDelaySec = "1h";
+
+    btrfs-balance = {
+      description = "Monthly filtered Btrfs balance on local filesystems";
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnCalendar = "monthly";
+        Persistent = true;
+        RandomizedDelaySec = "6h";
+      };
+    };
+  };
 }
