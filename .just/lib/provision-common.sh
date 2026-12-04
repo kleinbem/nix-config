@@ -336,7 +336,14 @@ pc_host_identity() {
 # $1=age-public-key  $2=host-label ("mac-mini" -> anchor "mac_mini")
 pc_sops_add_and_reencrypt() {
   local age_pub="$1" label="$2"
-  local secrets_dir="${KLEINBEM_SECRETS:-../kleinbem-secrets}"
+  local secrets_dir="${KLEINBEM_SECRETS:-}"
+  if [ -z "$secrets_dir" ]; then
+    local _repo _meta
+    _repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+    _meta="$(dirname "$_repo")"
+    case "$_meta" in *.ws) _meta="$(dirname "$_meta")" ;; esac
+    secrets_dir="$_meta/kleinbem-secrets"
+  fi
   secrets_dir="${secrets_dir%/}"
   local sops_yaml="$secrets_dir/.sops.yaml"
   local anchor="${label//-/_}"
@@ -370,31 +377,6 @@ pc_sops_add_and_reencrypt() {
     \( -path "$secrets_dir/.git" -o -path "$secrets_dir/.jj" -o -path "$secrets_dir/keys.d" \) -prune -o \
     -type f \( -name '*.yaml' -o -name '*.nix' \) ! -name '.sops.yaml' -print0)
   echo "✅ Secrets updated — remember to commit kleinbem-secrets + nix-config."
-}
-
-# ── FIDO2 (hosts that can't Tang-bind to themselves, e.g. nasbook IS the
-#    tang server) ────────────────────────────────────────────────────────────
-# Enroll both YubiKeys as FIDO2 LUKS unlock, so losing one doesn't lock the box
-# out; the passphrase keyfile authorizes, only the touch needs a human.
-# Run against a CLOSED device (pc_teardown first, note the partition path
-# before): on an active mapping systemd-cryptenroll fails with "Unlocking via
-# keyfile failed: Operation not permitted".
-# $1=raw LUKS partition (e.g. /dev/sdc2, not the crypt name)  $2=passphrase-keyfile
-pc_fido2_enroll_dual() {
-  local luks_dev="$1" pass_file="$2"
-  [ -b "$luks_dev" ] || {
-    echo "❌ $luks_dev is not a block device."
-    return 1
-  }
-  echo ""
-  echo "🔐 Enrolling FIDO2 YubiKeys on ${luks_dev} for boot-time LUKS unlock."
-  echo "   Plug in your PRIMARY YubiKey, then press Enter here..."
-  read -r _
-  sudo systemd-cryptenroll --fido2-device=auto --unlock-key-file="$pass_file" "$luks_dev"
-  echo "   ✅ Primary enrolled. Now swap to your BACKUP YubiKey, then press Enter..."
-  read -r _
-  sudo systemd-cryptenroll --fido2-device=auto --unlock-key-file="$pass_file" "$luks_dev"
-  echo "   ✅ Backup enrolled."
 }
 
 # ── clevis / Tang ─────────────────────────────────────────────────────────────
