@@ -41,8 +41,9 @@ in
     # Enforce hybrid post-quantum key exchange for NetBird mesh peers (all modern
     # hosts), leaving 10.0.* (OpenWrt/Dropbear) and external hosts on defaults.
     extraConfig = ''
-      Host 100.117.*
+      Host 100.117.* *.netbird.cloud
         KexAlgorithms mlkem768x25519-sha256,mlkem768nistp256-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com
+      Host *
     '';
   };
 
