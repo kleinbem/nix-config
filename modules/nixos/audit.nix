@@ -313,7 +313,7 @@ in
       "a+ /var/log/security-audit - - - - group:wheel:--x"
       "a+ /var/log/security-audit/lynis-report.txt - - - - group:wheel:r--"
       "d ${trivyCacheDir} 0755 root root - -"
-      "d /var/log/audit 0750 root root - -" # Ensure directory exists for auditd
+      "d /var/log/audit 0750 root audit - -" # Ensure directory exists for auditd
     ];
   };
 
@@ -443,6 +443,7 @@ in
     SupplementaryGroups = lib.mkForce [
       "systemd-journal"
       "security-audit"
+      "audit"
     ];
   };
   users.groups = {

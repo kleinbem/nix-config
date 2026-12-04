@@ -14,7 +14,7 @@ let
 
   # In a terminal: dev::apply asks for sudo itself, which the app can't answer.
   apply = pkgs.writeShellScript "nix-app-center-apply" ''
-    cd ${lib.escapeShellArg cfg.configDir} && direnv exec . just dev::apply
+    cd ${lib.escapeShellArg cfg.configDir} && ${lib.getExe pkgs.direnv} exec . just dev::apply
     status=$?
     read -r -p "Enter closes this window. " _
     exit "$status"

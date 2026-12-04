@@ -1186,9 +1186,16 @@ script:
       - media_player.volume_set:
           id: panel_media
           volume: 5%
-      - script.execute:
-          id: radio_play
-          i: !lambda return id(wake_station).active_index().value_or(2);
+      - if:
+          condition:
+            lambda: |-
+              int idx = id(wake_station).active_index().value_or(2);
+              return !(id(panel_media).state == media_player::MEDIA_PLAYER_STATE_PLAYING &&
+                       id(radio_name) == stations::LIST[idx].name);
+          then:
+            - script.execute:
+                id: radio_play
+                i: !lambda return id(wake_station).active_index().value_or(2);
       - script.execute: wake_fade
       - delay: 20s
       - if:
