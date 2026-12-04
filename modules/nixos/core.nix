@@ -226,28 +226,31 @@ in
 
     # Run unpatched binaries
     nix-ld.enable = true;
-    nix-ld.libraries = with pkgs; [
-      zlib
-      zstd
-      stdenv.cc.cc
-      curl
-      openssl
-      attr
-      libssh
-      bzip2
-      libxml2
-      acl
-      libsodium
-      util-linux
-      xz
-      systemd
-      glib
-      gtk3
-      libuuid
-      icu
-      libuv
-      stdenv.cc.cc.lib
-    ];
+    nix-ld.libraries =
+      with pkgs;
+      [
+        zlib
+        zstd
+        stdenv.cc.cc
+        curl
+        openssl
+        attr
+        libssh
+        bzip2
+        libxml2
+        acl
+        libsodium
+        util-linux
+        xz
+        systemd
+        glib
+        gtk3
+        libuuid
+        icu
+        libuv
+        stdenv.cc.cc.lib
+      ]
+      ++ lib.optional config.hardware.graphics.enable pkgs.vulkan-loader;
 
     # Command Discovery (command-not-found alternative)
     nix-index.enable = true;
