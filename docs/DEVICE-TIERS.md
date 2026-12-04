@@ -97,7 +97,7 @@ inputs.disko.nixosModules.disko                 # Disko module
 inputs.nix-presets.nixosModules.caddy            # Reverse proxy
 inputs.nix-presets.nixosModules.attic           # Binary cache
 inputs.nix-presets.nixosModules.ntfy            # Push notifications
-inputs.nix-presets.nixosModules.authelia        # SSO (if needed)
+inputs.nix-presets.nixosModules.authentik       # SSO (if needed)
 ```
 
 **Key Configuration:**
@@ -160,7 +160,6 @@ inputs.nix-presets.nixosModules.syncthing       # File sync (if data node)
 **Optional:**
 ```nix
 "${self}/modules/nixos/ai-hardening.nix"       # For AI nodes (orin-nano)
-"${self}/modules/nixos/services/container-updater.nix"  # If hosting containers
 ```
 
 **Key Configuration:**
