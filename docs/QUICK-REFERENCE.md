@@ -181,14 +181,14 @@ ssh core-pi "machinectl list"
 ### Secrets Not Decrypting
 
 ```bash
-# Check age key
-ls ~/.config/sops/age/keys.txt
+# Check secrets repo (lives in sibling ../kleinbem-secrets)
+ls ../kleinbem-secrets/nix/per-host/
 
-# Test decryption
-sops -d hosts/core-pi/secrets.yaml | head
+# Test decryption (with YubiKey)
+sops -d ../kleinbem-secrets/nix/per-host/core-pi.yaml | head
 
 # Re-encrypt if needed
-sops updatekeys hosts/*/secrets.yaml
+sops updatekeys ../kleinbem-secrets/nix/per-host/*.yaml
 ```
 
 ---
@@ -215,7 +215,7 @@ nix flake update
 nix flake update nixpkgs
 
 # Check what would change
-git diff flake.lock
+jj diff flake.lock
 ```
 
 ---
@@ -229,10 +229,10 @@ git diff flake.lock
 ssh mac-mini
 
 # Check if monitoring is running
-systemctl status monitoring
+systemctl status container@monitoring
 
 # Check Prometheus
-curl http://10.85.48.106:9090/api/v1/targets
+curl http://10.85.50.2:9090/api/v1/targets
 ```
 
 ### Check Cache (Attic)
@@ -274,9 +274,6 @@ ssh core-pi "systemctl restart container@caddy"
 # SSH into container
 ssh core-pi
 machinectl shell caddy /bin/bash
-
-# Or directly
-systemd-nspawn -i /var/lib/machines/caddy /bin/bash
 ```
 
 ---
@@ -291,9 +288,6 @@ systemd-nspawn -i /var/lib/machines/caddy /bin/bash
 
 # Check one device
 ./tools/fleet-health-check.sh core-pi
-
-# Verbose output
-./tools/fleet-health-check.sh --verbose
 ```
 
 ### Manual Checks

@@ -276,9 +276,8 @@ core-pi (Edge Hub)
 ├─ Attic (binary cache, critical infrastructure)
 ├─ ntfy (push notifications, deploy signal)
 ├─ crowdsec (intrusion detection)
-├─ authelia (SSO gateway)
+├─ authentik (SSO gateway)
 ├─ dashboard (landing page)
-├─ container-updater (nightly container refresh)
 └─ + 5-10 more containers
 
 mac-mini (Desktop + Monitoring)
@@ -343,8 +342,6 @@ Build all device configs
 Push to Attic cache (core-pi)
     ↓
 Devices pull from cache (faster than rebuilding)
-    ↓
-container-updater pulls container images nightly
 ```
 
 ### Fallback Chain
@@ -389,7 +386,6 @@ home-manager/default.nix (aggregator, like nixos/default.nix)
 ├─ nixvim.nix (Neovim config)
 ├─ security.nix (security tools)
 ├─ syncthing.nix (file sync)
-├─ workspace-guardian.nix (productivity)
 └─ + from nix-presets (git, terminal, desktop, etc.)
 ```
 
