@@ -199,49 +199,75 @@
     };
   };
 
-  # ── Memory-creep logger ───────────────────────────────────────────
+  # ── Memory-creep logger & host cache dirs ─────────────────────────
   # Past freezes were slow anonymous-memory creep, and journald dies once the
   # host thrashes, hiding the culprit. Log the top swap/RSS users every 10 min
   # (tag `mem-creep`). Retire once the leak is found.
-  systemd.services.mem-creep-logger = {
-    description = "Log top memory/swap consumers for leak diagnosis";
-    serviceConfig = {
-      Type = "oneshot";
-      Nice = 19;
-      IOSchedulingClass = "idle";
-      SyslogIdentifier = "mem-creep";
+  systemd = {
+    services = {
+      mem-creep-logger = {
+        description = "Log top memory/swap consumers for leak diagnosis";
+        serviceConfig = {
+          Type = "oneshot";
+          Nice = 19;
+          IOSchedulingClass = "idle";
+          SyslogIdentifier = "mem-creep";
+        };
+        path = [
+          pkgs.gawk
+          pkgs.gnugrep
+          pkgs.coreutils
+        ];
+        script = ''
+          grep -E 'MemTotal|MemAvailable|SwapTotal|SwapFree' /proc/meminfo \
+            | tr '\n' ' '
+          echo
+          # Per-process VmSwap + VmRSS from /proc/<pid>/status, top 15 by swap.
+          gawk '
+            FNR == 1 { name = ""; rss = 0; swap = 0 }
+            /^Name:/   { name = $2 }
+            /^VmRSS:/  { rss  = $2 }
+            /^VmSwap:/ { swap = $2 }
+            ENDFILE {
+              if (swap > 0) {
+                pid = FILENAME; gsub(/[^0-9]/, "", pid)
+                printf "%9d KiB swap  %9d KiB rss  %-20s (pid %s)\n", swap, rss, name, pid
+              }
+            }
+          ' /proc/[0-9]*/status 2>/dev/null | sort -rn | head -15
+        '';
+      };
+
+      # /mnt/data uses nofail, so bind cache dir creation to mnt-data.mount
+      # rather than tmpfiles (which could write onto the tmpfs / before mount).
+      mnt-data-cache-init = {
+        description = "Create /mnt/data/cache directories after /mnt/data mounts";
+        wantedBy = [ "mnt-data.mount" ];
+        after = [ "mnt-data.mount" ];
+        bindsTo = [ "mnt-data.mount" ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+        };
+        path = [
+          pkgs.coreutils
+          pkgs.util-linux
+        ];
+        script = ''
+          mountpoint -q /mnt/data
+          install -d -m 0755 -o ${config.my.username} -g users \
+            /mnt/data/cache /mnt/data/cache/huggingface
+        '';
+      };
     };
-    path = [
-      pkgs.gawk
-      pkgs.gnugrep
-      pkgs.coreutils
-    ];
-    script = ''
-      grep -E 'MemTotal|MemAvailable|SwapTotal|SwapFree' /proc/meminfo \
-        | tr '\n' ' '
-      echo
-      # Per-process VmSwap + VmRSS from /proc/<pid>/status, top 15 by swap.
-      gawk '
-        FNR == 1 { name = ""; rss = 0; swap = 0 }
-        /^Name:/   { name = $2 }
-        /^VmRSS:/  { rss  = $2 }
-        /^VmSwap:/ { swap = $2 }
-        ENDFILE {
-          if (swap > 0) {
-            pid = FILENAME; gsub(/[^0-9]/, "", pid)
-            printf "%9d KiB swap  %9d KiB rss  %-20s (pid %s)\n", swap, rss, name, pid
-          }
-        }
-      ' /proc/[0-9]*/status 2>/dev/null | sort -rn | head -15
-    '';
-  };
-  systemd.timers.mem-creep-logger = {
-    description = "Sample top memory/swap consumers every 10 minutes";
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnBootSec = "5min";
-      OnUnitActiveSec = "10min";
-      AccuracySec = "1min";
+    timers.mem-creep-logger = {
+      description = "Sample top memory/swap consumers every 10 minutes";
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnBootSec = "5min";
+        OnUnitActiveSec = "10min";
+        AccuracySec = "1min";
+      };
     };
   };
 
@@ -264,6 +290,8 @@
       # Nightly agy worker that triages coderabbit-steward findings and opens
       # at most one tested Draft PR per night.
       ./steward-findings.nix
+      # Offloads HF_HOME to /mnt/data and reaps stale Cargo target caches weekly.
+      ./disk-hygiene.nix
     ];
   };
   home-manager.users.dhirujaan = import "${self}/users/dhirujaan/home.nix";

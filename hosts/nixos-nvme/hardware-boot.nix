@@ -265,9 +265,54 @@ in
         fi
       '';
     };
+
+    # Monthly filtered balance reclaims empty Btrfs chunks back to unallocated
+    # space so metadata chunks can still grow after big cache/build deletions.
+    btrfs-balance = {
+      description = "Monthly filtered Btrfs balance on local filesystems";
+      after = [
+        "btrfs-scrub@home.service"
+        "btrfs-scrub@nix.service"
+        "btrfs-scrub@mnt-data.service"
+      ];
+      serviceConfig = {
+        Type = "oneshot";
+        Nice = 19;
+        IOSchedulingClass = "idle";
+        CPUSchedulingPolicy = "idle";
+      };
+      path = with pkgs; [
+        btrfs-progs
+        util-linux
+      ];
+      script = ''
+        set -euo pipefail
+        rc=0
+        for mp in /home /nix /mnt/data; do
+          mountpoint -q "$mp" || continue
+          # Reclaim empty chunks first without requiring unallocated space.
+          btrfs balance start -dusage=0 "$mp" || true
+          btrfs balance start -dusage=50 -musage=10 "$mp" || rc=$?
+        done
+        exit "$rc"
+      '';
+    };
   };
 
-  # Both scrubs (/home and /nix) start at the same moment, and after a
-  # week powered off they catch up right at boot. Spread them out.
-  systemd.timers."btrfs-scrub@".timerConfig.RandomizedDelaySec = "1h";
+  systemd.timers = {
+    # Both scrubs (/home and /nix) start at the same moment, and after a
+    # week powered off they catch up right at boot. Spread them out.
+    "btrfs-scrub@".timerConfig.RandomizedDelaySec = "1h";
+
+    btrfs-balance = {
+      description = "Monthly filtered Btrfs balance on local filesystems";
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        # Third Sunday of each month so it never lands on Monday's weekly scrub.
+        OnCalendar = "Sun *-*-15..21 03:00:00";
+        Persistent = true;
+        RandomizedDelaySec = "2h";
+      };
+    };
+  };
 }
