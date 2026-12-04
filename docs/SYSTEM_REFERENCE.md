@@ -13,10 +13,10 @@
 - **sops-nix**: `d797e27c`
 - **devenv**: `a025877b`
 - **nix-packages**: `0561d68e`
-- **nix-hardware**: `4cbc8f7a`
-- **nix-presets**: `b613f189`
+- **nix-hardware**: `954e9eba`
+- **nix-presets**: `d79739e3`
 - **nix-devshells**: `219c4b26`
-- **nix-gantry**: `8e3bdc25`
+- **nix-gantry**: `87ab7f56`
 
 ## 🖥️ Managed Hosts
 
