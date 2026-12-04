@@ -270,6 +270,11 @@ in
     # space so metadata chunks can still grow after big cache/build deletions.
     btrfs-balance = {
       description = "Monthly filtered Btrfs balance on local filesystems";
+      after = [
+        "btrfs-scrub@home.service"
+        "btrfs-scrub@nix.service"
+        "btrfs-scrub@mnt-data.service"
+      ];
       serviceConfig = {
         Type = "oneshot";
         Nice = 19;
@@ -285,7 +290,9 @@ in
         rc=0
         for mp in /home /nix /mnt/data; do
           mountpoint -q "$mp" || continue
-          btrfs balance start -dusage=50 -musage=50 "$mp" || rc=$?
+          # Reclaim empty chunks first without requiring unallocated space.
+          btrfs balance start -dusage=0 "$mp" || true
+          btrfs balance start -dusage=50 -musage=10 "$mp" || rc=$?
         done
         exit "$rc"
       '';
@@ -301,9 +308,10 @@ in
       description = "Monthly filtered Btrfs balance on local filesystems";
       wantedBy = [ "timers.target" ];
       timerConfig = {
-        OnCalendar = "monthly";
+        # Third Sunday of each month so it never lands on Monday's weekly scrub.
+        OnCalendar = "Sun *-*-15..21 03:00:00";
         Persistent = true;
-        RandomizedDelaySec = "6h";
+        RandomizedDelaySec = "2h";
       };
     };
   };

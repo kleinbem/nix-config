@@ -38,7 +38,8 @@ let
       shopt -s nullglob
       for dir in "$home_dir/.cache/"*-target "$home_dir/.cache/cargo-targets/"*; do
         [ -d "$dir" ] && [ ! -L "$dir" ] || continue
-        if [ -n "$(find "$dir" -mtime -14 -print -quit 2>/dev/null)" ]; then
+        recent=$(find "$dir" -mtime -14 -print -quit) || continue
+        if [ -n "$recent" ]; then
           continue
         fi
         locked=0
