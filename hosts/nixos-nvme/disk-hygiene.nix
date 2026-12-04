@@ -18,7 +18,8 @@ let
       set -euo pipefail
       home_dir="${config.home.homeDirectory}"
 
-      # Sweep stale Cargo artifacts inside active repos and .ws/ workspaces.
+      # Sweep stale Cargo artifacts inside active repos and sibling <repo>.ws/
+      # workspaces (non-hidden; omit --hidden so .git/.jj trees are skipped).
       # Skip NixOS/ (huge nixpkgs checkout with no local Rust builds).
       if [ -d "$home_dir/Develop/github.com" ]; then
         targets=()

@@ -204,37 +204,61 @@
   # host thrashes, hiding the culprit. Log the top swap/RSS users every 10 min
   # (tag `mem-creep`). Retire once the leak is found.
   systemd = {
-    services.mem-creep-logger = {
-      description = "Log top memory/swap consumers for leak diagnosis";
-      serviceConfig = {
-        Type = "oneshot";
-        Nice = 19;
-        IOSchedulingClass = "idle";
-        SyslogIdentifier = "mem-creep";
-      };
-      path = [
-        pkgs.gawk
-        pkgs.gnugrep
-        pkgs.coreutils
-      ];
-      script = ''
-        grep -E 'MemTotal|MemAvailable|SwapTotal|SwapFree' /proc/meminfo \
-          | tr '\n' ' '
-        echo
-        # Per-process VmSwap + VmRSS from /proc/<pid>/status, top 15 by swap.
-        gawk '
-          FNR == 1 { name = ""; rss = 0; swap = 0 }
-          /^Name:/   { name = $2 }
-          /^VmRSS:/  { rss  = $2 }
-          /^VmSwap:/ { swap = $2 }
-          ENDFILE {
-            if (swap > 0) {
-              pid = FILENAME; gsub(/[^0-9]/, "", pid)
-              printf "%9d KiB swap  %9d KiB rss  %-20s (pid %s)\n", swap, rss, name, pid
+    services = {
+      mem-creep-logger = {
+        description = "Log top memory/swap consumers for leak diagnosis";
+        serviceConfig = {
+          Type = "oneshot";
+          Nice = 19;
+          IOSchedulingClass = "idle";
+          SyslogIdentifier = "mem-creep";
+        };
+        path = [
+          pkgs.gawk
+          pkgs.gnugrep
+          pkgs.coreutils
+        ];
+        script = ''
+          grep -E 'MemTotal|MemAvailable|SwapTotal|SwapFree' /proc/meminfo \
+            | tr '\n' ' '
+          echo
+          # Per-process VmSwap + VmRSS from /proc/<pid>/status, top 15 by swap.
+          gawk '
+            FNR == 1 { name = ""; rss = 0; swap = 0 }
+            /^Name:/   { name = $2 }
+            /^VmRSS:/  { rss  = $2 }
+            /^VmSwap:/ { swap = $2 }
+            ENDFILE {
+              if (swap > 0) {
+                pid = FILENAME; gsub(/[^0-9]/, "", pid)
+                printf "%9d KiB swap  %9d KiB rss  %-20s (pid %s)\n", swap, rss, name, pid
+              }
             }
-          }
-        ' /proc/[0-9]*/status 2>/dev/null | sort -rn | head -15
-      '';
+          ' /proc/[0-9]*/status 2>/dev/null | sort -rn | head -15
+        '';
+      };
+
+      # /mnt/data uses nofail, so bind cache dir creation to mnt-data.mount
+      # rather than tmpfiles (which could write onto the tmpfs / before mount).
+      mnt-data-cache-init = {
+        description = "Create /mnt/data/cache directories after /mnt/data mounts";
+        wantedBy = [ "mnt-data.mount" ];
+        after = [ "mnt-data.mount" ];
+        bindsTo = [ "mnt-data.mount" ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+        };
+        path = [
+          pkgs.coreutils
+          pkgs.util-linux
+        ];
+        script = ''
+          mountpoint -q /mnt/data
+          install -d -m 0755 -o ${config.my.username} -g users \
+            /mnt/data/cache /mnt/data/cache/huggingface
+        '';
+      };
     };
     timers.mem-creep-logger = {
       description = "Sample top memory/swap consumers every 10 minutes";
@@ -245,11 +269,6 @@
         AccuracySec = "1min";
       };
     };
-    # Ensure the /mnt/data cache tree exists for HF_HOME and benchmark caches.
-    tmpfiles.rules = [
-      "d /mnt/data/cache 0755 ${config.my.username} users - -"
-      "d /mnt/data/cache/huggingface 0755 ${config.my.username} users - -"
-    ];
   };
 
   # Over core.nix's 50%: the workstation parks many idle Chrome tabs and AI

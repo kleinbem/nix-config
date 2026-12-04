@@ -282,10 +282,12 @@ in
       ];
       script = ''
         set -euo pipefail
+        rc=0
         for mp in /home /nix /mnt/data; do
           mountpoint -q "$mp" || continue
-          btrfs balance start -dusage=50 -musage=50 "$mp"
+          btrfs balance start -dusage=50 -musage=50 "$mp" || rc=$?
         done
+        exit "$rc"
       '';
     };
   };
