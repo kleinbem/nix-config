@@ -4,7 +4,7 @@
 # mesh-llm and marks it, and only a marked node is started again. A shared
 # lock tells the runner's window end that a manual build still needs the RAM.
 
-MESH_WINDOW_LOCK=/run/mesh-llm-build-window/manual.lock
+MESH_WINDOW_LOCK=/run/mesh-llm-build-window-lock/manual.lock
 
 mesh_window_open() {
   exec 9>"$MESH_WINDOW_LOCK"

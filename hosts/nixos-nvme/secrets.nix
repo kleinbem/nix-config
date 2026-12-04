@@ -109,7 +109,7 @@ in
       };
       # Buzz (Nostr relay). The S3 keys come from the one-time init at the
       # bottom of nix-presets/containers/buzz.nix.
-      buzz_relay_private_key = {
+      buzz_relay_private_key = lib.mkIf config.my.containers.buzz.enable {
         sopsFile = secretFile "nix/per-host/nixos-nvme.yaml";
       };
       buzz_user_private_key = {

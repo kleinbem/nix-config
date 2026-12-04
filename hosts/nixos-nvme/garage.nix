@@ -32,9 +32,9 @@
     '';
   };
 
-  # Caddy on core-pi proxies the web admin UI (garage-webadmin in
-  # inventory.nix) and Gatus probes /health, both on the admin port 3903.
+  # Caddy on core-pi proxies the web admin UI (3903) and S3 API (3900); Gatus probes /health (3903).
   networking.firewall.extraInputRules = ''
+    ip saddr { ${myInventory.hosts.core-pi.ip}, ${myInventory.hosts.core-pi.netbirdIp}, ${myInventory.network.nodes.caddy.ip} } tcp dport 3900 accept comment "caddy garage s3"
     ip saddr { ${myInventory.hosts.core-pi.ip}, ${myInventory.hosts.core-pi.netbirdIp}, ${myInventory.network.nodes.caddy.ip}, ${myInventory.network.nodes.gatus.ip} } tcp dport 3903 accept comment "caddy web admin, gatus garage health"
   '';
 
@@ -118,9 +118,9 @@
 
       s3_api = {
         s3_region = "garage";
-        # Bind all interfaces so the Caddy CONTAINER can reach this host-native
-        # service via the cbr0 bridge IP (10.85.46.1:3900); the host firewall
-        # keeps the LAN out, and S3 SigV4 access keys protect it regardless.
+        # Bind all interfaces so Caddy on core-pi (over LAN/NetBird) and local
+        # consumers can reach the S3 API (3900); the host firewall keeps other
+        # LAN clients out, and S3 SigV4 access keys protect it regardless.
         # The `garage` node entry in inventory.nix points Caddy here.
         api_bind_addr = "[::]:3900";
         root_domain = ".s3.kleinbem.dev"; # vhost-style bucket addressing

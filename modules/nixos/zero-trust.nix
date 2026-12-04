@@ -20,7 +20,7 @@ let
     {
       src = inv.nodes.caddy.ip;
       dst = inv.nodes.dashboard.ip;
-      dport = 80;
+      dport = inv.nodes.dashboard.port;
       comment = "Caddy -> Dashboard";
     }
     {
@@ -175,6 +175,10 @@ in
   # These rules run ON THE HOST and filter traffic forwarded between
   # container veth interfaces on the bridge. Containers themselves
   # don't need any configuration changes.
+  # Enable bridge-netfilter so the inet forward chain filters bridge traffic.
+  boot.kernelModules = [ "br_netfilter" ];
+  boot.kernel.sysctl."net.bridge.bridge-nf-call-iptables" = 1;
+
   networking.nftables.tables.zero-trust-bridge = {
     family = "inet";
     content = ''

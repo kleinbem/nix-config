@@ -62,6 +62,8 @@ provisioned SSD without wiping it.
 ```bash
 just deployment::orin-install-bootstrap /dev/sdb   # wipes /dev/sdb
 # boot the Orin from that SSD; root SSH by key only
+# provision the initrd SSH host key on the bootstrap system first (needed by Tang/initrd):
+just access::host-keygen orin-nano   # or restore the backed-up key and verify it exists
 just deployment::orin-promote root@orin-nano-bootstrap.local frigate.key   # wipes BOTH Orin SSDs
 ```
 
@@ -75,8 +77,10 @@ or `(umask 077; head -c 64 /dev/urandom > frigate.key)` for a new one); it is
 copied in with nixos-anywhere's `--disk-encryption-keys`. nixos-anywhere
 doesn't verify the installer's SSH host key (no-link: no upstream report yet; tracked in kleinbem/nix-config#582), so run this only on the
 home LAN, after comparing `ssh-keyscan orin-nano-bootstrap.local | ssh-keygen -lf -`
-with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the Orin's console. After the first boot,
-install the same file at that path as in path A.
+with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the Orin's console. Before first boot
+on the promoted system, also provision the SOPS host identity (generate `/var/lib/sops-nix/host.txt`,
+register its recipient in `kleinbem-secrets`, re-encrypt and bump the input lock; or restore an
+existing `host.txt` from backup — `orin-install-bootstrap` and `orin-promote` do not provision it).
 
 `orin-promote-nokexec` skips the RAM boot, so it needs a target disk that
 isn't in use. The bootstrap system runs from the very SSD it would format, so

@@ -275,10 +275,8 @@ in
 
     esphome = {
       enable = true;
-      openFirewall = true;
-      # The module defaults to localhost, which makes openFirewall useless;
-      # HA's panel_iframe also loads this URL from other machines' browsers.
-      address = "0.0.0.0";
+      # openFirewall and address are gated in ./esphome-secrets.nix on the
+      # dashboard password existing.
     };
 
     # Matter controller for Home Assistant's matter integration

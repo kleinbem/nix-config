@@ -49,6 +49,13 @@ let
     && has hostSops "esphome_dashboard_password";
 in
 lib.mkIf enabled {
+  services.esphome = {
+    openFirewall = true;
+    # The module defaults to localhost, which makes openFirewall useless;
+    # HA's panel_iframe also loads this URL from other machines' browsers.
+    address = "0.0.0.0";
+  };
+
   sops.secrets =
     lib.mapAttrs' (
       name: s: lib.nameValuePair "esphome/${name}" (s // { restartUnits = [ "esphome.service" ]; })

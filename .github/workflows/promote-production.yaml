@@ -185,11 +185,11 @@ jobs:
               echo "::endgroup::"
               continue
             fi
-            echo "$out" | grep -vE '^(evaluation warning|warning):' || true
+            grep -vE '^(evaluation warning|warning):' <<<"$out" || true
             # Hosts in .github/local-assembly-hosts build their assembly steps
             # (etc, units, toplevel) themselves: only a missing package blocks.
             # An unknown path blocks every host; the dry-run still exits 0.
-            if echo "$out" | grep -qE 'do.?n.?t know how to build'; then
+            if grep -qE 'do.?n.?t know how to build' <<<"$out"; then
               echo "::error::$h: the dry-run names paths that are neither cached nor buildable. Blocking promotion."
               fail=1
             elif grep -qxF "$h" .github/local-assembly-hosts; then
@@ -263,6 +263,7 @@ jobs:
 
       - name: Upload manifest artifact
         if: steps.manifest.outcome == 'success'
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: container-manifest

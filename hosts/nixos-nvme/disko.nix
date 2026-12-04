@@ -13,6 +13,7 @@ _:
             MSR1 = {
               size = "16M";
               priority = 1;
+              type = "E3C9E316-0B5C-4DB8-817D-F92DF00215AE";
             };
             # Partition 2: EFI System Partition (Shared)
             ESP = {
@@ -29,16 +30,19 @@ _:
             MSR2 = {
               size = "16M";
               priority = 3;
+              type = "E3C9E316-0B5C-4DB8-817D-F92DF00215AE";
             };
             # Partition 4: Windows (C:)
             Windows = {
               size = "100G";
               priority = 4;
+              type = "EBD0A0A2-B9E5-4433-87C0-68B6B72699C7";
             };
             # Partition 5: Windows Recovery
             Recovery = {
               size = "750M";
               priority = 5;
+              type = "DE94BBA4-06D1-4D40-A16A-BFD50179D6AC";
             };
             # Partition 6: Linux LUKS
             luks = {
