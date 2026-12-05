@@ -248,7 +248,7 @@ let
 
       local endpoint
       endpoint=$(discover_mdns_endpoint "_adb-tls-connect._tcp" "$USB_SERIAL")
-      if [ -n "$endpoint" ]; then
+      if [ -n "$endpoint" ] && { [ -z "$connected" ] || ! printf '%s\n' "$connected" | grep -qxF -- "$endpoint"; }; then
         local host="''${endpoint%:*}"
         local stale
         while IFS= read -r stale; do
@@ -257,16 +257,14 @@ let
         done < <( ("$ADB_BIN" devices 2>/dev/null || true) | awk -v h="$host:" 'NR > 1 && $2 == "offline" && index($1, h) == 1 { print $1 }' )
 
         local connect_out
-        connect_out=$("$ADB_BIN" connect "$endpoint" 2>&1 || true)
+        connect_out=$(${pkgs.coreutils}/bin/timeout 5 "$ADB_BIN" connect "$endpoint" 2>&1 || true)
         if [[ "$connect_out" == *"connected to "* ]] &&
           ${pkgs.coreutils}/bin/timeout 5 "$ADB_BIN" -s "$endpoint" wait-for-device >/dev/null 2>&1; then
           SERIAL="$endpoint"
           cache_endpoint_ip "$endpoint"
           return 0
         fi
-        if [[ "$connect_out" == *"connected to "* ]]; then
-          "$ADB_BIN" disconnect "$endpoint" >/dev/null 2>&1 || true
-        fi
+        "$ADB_BIN" disconnect "$endpoint" >/dev/null 2>&1 || true
         if [ -n "$connect_out" ]; then
           echo "$connect_out" >&2
         fi
@@ -281,19 +279,25 @@ let
       if [ -n "$cached_ip" ] && [ "$cached_ip" != "$FALLBACK_IP" ]; then
         candidates=("$cached_ip" "$FALLBACK_IP")
       fi
-      local ip
+      local ip tcp_out
       for ip in "''${candidates[@]}"; do
         if [ -n "$connected" ] && printf '%s\n' "$connected" | grep -qxF -- "$ip:5555"; then
           continue
         fi
         # shellcheck disable=SC2016
         if ${pkgs.coreutils}/bin/timeout 1 ${pkgs.bash}/bin/bash -c 'exec 3<>"/dev/tcp/$1/5555"' _ "$ip" 2>/dev/null; then
-          "$ADB_BIN" connect "$ip:5555" >/dev/null 2>&1 || true
-          dev_serial=$( (${pkgs.coreutils}/bin/timeout 2 "$ADB_BIN" -s "$ip:5555" shell getprop ro.serialno 2>/dev/null || true) | tr -d '\r\n' )
-          if [ "$dev_serial" = "$USB_SERIAL" ]; then
-            SERIAL="$ip:5555"
-            cache_endpoint_ip "$SERIAL"
-            return 0
+          if ("$ADB_BIN" devices 2>/dev/null || true) | awk -v ep="$ip:5555" 'NR > 1 && $1 == ep && $2 == "offline" { found = 1 } END { exit !found }'; then
+            "$ADB_BIN" disconnect "$ip:5555" >/dev/null 2>&1 || true
+          fi
+          tcp_out=$(${pkgs.coreutils}/bin/timeout 5 "$ADB_BIN" connect "$ip:5555" 2>&1 || true)
+          if [[ "$tcp_out" == *"connected to "* ]] &&
+            ${pkgs.coreutils}/bin/timeout 3 "$ADB_BIN" -s "$ip:5555" wait-for-device >/dev/null 2>&1; then
+            dev_serial=$( (${pkgs.coreutils}/bin/timeout 2 "$ADB_BIN" -s "$ip:5555" shell getprop ro.serialno 2>/dev/null || true) | tr -d '\r\n' )
+            if [ "$dev_serial" = "$USB_SERIAL" ]; then
+              SERIAL="$ip:5555"
+              cache_endpoint_ip "$SERIAL"
+              return 0
+            fi
           fi
           "$ADB_BIN" disconnect "$ip:5555" >/dev/null 2>&1 || true
         fi
