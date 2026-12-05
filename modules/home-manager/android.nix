@@ -206,7 +206,7 @@ let
     discover_mdns_endpoint() {
       local service="$1"
       local match="''${2:-}"
-      (${pkgs.coreutils}/bin/timeout 3 ${pkgs.avahi}/bin/avahi-browse -rpf "$service" 2>/dev/null || true) | awk -F';' -v m="$match" '
+      (${pkgs.coreutils}/bin/timeout 3 ${pkgs.avahi}/bin/avahi-browse -rpft "$service" 2>/dev/null || true) | awk -F';' -v m="$match" '
         $1 == "=" && (m == "" || index($4, m) > 0) {
           addr = $8
           port = $9
@@ -263,6 +263,9 @@ let
           SERIAL="$endpoint"
           cache_endpoint_ip "$endpoint"
           return 0
+        fi
+        if [[ "$connect_out" == *"connected to "* ]]; then
+          "$ADB_BIN" disconnect "$endpoint" >/dev/null 2>&1 || true
         fi
         if [ -n "$connect_out" ]; then
           echo "$connect_out" >&2
