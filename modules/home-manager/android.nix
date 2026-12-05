@@ -206,7 +206,7 @@ let
     discover_mdns_endpoint() {
       local service="$1"
       local match="''${2:-}"
-      (${pkgs.coreutils}/bin/timeout 3 ${pkgs.avahi}/bin/avahi-browse -rpft "$service" 2>/dev/null || true) | awk -F';' -v m="$match" '
+      (${pkgs.coreutils}/bin/timeout 3 ${pkgs.avahi}/bin/avahi-browse -rpt "$service" 2>/dev/null || true) | awk -F';' -v m="$match" '
         $1 == "=" && (m == "" || index($4, m) > 0) {
           addr = $8
           port = $9
