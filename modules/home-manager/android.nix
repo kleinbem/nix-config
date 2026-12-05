@@ -277,9 +277,15 @@ let
         cached_ip=$(tr -d '\r\n' <"$IP_CACHE" || true)
         [[ "$cached_ip" =~ ^[0-9.]+$ ]] || cached_ip=""
       fi
+      local candidates=("$FALLBACK_IP")
+      if [ -n "$cached_ip" ] && [ "$cached_ip" != "$FALLBACK_IP" ]; then
+        candidates=("$cached_ip" "$FALLBACK_IP")
+      fi
       local ip
-      for ip in "$cached_ip" "$FALLBACK_IP"; do
-        [ -n "$ip" ] || continue
+      for ip in "''${candidates[@]}"; do
+        if [ -n "$connected" ] && printf '%s\n' "$connected" | grep -qxF -- "$ip:5555"; then
+          continue
+        fi
         # shellcheck disable=SC2016
         if ${pkgs.coreutils}/bin/timeout 1 ${pkgs.bash}/bin/bash -c 'exec 3<>"/dev/tcp/$1/5555"' _ "$ip" 2>/dev/null; then
           "$ADB_BIN" connect "$ip:5555" >/dev/null 2>&1 || true
@@ -290,9 +296,6 @@ let
             return 0
           fi
           "$ADB_BIN" disconnect "$ip:5555" >/dev/null 2>&1 || true
-        fi
-        if [ "$ip" = "$FALLBACK_IP" ]; then
-          break
         fi
       done
 
