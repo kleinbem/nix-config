@@ -182,25 +182,151 @@ let
   phoneBin = pkgs.writeShellScriptBin "phone" ''
     set -euo pipefail
 
-    SERIAL="R5CX31EERDT"
-    ADB="${pkgs.android-tools}/bin/adb -s ''${SERIAL}"
+    USB_SERIAL="R5CX31EERDT"
+    FALLBACK_IP="10.0.0.8"
+    IP_CACHE="''${XDG_CACHE_HOME:-$HOME/.cache}/phone-wifi-ip"
+    ADB_BIN="${pkgs.android-tools}/bin/adb"
+    SERIAL=""
+
+    adb_phone() {
+      "$ADB_BIN" -s "$SERIAL" "$@"
+    }
+
+    cache_endpoint_ip() {
+      local ep="$1"
+      local host="''${ep%:*}"
+      if [[ "$ep" == *:* && "$host" != *:* ]]; then
+        mkdir -p "$(dirname "$IP_CACHE")"
+        printf '%s\n' "$host" >"$IP_CACHE"
+      fi
+    }
+
+    # nixpkgs android-tools builds adb without openscreen mDNS, so query Avahi directly.
+    # no-link: nixpkgs android-tools omits the optional openscreen mDNS backend.
+    discover_mdns_endpoint() {
+      local service="$1"
+      local match="''${2:-}"
+      (${pkgs.coreutils}/bin/timeout 3 ${pkgs.avahi}/bin/avahi-browse -rpf "$service" 2>/dev/null || true) | awk -F';' -v m="$match" '
+        $1 == "=" && (m == "" || index($4, m) > 0) {
+          addr = $8
+          port = $9
+          if (addr != "" && port != "") {
+            if (addr !~ /:/) {
+              ipv4 = addr ":" port
+              exit
+            } else if (addr !~ /^fe80:/i && ipv6 == "") {
+              ipv6 = "[" addr "]:" port
+            }
+          }
+        }
+        END {
+          if (ipv4 != "") print ipv4
+          else if (ipv6 != "") print ipv6
+        }
+      '
+    }
 
     check_device() {
-      if ! ${pkgs.android-tools}/bin/adb devices | grep -q "''${SERIAL}.*device"; then
-        echo "Error: Phone ''${SERIAL} is not connected or unauthorized." >&2
-        ${pkgs.android-tools}/bin/adb devices
+      local connected
+      connected=$( ("$ADB_BIN" devices 2>/dev/null || true) | awk 'NR > 1 && $2 == "device" { print $1 }' )
+
+      if [ -n "$connected" ] && printf '%s\n' "$connected" | grep -qxF -- "$USB_SERIAL"; then
+        SERIAL="$USB_SERIAL"
+        return 0
+      fi
+
+      local cand dev_serial
+      while IFS= read -r cand; do
+        [ -n "$cand" ] || continue
+        dev_serial=$( (${pkgs.coreutils}/bin/timeout 2 "$ADB_BIN" -s "$cand" shell getprop ro.serialno 2>/dev/null || true) | tr -d '\r\n' )
+        if [ "$dev_serial" = "$USB_SERIAL" ]; then
+          SERIAL="$cand"
+          cache_endpoint_ip "$cand"
+          return 0
+        fi
+      done <<<"$connected"
+
+      local endpoint
+      endpoint=$(discover_mdns_endpoint "_adb-tls-connect._tcp" "$USB_SERIAL")
+      if [ -n "$endpoint" ]; then
+        local host="''${endpoint%:*}"
+        local stale
+        while IFS= read -r stale; do
+          [ -n "$stale" ] || continue
+          "$ADB_BIN" disconnect "$stale" >/dev/null 2>&1 || true
+        done < <( ("$ADB_BIN" devices 2>/dev/null || true) | awk -v h="$host:" 'NR > 1 && $2 == "offline" && index($1, h) == 1 { print $1 }' )
+
+        local connect_out
+        connect_out=$("$ADB_BIN" connect "$endpoint" 2>&1 || true)
+        if [[ "$connect_out" == *"connected to "* ]] &&
+          ${pkgs.coreutils}/bin/timeout 5 "$ADB_BIN" -s "$endpoint" wait-for-device >/dev/null 2>&1; then
+          SERIAL="$endpoint"
+          cache_endpoint_ip "$endpoint"
+          return 0
+        fi
+        if [ -n "$connect_out" ]; then
+          echo "$connect_out" >&2
+        fi
+      fi
+
+      local cached_ip=""
+      if [ -r "$IP_CACHE" ]; then
+        cached_ip=$(tr -d '\r\n' <"$IP_CACHE" || true)
+        [[ "$cached_ip" =~ ^[0-9.]+$ ]] || cached_ip=""
+      fi
+      local ip
+      for ip in "$cached_ip" "$FALLBACK_IP"; do
+        [ -n "$ip" ] || continue
+        # shellcheck disable=SC2016
+        if ${pkgs.coreutils}/bin/timeout 1 ${pkgs.bash}/bin/bash -c 'exec 3<>"/dev/tcp/$1/5555"' _ "$ip" 2>/dev/null; then
+          "$ADB_BIN" connect "$ip:5555" >/dev/null 2>&1 || true
+          dev_serial=$( (${pkgs.coreutils}/bin/timeout 2 "$ADB_BIN" -s "$ip:5555" shell getprop ro.serialno 2>/dev/null || true) | tr -d '\r\n' )
+          if [ "$dev_serial" = "$USB_SERIAL" ]; then
+            SERIAL="$ip:5555"
+            cache_endpoint_ip "$SERIAL"
+            return 0
+          fi
+          "$ADB_BIN" disconnect "$ip:5555" >/dev/null 2>&1 || true
+        fi
+        if [ "$ip" = "$FALLBACK_IP" ]; then
+          break
+        fi
+      done
+
+      echo "Error: Phone (''${USB_SERIAL}) is not connected via USB or Wi-Fi Wireless Debugging." >&2
+      echo "Enable Wireless debugging on the phone (first time: 'phone pair <code>'), or connect USB." >&2
+      "$ADB_BIN" devices >&2 || true
+      exit 1
+    }
+
+    cmd_pair() {
+      local arg1="''${1:-}"
+      local arg2="''${2:-}"
+      if [[ "$arg1" == *:* ]]; then
+        "$ADB_BIN" pair "$arg1" ''${arg2:+"$arg2"}
+        return 0
+      fi
+
+      local endpoint
+      endpoint=$(discover_mdns_endpoint "_adb-tls-pairing._tcp" "")
+      if [ -z "$endpoint" ]; then
+        echo "Error: No Wireless Debugging pairing service found on Wi-Fi." >&2
+        echo "Open 'Pair device with pairing code' on the phone, or run: phone pair <ip>:<port> [code]" >&2
         exit 1
       fi
+      echo "Pairing with ''${endpoint}..."
+      "$ADB_BIN" pair "$endpoint" ''${arg1:+"$arg1"}
     }
 
     cmd_status() {
       check_device
       local model
-      model=$($ADB shell getprop ro.product.model 2>/dev/null | tr -d '\r' || echo "$SERIAL")
-      echo "=== Samsung Galaxy ($model) Status ==="
+      model=$( (adb_phone shell getprop ro.product.model 2>/dev/null || true) | tr -d '\r\n' )
+      [ -n "$model" ] || model="$USB_SERIAL"
+      echo "=== Samsung Galaxy (''${model} @ ''${SERIAL}) Status ==="
 
       echo -e "\n[Battery & Power]"
-      $ADB shell dumpsys battery | awk '
+      adb_phone shell dumpsys battery | tr -d '\r' | awk '
         !seen_level && /level:/ { lvl=$2; seen_level=1 }
         !seen_temp && /temperature:/ { temp=$2/10; seen_temp=1 }
         !seen_ac && /AC powered:/ { ac=$3; seen_ac=1 }
@@ -210,9 +336,9 @@ let
       '
 
       echo -e "\n[Shizuku Daemon]"
-      if $ADB shell ps -ef | grep -q "shizuku_server"; then
-        local pid
-        pid=$($ADB shell ps -ef | grep "shizuku_server" | awk '{print $2}' | head -n 1)
+      local pid
+      pid=$( (adb_phone shell ps -ef 2>/dev/null || true) | awk '/[s]hizuku_server/ { print $2; exit }' )
+      if [ -n "$pid" ]; then
         echo "  Running (PID: ''${pid})"
       else
         echo "  Stopped (Run 'phone shizuku' to start)"
@@ -220,17 +346,18 @@ let
 
       echo -e "\n[Foreground Window]"
       local fg
-      fg=$($ADB shell "dumpsys window | grep -E 'mCurrentFocus' | tail -n 1" | sed 's/^[[:space:]]*//')
+      fg=$( (adb_phone shell "dumpsys window | grep -E 'mCurrentFocus' | tail -n 1" 2>/dev/null || true) | tr -d '\r' | sed 's/^[[:space:]]*//' )
       echo "  ''${fg}"
     }
 
     cmd_shizuku() {
       check_device
-      if $ADB shell ps -ef | grep -q "shizuku_server"; then
+      if [ -n "$( (adb_phone shell ps -ef 2>/dev/null || true) | awk '/[s]hizuku_server/ { print $2; exit }' )" ]; then
         echo "Shizuku server is already running."
       else
         echo "Starting Shizuku server..."
-        $ADB shell '
+        # shellcheck disable=SC2016
+        adb_phone shell '
           APK_PATH=$(pm path moe.shizuku.privileged.api 2>/dev/null | cut -d: -f2 | head -n 1)
           if [ -n "$APK_PATH" ]; then
             LIB_DIR="$(dirname "$APK_PATH")/lib/arm64"
@@ -240,7 +367,7 @@ let
           fi
         '
         sleep 1
-        if $ADB shell ps -ef | grep -q "shizuku_server"; then
+        if [ -n "$( (adb_phone shell ps -ef 2>/dev/null || true) | awk '/[s]hizuku_server/ { print $2; exit }' )" ]; then
           echo "Shizuku server successfully started."
         else
           echo "Failed to start Shizuku server." >&2
@@ -259,7 +386,7 @@ let
 
       if [ -f "$target" ]; then
         echo "Installing local APK: $target"
-        $ADB install -r -d "$target"
+        adb_phone install -r -d "$target"
         echo "Installation complete!"
       else
         echo "Treating '$target' as package ID. Fetching via apkeep..."
@@ -279,7 +406,7 @@ let
         apk_file=$(find "$cache_dir" -name "''${target}*.apk" | head -n 1)
         if [ -n "$apk_file" ] && [ -f "$apk_file" ]; then
           echo "Installing $apk_file..."
-          $ADB install -r -d "$apk_file"
+          adb_phone install -r -d "$apk_file"
           echo "Installation complete!"
           rm -f "$apk_file"
         else
@@ -308,24 +435,25 @@ let
         --camera-facing=front \
         --camera-size=1920x1080 \
         --no-audio \
-        --no-playback \
+        --no-window \
         "$@"
     }
 
     cmd_devcheck() {
       check_device
       echo "Granting DevCheck elevated permissions..."
-      $ADB shell pm grant flar2.devcheck android.permission.BATTERY_STATS || true
-      $ADB shell pm grant flar2.devcheck android.permission.DUMP || true
-      $ADB shell pm grant flar2.devcheck android.permission.PACKAGE_USAGE_STATS || true
-      $ADB shell cmd appops set flar2.devcheck moe.shizuku.manager.permission.API_V23 allow || true
+      adb_phone shell pm grant flar2.devcheck android.permission.BATTERY_STATS || true
+      adb_phone shell pm grant flar2.devcheck android.permission.DUMP || true
+      adb_phone shell pm grant flar2.devcheck android.permission.PACKAGE_USAGE_STATS || true
+      adb_phone shell cmd appops set flar2.devcheck moe.shizuku.manager.permission.API_V23 allow || true
       echo "Launching DevCheck..."
-      $ADB shell monkey -p flar2.devcheck -c android.intent.category.LAUNCHER 1 >/dev/null
+      adb_phone shell monkey -p flar2.devcheck -c android.intent.category.LAUNCHER 1 >/dev/null
       echo "DevCheck running."
     }
 
     case "''${1:-status}" in
       status) cmd_status ;;
+      pair) shift; cmd_pair "$@" ;;
       shizuku) cmd_shizuku ;;
       install) shift; cmd_install "$@" ;;
       scrcpy) shift; cmd_scrcpy "$@" ;;
@@ -335,6 +463,7 @@ let
         echo "Usage: phone <command>"
         echo "Commands:"
         echo "  status     - Show phone battery, thermals, Shizuku, and foreground app"
+        echo "  pair       - Pair Android Wireless Debugging via mDNS ([code] or <ip:port> [code])"
         echo "  shizuku    - Verify or start the Shizuku privilege server"
         echo "  install    - Headless APK install from local file or package ID via apkeep"
         echo "  scrcpy     - Launch scrcpy screen mirror"
