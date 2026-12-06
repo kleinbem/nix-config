@@ -345,8 +345,8 @@ in
     # ==========================================
     (lib.mkIf cfg.omarchy.enable (
       let
-        flakeDir = "${config.my.home}/Develop/github.com/kleinbem/nix-config";
-        applyCmd = "cd ${lib.escapeShellArg flakeDir} && direnv exec . just dev::apply";
+        flakeDir = "${config.my.developDir}/nix-config";
+        applyCmd = "cd ${lib.escapeShellArg flakeDir} && ${pkgs.direnv}/bin/direnv exec . ${pkgs.just}/bin/just dev::apply";
         appCenterCmd = lib.mkIf cfg.nixAppCenter.enable "uwsm-app -- nix-app-center";
       in
       {
