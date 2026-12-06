@@ -171,7 +171,6 @@ end)
 -- follow_mouse = 2 always bring the focused window visually in front.
 -- tracking: omacom/omarchy#16404
 local restacking = false
-local last_top_by_ws = {}
 local function restack_fullscreen_siblings(window)
   if restacking or not window or not window.workspace then
     return
@@ -194,7 +193,6 @@ local function restack_fullscreen_siblings(window)
   local ok, err = pcall(function()
     local restacked = false
     if (window.fullscreen or 0) > 0 then
-      last_top_by_ws[ws_id] = window.address
       for i = #windows, 1, -1 do
         local other = windows[i]
         if other.address ~= window.address and not other.pinned then
@@ -202,8 +200,7 @@ local function restack_fullscreen_siblings(window)
           restacked = true
         end
       end
-    elseif window.floating and not window.pinned and last_top_by_ws[ws_id] ~= window.address then
-      last_top_by_ws[ws_id] = window.address
+    elseif window.floating and not window.pinned then
       hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = window }))
       restacked = true
     end
