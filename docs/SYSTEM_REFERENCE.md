@@ -14,7 +14,7 @@
 - **devenv**: `a025877b`
 - **nix-packages**: `2cb4ffbd`
 - **nix-hardware**: `d8c57249`
-- **nix-presets**: `ca614e57`
+- **nix-presets**: `2c79ddc6`
 - **nix-devshells**: `2d3a0b60`
 - **nix-gantry**: `87ab7f56`
 
