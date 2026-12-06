@@ -343,104 +343,119 @@ in
     # ==========================================
     # DESKTOP (OMARCHY)
     # ==========================================
-    (lib.mkIf cfg.omarchy.enable {
-      omarchy = {
-        enable = true;
-        # Preserve OEM UEFI boot splash (bgrt) configured above
-        plymouth.enable = false;
-        # nix-mineral and kernel.nix manage workstation sysctl, udev, and zram
-        systemTuning.enable = false;
-        # Preserve user's own Neovim configuration; do not seed LazyVim
-        nvimPackage = null;
-        exclude_packages = [
-          "chromium"
-          "fcitx5"
-          "fcitx5-gtk"
-          "fcitx5-chinese-addons"
-          "fcitx5-hangul"
-          "fcitx5-mozc"
-          "fcitx5-chewing"
-          "fcitx5-table-extra"
-          "asdcontrol"
-          "superwhisper"
-          "omarchy-nvim"
-          "owe"
-          # Already installed and auto-updated via nix-presets / nix-config
-          # (with Nixpak sandboxing for mpv and obsidian).
-          "herdr"
-          "mpv-with-scripts"
-          "obsidian"
-        ];
-      };
-
-      # GDM manages logins and offers session switching between GNOME and Omarchy
-      services.greetd.enable = lib.mkIf cfg.gnome.enable (lib.mkForce false);
-
-      # Voice dictation via Voxtype: sqlite is needed by voxtype's linker in this nixpkgs pin.
-      nixpkgs.overlays = [
-        (final: prev: {
-          voxtype = prev.voxtype.overrideAttrs (old: {
-            buildInputs = (old.buildInputs or [ ]) ++ [ final.sqlite ];
-          });
-        })
-      ];
-      hardware.uinput.enable = true;
-      users.users.${config.my.username}.extraGroups = [
-        "input"
-        "uinput"
-      ];
-
-      # Omarchy desktop utilities: Vicinae launcher/window switcher, nwg-displays
-      # monitor arranger, and hyprexpo overview plugin at a stable GC-rooted path.
-      environment = {
-        systemPackages = with pkgs; [
-          vicinae
-          nwg-displays
-        ];
-        etc."omarchy/plugins/libhyprexpo.so".source = "${
-          inputs.nix-omarchy.packages.${pkgs.stdenv.hostPlatform.system}.hyprexpo
-        }/lib/libhyprexpo.so";
-      };
-
-      systemd.user.services = {
-        vicinae = {
-          description = "Vicinae launcher and window switcher server";
-          partOf = [ "graphical-session.target" ];
-          after = [ "graphical-session.target" ];
-          wantedBy = [ "graphical-session.target" ];
-          unitConfig.ConditionEnvironment = "HYPRLAND_INSTANCE_SIGNATURE";
-          serviceConfig = {
-            ExecStart = "${pkgs.vicinae}/bin/vicinae server";
-            Restart = "on-failure";
-            RestartSec = 2;
+    (lib.mkIf cfg.omarchy.enable (
+      let
+        flakeDir = "${config.my.home}/Develop/github.com/kleinbem/nix-config";
+        applyCmd = "cd ${lib.escapeShellArg flakeDir} && direnv exec . just dev::apply";
+        appCenterCmd = lib.mkIf cfg.nixAppCenter.enable "uwsm-app -- nix-app-center";
+      in
+      {
+        omarchy = {
+          enable = true;
+          inherit flakeDir;
+          commands = {
+            apply = applyCmd;
+            update = applyCmd;
+            rollback = "${applyCmd} --rollback";
+            packageInstall = appCenterCmd;
+            packageRemove = appCenterCmd;
           };
-        };
-
-        # Prevent mako (installed for other sessions) from D-Bus-activating under
-        # Hyprland/Omarchy or COSMIC where their own notification daemons own the layer.
-        mako = {
-          overrideStrategy = "asDropin";
-          unitConfig.ConditionEnvironment = [
-            "!HYPRLAND_INSTANCE_SIGNATURE"
-            "!XDG_CURRENT_DESKTOP=COSMIC"
+          # Preserve OEM UEFI boot splash (bgrt) configured above
+          plymouth.enable = false;
+          # nix-mineral and kernel.nix manage workstation sysctl, udev, and zram
+          systemTuning.enable = false;
+          # Preserve user's own Neovim configuration; do not seed LazyVim
+          nvimPackage = null;
+          exclude_packages = [
+            "chromium"
+            "fcitx5"
+            "fcitx5-gtk"
+            "fcitx5-chinese-addons"
+            "fcitx5-hangul"
+            "fcitx5-mozc"
+            "fcitx5-chewing"
+            "fcitx5-table-extra"
+            "asdcontrol"
+            "superwhisper"
+            "omarchy-nvim"
+            "owe"
+            # Already installed and auto-updated via nix-presets / nix-config
+            # (with Nixpak sandboxing for mpv and obsidian).
+            "herdr"
+            "mpv-with-scripts"
+            "obsidian"
           ];
         };
-      };
 
-      # Seed per-user config and agent skills; declaratively manage Hyprland
-      # looknfeel.lua so floating windows snap to edges and never lose their
-      # titlebars above the top bar when crossing monitors of different scales.
-      home-manager = {
-        sharedModules = [ inputs.nix-omarchy.homeModules.default ];
-        users.${config.my.username} = {
-          omarchy.enable = true;
-          xdg.configFile."hypr/looknfeel.lua" = {
-            source = ./files/omarchy-looknfeel.lua;
-            force = true;
+        # GDM manages logins and offers session switching between GNOME and Omarchy
+        services.greetd.enable = lib.mkIf cfg.gnome.enable (lib.mkForce false);
+
+        # Voice dictation via Voxtype: sqlite is needed by voxtype's linker in this nixpkgs pin.
+        nixpkgs.overlays = [
+          (final: prev: {
+            voxtype = prev.voxtype.overrideAttrs (old: {
+              buildInputs = (old.buildInputs or [ ]) ++ [ final.sqlite ];
+            });
+          })
+        ];
+        hardware.uinput.enable = true;
+        users.users.${config.my.username}.extraGroups = [
+          "input"
+          "uinput"
+        ];
+
+        # Omarchy desktop utilities: Vicinae launcher/window switcher, nwg-displays
+        # monitor arranger, and hyprexpo overview plugin at a stable GC-rooted path.
+        environment = {
+          systemPackages = with pkgs; [
+            vicinae
+            nwg-displays
+          ];
+          etc."omarchy/plugins/libhyprexpo.so".source = "${
+            inputs.nix-omarchy.packages.${pkgs.stdenv.hostPlatform.system}.hyprexpo
+          }/lib/libhyprexpo.so";
+        };
+
+        systemd.user.services = {
+          vicinae = {
+            description = "Vicinae launcher and window switcher server";
+            partOf = [ "graphical-session.target" ];
+            after = [ "graphical-session.target" ];
+            wantedBy = [ "graphical-session.target" ];
+            unitConfig.ConditionEnvironment = "HYPRLAND_INSTANCE_SIGNATURE";
+            serviceConfig = {
+              ExecStart = "${pkgs.vicinae}/bin/vicinae server";
+              Restart = "on-failure";
+              RestartSec = 2;
+            };
+          };
+
+          # Prevent mako (installed for other sessions) from D-Bus-activating under
+          # Hyprland/Omarchy or COSMIC where their own notification daemons own the layer.
+          mako = {
+            overrideStrategy = "asDropin";
+            unitConfig.ConditionEnvironment = [
+              "!HYPRLAND_INSTANCE_SIGNATURE"
+              "!XDG_CURRENT_DESKTOP=COSMIC"
+            ];
           };
         };
-      };
-    })
+
+        # Seed per-user config and agent skills; declaratively manage Hyprland
+        # looknfeel.lua so floating windows snap to edges and never lose their
+        # titlebars above the top bar when crossing monitors of different scales.
+        home-manager = {
+          sharedModules = [ inputs.nix-omarchy.homeModules.default ];
+          users.${config.my.username} = {
+            omarchy.enable = true;
+            xdg.configFile."hypr/looknfeel.lua" = {
+              source = ./files/omarchy-looknfeel.lua;
+              force = true;
+            };
+          };
+        };
+      }
+    ))
 
     # ==========================================
     # DESKTOP (COSMIC)
