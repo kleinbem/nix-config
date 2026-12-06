@@ -348,6 +348,43 @@ in
         flakeDir = "${config.my.developDir}/nix-config";
         applyCmd = "cd ${lib.escapeShellArg flakeDir} && ${pkgs.direnv}/bin/direnv exec . ${pkgs.just}/bin/just dev::apply";
         appCenterCmd = lib.mkIf cfg.nixAppCenter.enable "uwsm-app -- nix-app-center";
+        hm = config.home-manager.users.${config.my.username};
+        barLayoutFilter = pkgs.writeText "omarchy-bar-layout.jq" ''
+          def entry_id:
+            if type == "object" then .id
+            elif type == "string" then .
+            else null end;
+
+          if (.bar.layout | type) == "object" then
+            .bar.layout |= with_entries(
+              if (.value | type) == "array" then
+                .value |= map(select(entry_id != "omarchy.system-update"))
+              else . end
+            )
+            | if ([.bar.layout[]? | select(type == "array") | .[]? | entry_id] | index("nixos.system")) == null then
+                .bar.layout.right = (
+                  (if (.bar.layout.right | type) == "array" then .bar.layout.right else [] end) as $r
+                  | ($r | map(entry_id) | index("omarchy.agents")) as $idx
+                  | if $idx != null then
+                      $r[:$idx + 1] + [{"id": "nixos.system"}] + $r[$idx + 1:]
+                    else
+                      [{"id": "nixos.system"}] + $r
+                    end
+                )
+              else . end
+          else . end
+        '';
+        barLayoutNeedsUpdate = pkgs.writeText "omarchy-bar-needs-update.jq" ''
+          def entry_id:
+            if type == "object" then .id
+            elif type == "string" then .
+            else null end;
+
+          (type == "object") and ((.bar.layout | type) == "object") and (
+            (([.bar.layout[]? | select(type == "array") | .[]? | entry_id] | index("omarchy.system-update")) != null)
+            or (([.bar.layout[]? | select(type == "array") | .[]? | entry_id] | index("nixos.system")) == null)
+          )
+        '';
       in
       {
         omarchy = {
@@ -460,6 +497,27 @@ in
               source = ./files/omarchy-looknfeel.lua;
               force = true;
             };
+            # Patch shell.json in-place rather than symlinking from /nix/store so
+            # runtime bar, dock, plugin, and migration writes stay writable.
+            home.activation.omarchyNixBarLayout =
+              inputs.home-manager.lib.hm.dag.entryAfter [ "omarchySeedUserConfig" ]
+                ''
+                  f=${lib.escapeShellArg "${hm.xdg.configHome}/omarchy/shell.json"}
+                  if [ -s "$f" ] && [ ! -L "$f" ] && ${pkgs.jq}/bin/jq -e -f ${barLayoutNeedsUpdate} "$f" >/dev/null 2>&1; then
+                    if [ -n "''${DRY_RUN:-}" ]; then
+                      echo "Updating Omarchy bar layout in $f"
+                    else
+                      tmp=$(mktemp "''${f}.XXXXXX")
+                      if ${pkgs.jq}/bin/jq -f ${barLayoutFilter} "$f" > "$tmp"; then
+                        chmod 0644 "$tmp"
+                        mv -f "$tmp" "$f" || { rm -f "$tmp"; exit 1; }
+                      else
+                        rm -f "$tmp"
+                        exit 1
+                      fi
+                    fi
+                  fi
+                '';
           };
         };
       }
