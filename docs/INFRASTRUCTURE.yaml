@@ -1089,7 +1089,9 @@ hosts:
       - cosmic.enable
       - gnome.enable
       - nixAppCenter.enable
+      - omarchy
       - omarchy.enable
+      - omarchy.screens
       - sandboxedApps
       - sandboxedApps.enable
       - sandboxedApps.extraBindRw.lmstudio

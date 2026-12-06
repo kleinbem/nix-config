@@ -28,7 +28,14 @@ in
 {
   options.my.desktop = {
     gnome.enable = lib.mkEnableOption "Desktop Environment (GNOME 50)";
-    omarchy.enable = lib.mkEnableOption "Omarchy Desktop Environment (Hyprland + QuickShell)";
+    omarchy = {
+      enable = lib.mkEnableOption "Omarchy Desktop Environment (Hyprland + QuickShell)";
+      screens = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        description = "Monitor output names to restrict Omarchy's top bar and app dock to (empty means all screens).";
+      };
+    };
     cosmic.enable = lib.mkEnableOption "COSMIC Desktop Environment";
     sway.enable = lib.mkEnableOption "Sway Wayland compositor";
   };
@@ -349,13 +356,14 @@ in
         applyCmd = "cd ${lib.escapeShellArg flakeDir} && ${pkgs.direnv}/bin/direnv exec . ${pkgs.just}/bin/just dev::apply";
         appCenterCmd = lib.mkIf cfg.nixAppCenter.enable "uwsm-app -- nix-app-center";
         hm = config.home-manager.users.${config.my.username};
+        screensJson = builtins.toJSON cfg.omarchy.screens;
         barLayoutFilter = pkgs.writeText "omarchy-bar-layout.jq" ''
           def entry_id:
             if type == "object" then .id
             elif type == "string" then .
             else null end;
 
-          if (.bar.layout | type) == "object" then
+          (if (.bar.layout | type) == "object" then
             .bar.layout |= with_entries(
               if (.value | type) == "array" then
                 .value |= map(select(entry_id != "omarchy.system-update"))
@@ -372,7 +380,14 @@ in
                     end
                 )
               else . end
-          else . end
+          else . end)
+          | if ($screens | length) > 0 then
+              (if (.bar | type) == "object" then .bar.screens = $screens else . end)
+              | .dock = ((if (.dock | type) == "object" then .dock else {} end) | .screens = $screens)
+            else
+              (if (.bar | type) == "object" then del(.bar.screens) else . end)
+              | (if (.dock | type) == "object" then del(.dock.screens) else . end)
+            end
         '';
         barLayoutNeedsUpdate = pkgs.writeText "omarchy-bar-needs-update.jq" ''
           def entry_id:
@@ -380,9 +395,18 @@ in
             elif type == "string" then .
             else null end;
 
-          (type == "object") and ((.bar.layout | type) == "object") and (
-            (([.bar.layout[]? | select(type == "array") | .[]? | entry_id] | index("omarchy.system-update")) != null)
-            or (([.bar.layout[]? | select(type == "array") | .[]? | entry_id] | index("nixos.system")) == null)
+          (type == "object") and (
+            (((.bar.layout | type) == "object") and (
+              (([.bar.layout[]? | select(type == "array") | .[]? | entry_id] | index("omarchy.system-update")) != null)
+              or (([.bar.layout[]? | select(type == "array") | .[]? | entry_id] | index("nixos.system")) == null)
+            ))
+            or (if ($screens | length) > 0 then
+              (((.bar | type) == "object") and (.bar.screens != $screens))
+              or (((.dock | type) != "object") or (.dock.screens != $screens))
+            else
+              (((.bar | type) == "object") and (.bar | has("screens")))
+              or (((.dock | type) == "object") and (.dock | has("screens")))
+            end)
           )
         '';
       in
@@ -493,9 +517,30 @@ in
           sharedModules = [ inputs.nix-omarchy.homeModules.default ];
           users.${config.my.username} = {
             omarchy.enable = true;
-            xdg.configFile."hypr/looknfeel.lua" = {
-              source = ./files/omarchy-looknfeel.lua;
-              force = true;
+            xdg.configFile = {
+              "hypr/looknfeel.lua" = {
+                source = ./files/omarchy-looknfeel.lua;
+                force = true;
+              };
+              "hypr/input.lua" = {
+                force = true;
+                text = ''
+                  -- Managed declaratively by nix-config (modules/nixos/desktop.nix).
+                  -- Matches GNOME click-to-focus, flat pointer profile, and XKB layout.
+                  hl.config({
+                    input = {
+                      kb_layout = ${builtins.toJSON config.services.xserver.xkb.layout},
+                      follow_mouse = 2,
+                      float_switch_override_focus = 0,
+                      mouse_refocus = false,
+                      accel_profile = "flat",
+                      touchpad = {
+                        natural_scroll = true,
+                      },
+                    },
+                  })
+                '';
+              };
             };
             # Patch shell.json in-place rather than symlinking from /nix/store so
             # runtime bar, dock, plugin, and migration writes stay writable.
@@ -503,12 +548,13 @@ in
               inputs.home-manager.lib.hm.dag.entryAfter [ "omarchySeedUserConfig" ]
                 ''
                   f=${lib.escapeShellArg "${hm.xdg.configHome}/omarchy/shell.json"}
-                  if [ -s "$f" ] && [ ! -L "$f" ] && ${pkgs.jq}/bin/jq -e -f ${barLayoutNeedsUpdate} "$f" >/dev/null 2>&1; then
+                  screens=${lib.escapeShellArg screensJson}
+                  if [ -s "$f" ] && [ ! -L "$f" ] && ${pkgs.jq}/bin/jq -e --argjson screens "$screens" -f ${barLayoutNeedsUpdate} "$f" >/dev/null 2>&1; then
                     if [ -n "''${DRY_RUN:-}" ]; then
                       echo "Updating Omarchy bar layout in $f"
                     else
                       tmp=$(mktemp "''${f}.XXXXXX")
-                      if ${pkgs.jq}/bin/jq -f ${barLayoutFilter} "$f" > "$tmp"; then
+                      if ${pkgs.jq}/bin/jq --argjson screens "$screens" -f ${barLayoutFilter} "$f" > "$tmp"; then
                         chmod 0644 "$tmp"
                         mv -f "$tmp" "$f" || { rm -f "$tmp"; exit 1; }
                       else
