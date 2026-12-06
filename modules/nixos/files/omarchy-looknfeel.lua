@@ -4,8 +4,12 @@
 -- when dragging a window too far up).
 -- tracking: omacom/omarchy#20029
 
--- Magnetically snap dragged floating windows to monitor edges and the top bar.
+-- Snap dragged floating windows to edges and disable animations (Commons/Style.qml
+-- reads animations:enabled and zeroes Quickshell UI durations when false).
 hl.config({
+  animations = {
+    enabled = false,
+  },
   general = {
     snap = {
       enabled = true,

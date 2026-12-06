@@ -301,13 +301,16 @@
   # is types.lines, so a second definition silently concatenates rather than
   # erroring, duplicating the restore/NVRAM logic.
 
-  # Dual monitor setup for Omarchy Hyprland matching physical displays:
+  # Dual monitor setup and fingerprint lock auth for Omarchy Hyprland:
   # Primary 34" Ultrawide (HDMI-A-1) + Secondary 32" QHD (DP-2) at native 75Hz.
   # Use auto-right for DP-2 so fractional scaling on HDMI-A-1 never leaves a dead gap.
-  omarchy.monitors = [
-    "HDMI-A-1, 3440x1440@75.05, 0x0, 1.25"
-    "DP-2, 2560x1440@74.93, auto-right, 1"
-  ];
+  omarchy = {
+    fingerprint.enable = true;
+    monitors = [
+      "HDMI-A-1, 3440x1440@75.05, 0x0, 1.25"
+      "DP-2, 2560x1440@74.93, auto-right, 1"
+    ];
+  };
 
   # Short boot menu label (systemd-boot truncates long generation names).
   system.nixos.label = lib.trivial.release;
