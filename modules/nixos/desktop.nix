@@ -353,6 +353,9 @@ in
         omarchy = {
           enable = true;
           inherit flakeDir;
+          full_name = config.my.git.name;
+          email_address = config.my.git.email;
+          timezone = "Europe/Dublin";
           commands = {
             apply = applyCmd;
             update = applyCmd;
@@ -370,6 +373,7 @@ in
             "chromium"
             "fcitx5"
             "fcitx5-gtk"
+            "libsForQt5.fcitx5-qt"
             "fcitx5-chinese-addons"
             "fcitx5-hangul"
             "fcitx5-mozc"
@@ -379,6 +383,10 @@ in
             "superwhisper"
             "omarchy-nvim"
             "owe"
+            # Imperative/global toolchains superseded by direnv + nix-devshells
+            "mise"
+            "ruby"
+            "dotnet-runtime"
             # Already installed and auto-updated via nix-presets / nix-config
             # (with Nixpak sandboxing for mpv and obsidian).
             "herdr"
