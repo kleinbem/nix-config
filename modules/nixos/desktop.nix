@@ -348,6 +348,27 @@ in
         flakeDir = "${config.my.developDir}/nix-config";
         applyCmd = "cd ${lib.escapeShellArg flakeDir} && ${pkgs.direnv}/bin/direnv exec . ${pkgs.just}/bin/just dev::apply";
         appCenterCmd = lib.mkIf cfg.nixAppCenter.enable "uwsm-app -- nix-app-center";
+        hm = config.home-manager.users.${config.my.username};
+        barLayoutFilter = pkgs.writeText "omarchy-bar-layout.jq" ''
+          if (.bar.layout | type) == "object" then
+            .bar.layout |= with_entries(
+              if (.value | type) == "array" then
+                .value |= map(select(.id != "omarchy.system-update"))
+              else . end
+            )
+            | if ([.bar.layout[]? | select(type == "array") | .[]? | .id] | index("nixos.system")) == null then
+                .bar.layout.right = (
+                  (.bar.layout.right // []) as $r
+                  | ($r | map(.id) | index("omarchy.agents")) as $idx
+                  | if $idx != null then
+                      $r[:$idx + 1] + [{"id": "nixos.system"}] + $r[$idx + 1:]
+                    else
+                      [{"id": "nixos.system"}] + $r
+                    end
+                )
+              else . end
+          else . end
+        '';
       in
       {
         omarchy = {
@@ -460,6 +481,20 @@ in
               source = ./files/omarchy-looknfeel.lua;
               force = true;
             };
+            # Patch shell.json in-place rather than symlinking from /nix/store so
+            # runtime bar, dock, plugin, and migration writes stay writable.
+            home.activation.omarchyNixBarLayout =
+              inputs.home-manager.lib.hm.dag.entryAfter [ "omarchySeedUserConfig" ]
+                ''
+                  f=${lib.escapeShellArg "${hm.xdg.configHome}/omarchy/shell.json"}
+                  if [ -s "$f" ] && [ ! -L "$f" ] && ${pkgs.jq}/bin/jq -e 'type == "object"' "$f" >/dev/null 2>&1; then
+                    tmp=$(mktemp)
+                    if ${pkgs.jq}/bin/jq -f ${barLayoutFilter} "$f" > "$tmp" && ! ${pkgs.diffutils}/bin/cmp -s "$f" "$tmp"; then
+                      run install -m644 "$tmp" "$f"
+                    fi
+                    rm -f "$tmp"
+                  fi
+                '';
           };
         };
       }
