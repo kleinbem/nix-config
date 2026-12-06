@@ -2233,11 +2233,11 @@
         "omarchy-src": "omarchy-src"
       },
       "locked": {
-        "lastModified": 1796564094,
-        "narHash": "sha256-EhOV3K5StNE3J+yq3ubgfQu8y2Fah7BSM2RtcOk4T/I=",
+        "lastModified": 1796569443,
+        "narHash": "sha256-XXX+sJ06KMfPD18tOU7EFLIFHlL8RaUnciPcsmo1o4Y=",
         "owner": "kleinbem",
         "repo": "nix-omarchy",
-        "rev": "345ee756208a402a5fb61703e2434c78a881c88f",
+        "rev": "2811fa1931cdf2defe333f68bdf95ee77aa91f37",
         "type": "github"
       },
       "original": {
