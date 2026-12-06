@@ -18,6 +18,12 @@ hl.config({
       respect_gaps = true,
     },
   },
+  misc = {
+    on_focus_under_fullscreen = 2,
+  },
+  cursor = {
+    no_warps = true,
+  },
 })
 
 local WORKSPACE_TAG = "omarchy-floating-workspace"
@@ -159,10 +165,13 @@ hl.on("window.fullscreen", function(window)
   schedule_window(window, 50)
 end)
 
--- Raise maximized/fullscreen windows above sibling floating windows on focus,
--- and raise floating overlays cleanly when focusing them over fullscreen.
+-- Keep visual z-order in sync with keyboard focus on floating workspaces:
+-- lower sibling floating windows when focusing a fullscreen/maximized window,
+-- and raise any focused floating window to the top so body clicks under
+-- follow_mouse = 2 always bring the focused window visually in front.
 -- tracking: omacom/omarchy#16404
 local restacking = false
+local last_top_by_ws = {}
 local function restack_fullscreen_siblings(window)
   if restacking or not window or not window.workspace then
     return
@@ -185,6 +194,7 @@ local function restack_fullscreen_siblings(window)
   local ok, err = pcall(function()
     local restacked = false
     if (window.fullscreen or 0) > 0 then
+      last_top_by_ws[ws_id] = window.address
       for i = #windows, 1, -1 do
         local other = windows[i]
         if other.address ~= window.address and not other.pinned then
@@ -192,14 +202,10 @@ local function restack_fullscreen_siblings(window)
           restacked = true
         end
       end
-    elseif window.floating and not window.pinned then
-      for _, other in ipairs(windows) do
-        if (other.fullscreen or 0) > 0 then
-          hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = window }))
-          restacked = true
-          break
-        end
-      end
+    elseif window.floating and not window.pinned and last_top_by_ws[ws_id] ~= window.address then
+      last_top_by_ws[ws_id] = window.address
+      hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = window }))
+      restacked = true
     end
 
     -- Restacking replays the pointer, which can focus a sibling underneath it.

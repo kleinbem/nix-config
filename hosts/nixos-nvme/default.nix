@@ -147,7 +147,10 @@
     claudeCode.enable = true;
     desktop = {
       gnome.enable = true;
-      omarchy.enable = true;
+      omarchy = {
+        enable = true;
+        screens = [ "HDMI-A-1" ];
+      };
       cosmic.enable = true;
       sway.enable = true;
       nixAppCenter.enable = true;
