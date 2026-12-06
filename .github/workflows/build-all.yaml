@@ -87,7 +87,7 @@ jobs:
   build-all:
     name: "Build (${{ matrix.system }})"
     needs: [changes, siblings]
-    if: needs.changes.outputs.code == 'true'
+    if: github.event_name != 'pull_request' && needs.changes.outputs.code == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -533,12 +533,119 @@ jobs:
           # Update container-factory status
           update_status "container-factory ($SYSTEM)" "${{ steps.factory-build.outcome }}" "Container factory build" "$FACTORY_CAUSE"
 
-  # The required check: green when both systems built or a docs-only PR
-  # skipped them. A skipped matrix job doesn't report its expanded names, so
-  # "Build (x86_64-linux)" itself can't be required.
+  # PRs fan out checks and each host onto its own runner so builds run in
+  # parallel instead of sequentially on one runner per architecture.
+  build-pr:
+    name: "Build (${{ matrix.system }}: ${{ matrix.target }})"
+    needs: [changes, siblings]
+    if: github.event_name == 'pull_request' && needs.changes.outputs.code == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: checks
+            system: x86_64-linux
+            runner: ubuntu-latest
+          - target: mac-mini
+            system: x86_64-linux
+            runner: ubuntu-latest
+          - target: nasbook
+            system: x86_64-linux
+            runner: ubuntu-latest
+          - target: checks
+            system: aarch64-linux
+            runner: ubuntu-24.04-arm
+          - target: hass-pi
+            system: aarch64-linux
+            runner: ubuntu-24.04-arm
+          - target: core-pi
+            system: aarch64-linux
+            runner: ubuntu-24.04-arm
+          - target: orin-nano
+            system: aarch64-linux
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Nix fleet setup
+        uses: ./.github/actions/nix-fleet-setup
+        with:
+          netbird-setup-key: ${{ secrets.NETBIRD_SETUP_KEY_EPHEMERAL }}
+          attic-token: ${{ secrets.ATTIC_PULL_TOKEN }}
+          configure-auto-gc: 'true'
+          free-disk-space: 'true'
+          sibling-revs: ${{ needs.siblings.outputs.revs }}
+
+      - name: Add swap for heavy evals
+        run: |
+          sudo fallocate -l 12G /swapfile-ci
+          sudo chmod 600 /swapfile-ci
+          sudo mkswap /swapfile-ci
+          sudo swapon /swapfile-ci
+          free -h
+
+      - name: Run nix-fast-build
+        run: |
+          set -o pipefail
+          SYSTEM="${{ matrix.system }}"
+          TARGET="${{ matrix.target }}"
+          COMMON=(
+            "--no-nom"
+            "--skip-cached"
+            "--eval-workers" "2"
+            "--eval-max-memory-size" "5120"
+            "--systems" "$SYSTEM"
+            "--retries" "2"
+          )
+
+          if [ "$TARGET" = "checks" ]; then
+            # shellcheck disable=SC2086 # NIX_OVERRIDES is a list of flags
+            mapfile -t CI_CHECKS < <(nix eval ".#checks.$SYSTEM" \
+                --apply builtins.attrNames --json $NIX_OVERRIDES \
+              | jq -r '.[] | select(test("-test$|^host-|^policy-") | not)')
+            if [ "${#CI_CHECKS[@]}" -eq 0 ]; then
+              echo "::error::.#checks.$SYSTEM enumeration came back empty — enumeration is broken (it can never legitimately be empty)."
+              exit 1
+            fi
+            TARGETS=()
+            for c in "${CI_CHECKS[@]}"; do
+              TARGETS+=(".#checks.$SYSTEM.$c")
+            done
+            if [ "$SYSTEM" = "x86_64-linux" ]; then
+              TARGETS+=(".#devShells")
+            fi
+            rc=0
+            for t in "${TARGETS[@]}"; do
+              echo "::group::nix-fast-build $t"
+              # shellcheck disable=SC2086 # NIX_OVERRIDES is a list of flags
+              nix run github:Mic92/nix-fast-build -- "${COMMON[@]}" --flake "$t" $NIX_OVERRIDES || rc=1
+              echo "::endgroup::"
+            done
+            exit $rc
+          fi
+
+          if grep -qxF "$TARGET" <(grep -vE '^\s*(#|$)' .github/local-assembly-hosts); then
+            # shellcheck disable=SC2086 # NIX_OVERRIDES is a list of flags
+            exec .github/scripts/build-host-packages.sh "$TARGET" $NIX_OVERRIDES
+          fi
+
+          # shellcheck disable=SC2086 # NIX_OVERRIDES is a list of flags
+          nix run github:Mic92/nix-fast-build -- "${COMMON[@]}" \
+            --flake ".#nixosConfigurations.$TARGET.config.system.build.toplevel" $NIX_OVERRIDES
+
+  # The required check: green when builds passed or a docs-only PR skipped them.
+  # A skipped matrix job doesn't report its expanded names, so matrix jobs
+  # themselves can't be required.
   build:
     name: Build
-    needs: [changes, siblings, build-all]
+    needs: [changes, siblings, build-all, build-pr]
     if: always()
     runs-on: ubuntu-latest
     permissions: {}
@@ -548,7 +655,9 @@ jobs:
           CHANGES: ${{ needs.changes.result }}
           SIBLINGS: ${{ needs.siblings.result }}
           BUILD: ${{ needs.build-all.result }}
+          BUILD_PR: ${{ needs.build-pr.result }}
         run: |
-          echo "changes=$CHANGES siblings=$SIBLINGS build-all=$BUILD"
+          echo "changes=$CHANGES siblings=$SIBLINGS build-all=$BUILD build-pr=$BUILD_PR"
           [ "$CHANGES" = success ] && [ "$SIBLINGS" = success ] &&
-            { [ "$BUILD" = success ] || [ "$BUILD" = skipped ]; }
+            { [ "$BUILD" = success ] || [ "$BUILD" = skipped ]; } &&
+            { [ "$BUILD_PR" = success ] || [ "$BUILD_PR" = skipped ]; }
