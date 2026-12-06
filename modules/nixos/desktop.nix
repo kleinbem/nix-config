@@ -374,7 +374,7 @@ in
       };
 
       # GDM manages logins and offers session switching between GNOME and Omarchy
-      services.greetd.enable = lib.mkForce false;
+      services.greetd.enable = lib.mkIf cfg.gnome.enable (lib.mkForce false);
 
       # Voice dictation via Voxtype: sqlite is needed by voxtype's linker in this nixpkgs pin.
       nixpkgs.overlays = [
