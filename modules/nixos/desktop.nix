@@ -350,16 +350,21 @@ in
         appCenterCmd = lib.mkIf cfg.nixAppCenter.enable "uwsm-app -- nix-app-center";
         hm = config.home-manager.users.${config.my.username};
         barLayoutFilter = pkgs.writeText "omarchy-bar-layout.jq" ''
+          def entry_id:
+            if type == "object" then .id
+            elif type == "string" then .
+            else null end;
+
           if (.bar.layout | type) == "object" then
             .bar.layout |= with_entries(
               if (.value | type) == "array" then
-                .value |= map(select(.id != "omarchy.system-update"))
+                .value |= map(select(entry_id != "omarchy.system-update"))
               else . end
             )
-            | if ([.bar.layout[]? | select(type == "array") | .[]? | .id] | index("nixos.system")) == null then
+            | if ([.bar.layout[]? | select(type == "array") | .[]? | entry_id] | index("nixos.system")) == null then
                 .bar.layout.right = (
-                  (.bar.layout.right // []) as $r
-                  | ($r | map(.id) | index("omarchy.agents")) as $idx
+                  (if (.bar.layout.right | type) == "array" then .bar.layout.right else [] end) as $r
+                  | ($r | map(entry_id) | index("omarchy.agents")) as $idx
                   | if $idx != null then
                       $r[:$idx + 1] + [{"id": "nixos.system"}] + $r[$idx + 1:]
                     else
@@ -368,6 +373,17 @@ in
                 )
               else . end
           else . end
+        '';
+        barLayoutNeedsUpdate = pkgs.writeText "omarchy-bar-needs-update.jq" ''
+          def entry_id:
+            if type == "object" then .id
+            elif type == "string" then .
+            else null end;
+
+          (type == "object") and ((.bar.layout | type) == "object") and (
+            (([.bar.layout[]? | select(type == "array") | .[]? | entry_id] | index("omarchy.system-update")) != null)
+            or (([.bar.layout[]? | select(type == "array") | .[]? | entry_id] | index("nixos.system")) == null)
+          )
         '';
       in
       {
@@ -487,12 +503,19 @@ in
               inputs.home-manager.lib.hm.dag.entryAfter [ "omarchySeedUserConfig" ]
                 ''
                   f=${lib.escapeShellArg "${hm.xdg.configHome}/omarchy/shell.json"}
-                  if [ -s "$f" ] && [ ! -L "$f" ] && ${pkgs.jq}/bin/jq -e 'type == "object"' "$f" >/dev/null 2>&1; then
-                    tmp=$(mktemp)
-                    if ${pkgs.jq}/bin/jq -f ${barLayoutFilter} "$f" > "$tmp" && ! ${pkgs.diffutils}/bin/cmp -s "$f" "$tmp"; then
-                      run install -m644 "$tmp" "$f"
+                  if [ -s "$f" ] && [ ! -L "$f" ] && ${pkgs.jq}/bin/jq -e -f ${barLayoutNeedsUpdate} "$f" >/dev/null 2>&1; then
+                    if [ -n "''${DRY_RUN:-}" ]; then
+                      echo "Updating Omarchy bar layout in $f"
+                    else
+                      tmp=$(mktemp "''${f}.XXXXXX")
+                      if ${pkgs.jq}/bin/jq -f ${barLayoutFilter} "$f" > "$tmp"; then
+                        chmod 0644 "$tmp"
+                        mv -f "$tmp" "$f" || { rm -f "$tmp"; exit 1; }
+                      else
+                        rm -f "$tmp"
+                        exit 1
+                      fi
                     fi
-                    rm -f "$tmp"
                   fi
                 '';
           };
