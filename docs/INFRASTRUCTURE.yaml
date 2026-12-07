@@ -94,6 +94,10 @@ repo_atlas:
     path: mesh-dev-plugin/
     url: git@github.com:kleinbem/mesh-dev-plugin.git
     role: Supporting repository.
+  mesh-distill-plugin:
+    path: mesh-distill-plugin/
+    url: git@github.com:kleinbem-dev/mesh-distill-plugin.git
+    role: Supporting repository.
   mesh-llm-ci:
     path: mesh-llm-ci/
     url: git@github.com:kleinbem/mesh-llm-ci.git
