@@ -398,7 +398,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 ### `my.desktop`
 
 - **Declared:** `nix-config/modules/nixos/desktop.nix:29`
-- **Sub-options:** `cosmic.enable`, `gnome.enable`, `omarchy.enable`, `omarchy.screens`, `sway.enable`
+- **Sub-options:** `cosmic.enable`, `gnome.enable`, `omarchy.enable`, `omarchy.lockBar`, `omarchy.screens`, `sway.enable`
 - **Configured in:** `host:mac-mini`, `host:nixos-nvme`
 
 ### `my.desktop.bottles`
