@@ -13,7 +13,7 @@
 - **sops-nix**: `d797e27c`
 - **devenv**: `6987ab28`
 - **nix-packages**: `08ab803d`
-- **nix-hardware**: `d8c57249`
+- **nix-hardware**: `87422176`
 - **nix-presets**: `cf8a8a24`
 - **nix-devshells**: `2d3a0b60`
 - **nix-gantry**: `87ab7f56`
