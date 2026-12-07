@@ -643,11 +643,11 @@ in
                       chmod 0644 "$stage/manifest.json" "$stage/Service.qml" "$stage/Switcher.qml" "$stage/WindowModel.js"
                       backup="$plugins_dir/.alt-tab.old.$$"
                       rm -rf "$backup"
-                      if [ -e "$target" ]; then mv -f "$target" "$backup"; fi
+                      if [ -e "$target" ] || [ -L "$target" ]; then mv -f "$target" "$backup"; fi
                       if mv -f "$stage" "$target"; then
                         rm -rf "$backup"
                       else
-                        if [ -e "$backup" ]; then mv -f "$backup" "$target"; fi
+                        if [ -e "$backup" ] || [ -L "$backup" ]; then mv -f "$backup" "$target"; fi
                         rm -rf "$stage"
                         exit 1
                       fi
