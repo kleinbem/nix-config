@@ -374,6 +374,7 @@ in
           };
           # Qt 6.12 shadows unqualified `Color` from `qs.Commons` with QtQuick's
           # built-in `Color` value type; qualify via `Commons.Color`.
+          # no-link: upstream luwojtaszek/omarchy-alt-tab has no issue/PR yet for Qt 6.12 Color shadowing
           postPatch = ''
             substituteInPlace Switcher.qml \
               --replace-fail 'import qs.Commons' $'import qs.Commons\nimport qs.Commons as Commons' \
@@ -391,13 +392,15 @@ in
             runHook postInstall
           '';
         };
+        defaultShellJson = "${config.omarchy.package}/share/omarchy/config/omarchy/shell.json";
         barLayoutFilter = pkgs.writeText "omarchy-bar-layout.jq" ''
           def entry_id:
             if type == "object" then .id
             elif type == "string" then .
             else null end;
 
-          (if (.bar.layout | type) == "object" then
+          (if (.bar | type) != "object" then .bar = ($defaults[0].bar // {}) else . end)
+          | (if (.bar.layout | type) == "object" then
             .bar.layout |= with_entries(
               if (.value | type) == "array" then
                 .value |= map(select(entry_id != "omarchy.system-update"))
@@ -416,16 +419,16 @@ in
               else . end
           else . end)
           | if ($screens | length) > 0 then
-              (if (.bar | type) == "object" then .bar.screens = $screens else . end)
-              | .dock = ((if (.dock | type) == "object" then .dock else {} end) | .screens = $screens)
+              .bar.screens = $screens
+              | .dock = ((if (.dock | type) == "object" then .dock else ($defaults[0].dock // {}) end) | .screens = $screens)
             else
-              (if (.bar | type) == "object" then del(.bar.screens) else . end)
+              del(.bar.screens)
               | (if (.dock | type) == "object" then del(.dock.screens) else . end)
             end
           | if $lockBar then
-              (if (.bar | type) == "object" then (.bar.position = "top" | .bar.locked = true) else . end)
+              .bar.position = "top" | .bar.locked = true
             else
-              (if (.bar | type) == "object" then del(.bar.locked) else . end)
+              del(.bar.locked)
             end
           | .plugins = (
               (if (.plugins | type) == "array" then .plugins else [] end) as $p
@@ -441,21 +444,22 @@ in
             else null end;
 
           (type == "object") and (
-            (((.bar.layout | type) == "object") and (
+            ((.bar | type) != "object")
+            or (((.bar.layout | type) == "object") and (
               (([.bar.layout[]? | select(type == "array") | .[]? | entry_id] | index("omarchy.system-update")) != null)
               or (([.bar.layout[]? | select(type == "array") | .[]? | entry_id] | index("nixos.system")) == null)
             ))
             or (if ($screens | length) > 0 then
-              (((.bar | type) == "object") and (.bar.screens != $screens))
+              (.bar.screens != $screens)
               or (((.dock | type) != "object") or (.dock.screens != $screens))
             else
-              (((.bar | type) == "object") and (.bar | has("screens")))
+              (.bar | has("screens"))
               or (((.dock | type) == "object") and (.dock | has("screens")))
             end)
             or (if $lockBar then
-              ((.bar | type) == "object") and ((.bar.position != "top") or (.bar.locked != true))
+              (.bar.position != "top") or (.bar.locked != true)
             else
-              ((.bar | type) == "object") and (.bar | has("locked"))
+              (.bar | has("locked"))
             end)
             or ((.plugins | type) != "array")
             or (([.plugins[]? | entry_id] | index("io.github.luwojtaszek.alt-tab")) == null)
@@ -586,7 +590,7 @@ in
                     hl.plugin.load(hyprexpo_so)
                   end
 
-                  o.bind("ALT + SPACE", "Workspace overview", function()
+                  o.rebind("ALT + SPACE", "Workspace overview", function()
                     if hl.plugin and hl.plugin.hyprexpo then
                       hl.plugin.hyprexpo.expo("toggle")
                     end
@@ -637,8 +641,16 @@ in
                       cp -rL --no-preserve=mode,ownership "$src"/. "$stage"/
                       chmod 0755 "$stage" "$stage/apply-binds.sh"
                       chmod 0644 "$stage/manifest.json" "$stage/Service.qml" "$stage/Switcher.qml" "$stage/WindowModel.js"
-                      rm -rf "$target"
-                      mv -f "$stage" "$target" || { rm -rf "$stage"; exit 1; }
+                      backup="$plugins_dir/.alt-tab.old.$$"
+                      rm -rf "$backup"
+                      if [ -e "$target" ]; then mv -f "$target" "$backup"; fi
+                      if mv -f "$stage" "$target"; then
+                        rm -rf "$backup"
+                      else
+                        if [ -e "$backup" ]; then mv -f "$backup" "$target"; fi
+                        rm -rf "$stage"
+                        exit 1
+                      fi
                     fi
                   fi
                 '';
@@ -646,6 +658,7 @@ in
               inputs.home-manager.lib.hm.dag.entryAfter [ "omarchySeedUserConfig" "omarchyAltTabPlugin" ]
                 ''
                   f=${lib.escapeShellArg "${hm.xdg.configHome}/omarchy/shell.json"}
+                  defaults=${lib.escapeShellArg defaultShellJson}
                   screens=${lib.escapeShellArg screensJson}
                   lock_bar=${lib.escapeShellArg lockBarJson}
                   if [ -s "$f" ] && [ ! -L "$f" ] && ${pkgs.jq}/bin/jq -e --argjson screens "$screens" --argjson lockBar "$lock_bar" -f ${barLayoutNeedsUpdate} "$f" >/dev/null 2>&1; then
@@ -653,7 +666,7 @@ in
                       echo "Updating Omarchy bar layout in $f"
                     else
                       tmp=$(mktemp "''${f}.XXXXXX")
-                      if ${pkgs.jq}/bin/jq --argjson screens "$screens" --argjson lockBar "$lock_bar" -f ${barLayoutFilter} "$f" > "$tmp"; then
+                      if ${pkgs.jq}/bin/jq --slurpfile defaults "$defaults" --argjson screens "$screens" --argjson lockBar "$lock_bar" -f ${barLayoutFilter} "$f" > "$tmp"; then
                         chmod 0644 "$tmp"
                         mv -f "$tmp" "$f" || { rm -f "$tmp"; exit 1; }
                       else
