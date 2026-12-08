@@ -35,9 +35,9 @@ let
   hasGithubNotify = hasKey "github_notifications_token" && hasKey "ntfy_dev_topic";
   githubNotifySecret = lib.mkIf hasGithubNotify { sopsFile = hostSops; };
 
-  hasVaultwarden = config.my.containers.vaultwarden.enable or false;
-  hasAttic = config.my.containers.attic.enable or false;
-  hasCloudflared = config.services.cloudflared.enable or false;
+  hasVaultwarden = config.my.containers.vaultwarden.enable;
+  hasAttic = config.my.containers.attic.enable;
+  hasCloudflared = config.services.cloudflared.enable;
 
   # Caddy's Cloudflare DNS-01 token for inventory nodes with
   # `publicCert = true` (minted + synced by nix/infra/r2-tokens); asserted
