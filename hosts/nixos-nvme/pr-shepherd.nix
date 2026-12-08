@@ -4,8 +4,10 @@
 #     whose log matches a known infrastructure error, at most twice per run.
 #   pr-shepherd (nightly, agy): answers unresolved review threads on up to
 #     maxPrs PRs, then refreshes one "PR shepherd: needs Martin" issue.
+# Which repos: those with the Shepherd toggle on in coderabbit-steward
+# (forks start off). Steward unreachable means the run is skipped.
 # Host-specific: needs the live ~/Develop/github.com/kleinbem checkouts, gh
-# auth and YubiKey no-touch signing, like steward-findings.nix.
+# auth, the steward token and YubiKey no-touch signing, like steward-findings.nix.
 { config, pkgs, ... }:
 let
   workspace = "${config.home.homeDirectory}/Develop/github.com/kleinbem";
@@ -27,21 +29,44 @@ let
     "runner has received a shutdown signal"
   ];
 
+  stewardApi = "https://steward.kleinbem.dev/api/v1";
+  tokenFile = "/run/secrets/cr_steward_cli_token";
+  owners = [
+    "kleinbem"
+    "kleinbem-dev"
+  ];
+
   path = pkgs.lib.makeBinPath [
     pkgs.gh
     pkgs.jq
+    pkgs.curl
     pkgs.coreutils
     pkgs.gnugrep
+    pkgs.gawk
   ];
 
-  # Open, non-draft PRs of the fleet owner: "<owner/repo> <number>" per line.
-  listPrs = "gh search prs --owner kleinbem --state open --draft=false --limit 200 --json repository,number --jq '.[] | \"\\(.repository.nameWithOwner) \\(.number)\"'";
+  # Open, non-draft PRs in repos with the steward Shepherd toggle on, as
+  # "<owner/repo> <number>" lines. Fails when steward can't say which repos.
+  listPrs = pkgs.writeShellScript "pr-shepherd-list-prs" ''
+    set -euo pipefail
+    export PATH=${path}:$PATH
+    # Token via curl's stdin config so it never shows in process arguments.
+    enabled=$(printf 'header = "Authorization: Bearer %s"\n' "$(cat ${tokenFile})" |
+      curl -fsS --max-time 30 -K - "${stewardApi}/budget" |
+      jq -r '.[] | select(.shepherd_enabled == true) | .repo')
+    for owner in ${builtins.concatStringsSep " " owners}; do
+      gh search prs --owner "$owner" --state open --draft=false --limit 200 \
+        --json repository,number --jq '.[] | "\(.repository.nameWithOwner) \(.number)"' </dev/null
+    done | awk 'NR == FNR { on[$1]; next } $1 in on' <(printf '%s\n' "$enabled") -
+  '';
 
   rerunScript = pkgs.writeShellScript "pr-shepherd-rerun" ''
     set -euo pipefail
     export PATH=${path}:$PATH
+    prs=$(${listPrs}) || { echo "pr-shepherd-rerun: steward unreachable; skipping" >&2; exit 0; }
     # Loops read from fd 3: gh reads stdin and would swallow the rest of the list.
     while read -r repo pr <&3; do
+      [ -n "$repo" ] || continue
       sha=$(gh pr view "$pr" -R "$repo" --json headRefOid --jq .headRefOid 2>/dev/null) || continue
       while read -r run attempt <&4; do
         [ "$attempt" -lt 3 ] || continue
@@ -52,7 +77,7 @@ let
         fi
       done 4< <(gh run list -R "$repo" --commit "$sha" --status failure \
         --json databaseId,attempt --jq '.[] | "\(.databaseId) \(.attempt)"' 2>/dev/null)
-    done 3< <(${listPrs})
+    done 3<<<"$prs"
   '';
 
   # Unresolved review threads on a PR.
@@ -76,9 +101,11 @@ let
         --jq '[.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not)] | length'
     }
 
+    prs=$(${listPrs}) || { echo "pr-shepherd: steward unreachable; skipping" >&2; exit 0; }
     targets=""
     count=0
     while read -r repo pr <&3; do
+      [ -n "$repo" ] || continue
       name="''${repo#*/}"
       case "$skip" in *" $name "*) continue ;; esac
       [ -d "${workspace}/$name" ] || continue
@@ -87,7 +114,7 @@ let
     - $repo#$pr"
       count=$((count + 1))
       [ "$count" -lt ${toString maxPrs} ] || break
-    done 3< <(${listPrs})
+    done 3<<<"$prs"
 
     if [ -n "$targets" ]; then
       echo "pr-shepherd: working on:$targets"
@@ -114,9 +141,10 @@ let
     cutoff=$(date -u -d '${toString staleDays} days ago' +%s)
     body=$(mktemp)
     {
-      echo "Open, non-draft PRs blocked for more than ${toString staleDays} days. Updated nightly by \`pr-shepherd\` on nixos-nvme; the list below replaces the previous one."
+      echo "Open, non-draft PRs blocked for more than ${toString staleDays} days, in repos with the Shepherd toggle on in steward. Updated nightly by \`pr-shepherd\` on nixos-nvme; the list below replaces the previous one."
       echo
       while read -r repo pr <&3; do
+        [ -n "$repo" ] || continue
         info=$(gh pr view "$pr" -R "$repo" \
           --json createdAt,mergeStateStatus,title,url,statusCheckRollup 2>/dev/null) || continue
         created=$(date -u -d "$(jq -r .createdAt <<<"$info")" +%s)
@@ -129,7 +157,7 @@ let
         [ -z "$failing" ] || reason="$reason; failing: $failing"
         [ "$open" = 0 ] || reason="$reason; $open unresolved thread(s)"
         echo "- [ ] $(jq -r .url <<<"$info") $(jq -r .title <<<"$info") ($reason)"
-      done 3< <(${listPrs})
+      done 3<<<"$prs"
     } >"$body"
 
     issue=$(gh issue list -R ${digestRepo} --state open --limit 200 --json number,title \
