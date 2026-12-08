@@ -173,18 +173,25 @@ let
     # Digest: every open PR still blocked after ${toString staleDays} days.
     cutoff=$(date -u -d '${toString staleDays} days ago' +%s)
     body=$(mktemp)
+    missed=0
     {
       echo "Open, non-draft PRs blocked for more than ${toString staleDays} days, in repos with the Shepherd toggle on in steward. Updated nightly by \`pr-shepherd\` on nixos-nvme; the list below replaces the previous one."
       echo
       while read -r repo pr <&3; do
         [ -n "$repo" ] || continue
         info=$(gh pr view "$pr" -R "$repo" \
-          --json createdAt,mergeStateStatus,title,url,statusCheckRollup 2>/dev/null) || continue
+          --json createdAt,mergeStateStatus,title,url,statusCheckRollup 2>/dev/null) || {
+          missed=$((missed + 1))
+          continue
+        }
         created=$(date -u -d "$(jq -r .createdAt <<<"$info")" +%s 2>/dev/null) || continue
         [ "$created" -lt "$cutoff" ] || continue
         state=$(jq -r .mergeStateStatus <<<"$info")
         [ "$state" = BLOCKED ] || [ "$state" = DIRTY ] || continue
-        failing=$(jq -r '[.statusCheckRollup[] | select(.conclusion == "FAILURE") | .name] | join(", ")' <<<"$info")
+        # Check runs carry .conclusion, commit statuses .state; a PR without checks has null.
+        failing=$(jq -r '[(.statusCheckRollup // [])[]
+          | select((.conclusion // .state) | IN("FAILURE", "ERROR", "TIMED_OUT", "STARTUP_FAILURE"))
+          | (.name // .context)] | join(", ")' <<<"$info" 2>/dev/null) || failing="?"
         open=$(unresolved "$repo" "$pr" 2>/dev/null) || open="?"
         reason="$state"
         [ -z "$failing" ] || reason="$reason; failing: $failing"
@@ -201,8 +208,9 @@ let
       else
         gh issue create -R ${digestRepo} --title "${digestTitle}" --body-file "$body" >/dev/null
       fi
-    # Empty $prs can mean no repo is enabled yet; that is no all-clear.
-    elif [ -n "$issue" ] && [ -n "$prs" ]; then
+    # Empty $prs can mean no repo is enabled yet, and a PR we couldn't read
+    # may still be blocked: neither is an all-clear.
+    elif [ -n "$issue" ] && [ -n "$prs" ] && [ "$missed" -eq 0 ]; then
       gh issue close "$issue" -R ${digestRepo} --comment "No PR blocked for more than ${toString staleDays} days." >/dev/null
     fi
     rm -f "$body"
