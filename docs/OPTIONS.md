@@ -6,7 +6,7 @@
 
 Use this index to find (1) where an option is declared and (2) which hosts / users / presets set it (any value, `enable = false` included). Before editing a module, grep this file for the namespace to see the blast radius.
 
-**Declarations indexed:** 84  
+**Declarations indexed:** 85  
 **Consumer files scanned:** 43
 
 ---
@@ -504,6 +504,12 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 - **Declared:** `nix-config/modules/nixos/networking.nix:44`
 - **Sub-options:** `allowServerSsh`, `vnc.enable`, `vnc.requireApproval`, `vnc.sessionPackages`
 - **Configured in:** `host:mac-mini`
+
+### `my.services.nixDetourWeb`
+
+- **Declared:** `nix-config/modules/nixos/services/nix-detour-web.nix:13`
+- **Sub-options:** `allowedHosts`, `enable`, `holdsFile`, `listenAddress`, `port`, `prsFile`, `user`
+- **Configured in:** `host:nixos-nvme`
 
 ### `my.services.photo-frame`
 

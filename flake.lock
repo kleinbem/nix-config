@@ -1899,11 +1899,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796382066,
-        "narHash": "sha256-PRO+i9u2WChWzMYVKUwyZk8mtXsR1YDOVRSQxdM4njM=",
+        "lastModified": 1796694404,
+        "narHash": "sha256-vq9C4XM6IBhhq+FmPc0o62ZehhxSJC64AG78Dr/5sQE=",
         "owner": "kleinbem-dev",
         "repo": "nix-detour",
-        "rev": "645dab80072005f9524f696ad2a53ac4b9ba9d8b",
+        "rev": "268bdfc823815931666dfbc3e1db5d3bfcec8847",
         "type": "github"
       },
       "original": {

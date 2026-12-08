@@ -1116,6 +1116,11 @@ hosts:
       - cadre.package
       - cadre.web
       - cadre.web.enable
+      - nixDetourWeb
+      - nixDetourWeb.allowedHosts
+      - nixDetourWeb.enable
+      - nixDetourWeb.holdsFile
+      - nixDetourWeb.prsFile
       - printing.enable
       - snapper.enable
       - tang.enable

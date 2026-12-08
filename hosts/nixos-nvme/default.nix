@@ -3,6 +3,7 @@
   lib,
   config,
   inputs,
+  myInventory,
   self,
   options,
   ...
@@ -124,6 +125,14 @@
       snapper.enable = true;
       tang.enable = true;
       threeDPrinting.enable = true; # Bambu Lab A1 mini: slicers + LAN discovery
+      # detour.kleinbem.dev: edits the holds and PRs in the primary checkouts.
+      nixDetourWeb = {
+        enable = true;
+        inherit (myInventory.network.nodes.nix-detour) port;
+        allowedHosts = [ myInventory.network.nodes.nix-detour.domain ];
+        holdsFile = "/home/martin/Develop/github.com/kleinbem/nix-detour-fleet/held-packages.json";
+        prsFile = "/home/martin/Develop/github.com/kleinbem/nix-packages/nixpkgs-prs.json";
+      };
     };
     # Fleet backups (modules/nixos/backup.nix); tang, buzz, caido and dev-db
     # register their own items. /home and per-app state still go through the
