@@ -235,7 +235,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 
 ### `my.containers.langgraph`
 
-- **Declared:** `nix-config/modules/nixos/containers/langgraph.nix:26`
+- **Declared:** `nix-config/modules/nixos/containers/langgraph.nix:27`
 - **Sub-options:** `autoStart`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `port`
 - **Configured in:** `host:nixos-nvme`
 
