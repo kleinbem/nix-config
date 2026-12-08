@@ -19,10 +19,11 @@ let
   skipRepos = [ "kleinbem-secrets" ];
   # The agent runs with permissions skipped on a host with gh auth and signing
   # keys, so it only reads PRs and review threads from these authors.
+  # Compared without an "app/" prefix or "[bot]" suffix (gh versions differ).
   trustedPrAuthors = [
     "kleinbem"
-    "kleinbem-bot[bot]"
-    "dependabot[bot]"
+    "kleinbem-bot"
+    "dependabot"
   ];
   trustedReviewers = [
     "kleinbem-bot"
@@ -70,7 +71,7 @@ let
     for owner in ${builtins.concatStringsSep " " owners}; do
       gh search prs --owner "$owner" --state open --draft=false --limit 200 \
         --json repository,number,author \
-        --jq '.[] | select(.author.login | IN(${toJqArgs trustedPrAuthors})) | "\(.repository.nameWithOwner) \(.number)"' </dev/null
+        --jq '.[] | select(.author.login | sub("^app/"; "") | sub("\\[bot\\]$"; "") | IN(${toJqArgs trustedPrAuthors})) | "\(.repository.nameWithOwner) \(.number)"' </dev/null
     done | awk 'NR == FNR { on[$1]; next } $1 in on' <(printf '%s\n' "$enabled") -
   '';
 
@@ -200,7 +201,8 @@ let
       else
         gh issue create -R ${digestRepo} --title "${digestTitle}" --body-file "$body" >/dev/null
       fi
-    elif [ -n "$issue" ]; then
+    # Empty $prs can mean no repo is enabled yet; that is no all-clear.
+    elif [ -n "$issue" ] && [ -n "$prs" ]; then
       gh issue close "$issue" -R ${digestRepo} --comment "No PR blocked for more than ${toString staleDays} days." >/dev/null
     fi
     rm -f "$body"
