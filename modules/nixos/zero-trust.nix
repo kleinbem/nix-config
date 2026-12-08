@@ -201,6 +201,7 @@ in
   # Runs ON THE HOST on routed container traffic; containers need no changes.
   # Not bridge-family: allowedFlows lacks most Caddy -> service flows, and
   # enforcing it on the bridge cut Caddy off from Attic, Vaultwarden, Gatus and Ente.
+  # Same-bridge traffic stays unfiltered until then (tracking: #1110).
   networking.nftables.tables.zero-trust-routed = {
     family = "inet";
     content = mkChain "";
