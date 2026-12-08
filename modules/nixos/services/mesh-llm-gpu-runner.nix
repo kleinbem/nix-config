@@ -96,7 +96,12 @@ in
           user = "root";
           group = "mesh-llm-build-window";
         };
-        "${buildWindowDir}/manual.lock".f = {
+        "/run/mesh-llm-build-window-lock".d = {
+          mode = "0750";
+          user = "root";
+          group = "mesh-llm-build-window";
+        };
+        "/run/mesh-llm-build-window-lock/manual.lock".f = {
           mode = "0660";
           user = "root";
           group = "mesh-llm-build-window";
@@ -118,6 +123,7 @@ in
           serviceConfig.Type = "oneshot";
           script = ''
             rm -f ${buildWindowDir}/start ${buildWindowDir}/done
+            touch ${buildWindowState}/open
             if systemctl is-active --quiet mesh-llm.service; then
               touch ${buildWindowState}/stopped
               systemctl stop mesh-llm.service
@@ -129,18 +135,44 @@ in
           serviceConfig.Type = "oneshot";
           path = [ pkgs.util-linux ];
           script = ''
-            rm -f ${buildWindowDir}/done
+            had_done=0
+            if [ -e ${buildWindowDir}/done ]; then
+              had_done=1
+              rm -f ${buildWindowDir}/done
+            fi
+            # Set only by the fallback, and only for this run: a window that
+            # opened after its check belongs to a new build.
+            reopened=0
+            if [ -e ${buildWindowState}/fallback-check ]; then
+              if [ ${buildWindowState}/open -nt ${buildWindowState}/fallback-check ]; then
+                reopened=1
+              fi
+              rm -f ${buildWindowState}/fallback-check
+            fi
             # A manual build (.just/lib/mesh-build-window.sh) holds this lock
             # and restarts the node itself when it ends. Held through the
             # restart, so a new manual build waits and then stops it again.
-            exec 9>${buildWindowDir}/manual.lock
+            exec 9>/run/mesh-llm-build-window-lock/manual.lock
             if ! flock -n -x 9; then
               echo "manual build still running; it restarts mesh-llm"
               exit 0
             fi
+            # Manual builds started before the lock moved hold the old path.
+            if [ -e ${buildWindowDir}/manual.lock ]; then
+              exec 8>${buildWindowDir}/manual.lock
+              if ! flock -n -x 8; then
+                echo "manual build still running; it restarts mesh-llm"
+                exit 0
+              fi
+            fi
+            if [ "$had_done" -eq 0 ] && [ "$reopened" -eq 1 ]; then
+              echo "new build window opened after fallback check; leaving mesh-llm stopped"
+              exit 0
+            fi
+            rm -f ${buildWindowState}/open
             if [ -e ${buildWindowState}/stopped ]; then
-              rm -f ${buildWindowState}/stopped
               systemctl restart mesh-llm.service
+              rm -f ${buildWindowState}/stopped
             fi
           '';
         };
@@ -151,6 +183,7 @@ in
           # Not while a job still runs: it needs the window open.
           script = ''
             if ! pgrep -x Runner.Worker >/dev/null; then
+              touch ${buildWindowState}/fallback-check
               systemctl start mesh-llm-build-window-end.service
             fi
           '';

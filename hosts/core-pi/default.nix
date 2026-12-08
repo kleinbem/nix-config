@@ -74,8 +74,7 @@ let
       group = "Public";
       url = "https://kleinbem.dev";
       interval = "3m";
-      conditions = [
-        "[STATUS] < 500"
+      conditions = answers ++ [
         "[RESPONSE_TIME] < 3000"
       ];
     }
@@ -84,7 +83,7 @@ let
       group = "Public";
       url = "https://home.kleinbem.dev";
       interval = "3m";
-      conditions = [ "[STATUS] < 500" ];
+      conditions = answers;
     }
     {
       # meshOnly: public DNS sends hass.kleinbem.dev to Cloudflare, which
@@ -103,7 +102,7 @@ let
       group = "Identity";
       url = "https://vault.kleinbem.dev";
       interval = "3m";
-      conditions = [ "[STATUS] < 500" ];
+      conditions = answers;
     }
     {
       # museum's own liveness endpoint, end to end through the tunnel.
@@ -141,14 +140,14 @@ let
       group = "Infrastructure";
       url = "https://grafana.kleinbem.dev";
       interval = "3m";
-      conditions = [ "[STATUS] < 500" ];
+      conditions = answers;
     }
     {
       name = "ntfy";
       group = "Infrastructure";
       url = "https://ntfy.kleinbem.dev";
       interval = "3m";
-      conditions = [ "[STATUS] < 500" ];
+      conditions = answers;
     }
     {
       # meshOnly like Home Assistant above; atticd serves this page itself.
@@ -163,14 +162,14 @@ let
       group = "Apps";
       url = "https://n8n.kleinbem.dev";
       interval = "3m";
-      conditions = [ "[STATUS] < 500" ];
+      conditions = answers;
     }
     {
       name = "Chat";
       group = "Apps";
       url = "https://chat.kleinbem.dev";
       interval = "3m";
-      conditions = [ "[STATUS] < 500" ];
+      conditions = answers;
     }
     {
       # Through the tunnel: tells whether the status page is reachable.

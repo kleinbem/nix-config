@@ -42,7 +42,11 @@ in
   # ==========================================
   # KERNEL AUDIT SUBSYSTEM
   # ==========================================
-  security.auditd.enable = true;
+  security.auditd = {
+    enable = true;
+    # Group-readable audit.log, so fluent-bit (group audit) can ship it.
+    settings.log_group = "audit";
+  };
   security.audit = {
     enable = true;
     # Safety net for a noisy rule: normal volume is a few records/s. Excess
@@ -313,7 +317,7 @@ in
       "a+ /var/log/security-audit - - - - group:wheel:--x"
       "a+ /var/log/security-audit/lynis-report.txt - - - - group:wheel:r--"
       "d ${trivyCacheDir} 0755 root root - -"
-      "d /var/log/audit 0750 root root - -" # Ensure directory exists for auditd
+      "d /var/log/audit 0750 root audit - -" # Ensure directory exists for auditd
     ];
   };
 
@@ -443,6 +447,7 @@ in
     SupplementaryGroups = lib.mkForce [
       "systemd-journal"
       "security-audit"
+      "audit"
     ];
   };
   users.groups = {
