@@ -197,24 +197,13 @@ let
 
 in
 {
-  # ─── Host-level nftables bridge filtering ───────────────────
-  # These rules run ON THE HOST and filter traffic forwarded between
-  # container veth interfaces on the bridge. Containers themselves
-  # don't need any configuration changes.
-  # Native nftables bridge filtering (requires nf_conntrack_bridge for `ct state`
-  # without the global br_netfilter sysctl side effects).
-  boot.kernelModules = [ "nf_conntrack_bridge" ];
-
-  # Same rules for routed traffic: a container can send a peer's packets via
-  # the host gateway, and those reach only the inet forward hook.
-  networking.nftables.tables = {
-    zero-trust-bridge = {
-      family = "bridge";
-      content = mkChain "ether type != ip accept";
-    };
-    zero-trust-routed = {
-      family = "inet";
-      content = mkChain "";
-    };
+  # ─── Host-level nftables filtering ──────────────────────────
+  # Runs ON THE HOST on routed container traffic; containers need no changes.
+  # Not bridge-family: allowedFlows lacks most Caddy -> service flows, and
+  # enforcing it on the bridge cut Caddy off from Attic, Vaultwarden, Gatus and Ente.
+  # Same-bridge traffic stays unfiltered until then (tracking: #1110).
+  networking.nftables.tables.zero-trust-routed = {
+    family = "inet";
+    content = mkChain "";
   };
 }
