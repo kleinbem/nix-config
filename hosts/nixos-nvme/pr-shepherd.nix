@@ -1,0 +1,200 @@
+# Carries the fleet's open PRs to merge. Every PR auto-merges, but bot review
+# threads must be resolved and infra-flaky checks re-run, and nothing did that.
+#   pr-shepherd-rerun (every 30 min, no agent): re-runs failed jobs on open PRs
+#     whose log matches a known infrastructure error, at most twice per run.
+#   pr-shepherd (nightly, agy): answers unresolved review threads on up to
+#     maxPrs PRs, then refreshes one "PR shepherd: needs Martin" issue.
+# Host-specific: needs the live ~/Develop/github.com/kleinbem checkouts, gh
+# auth and YubiKey no-touch signing, like steward-findings.nix.
+{ config, pkgs, ... }:
+let
+  workspace = "${config.home.homeDirectory}/Develop/github.com/kleinbem";
+  maxPrs = 5;
+  staleDays = 3;
+  digestRepo = "kleinbem/kleinbem";
+  digestTitle = "PR shepherd: needs Martin";
+  # Repos whose PRs the agent never pushes to.
+  skipRepos = [ "kleinbem-secrets" ];
+
+  # Failed-log lines that mean the runner, the mesh or GitHub failed, not the
+  # change (from a 14-day scan of the fleet's failed runs).
+  infraPattern = builtins.concatStringsSep "|" [
+    "daemon up failed: .*DeadlineExceeded"
+    "##\\[error\\]netbird up failed"
+    "Could not reach cache\\.kleinbem\\.dev:443 via NetBird"
+    "429: This request was rate-limited"
+    "lost communication with the server"
+    "runner has received a shutdown signal"
+  ];
+
+  path = pkgs.lib.makeBinPath [
+    pkgs.gh
+    pkgs.jq
+    pkgs.coreutils
+    pkgs.gnugrep
+  ];
+
+  # Open, non-draft PRs of the fleet owner: "<owner/repo> <number>" per line.
+  listPrs = "gh search prs --owner kleinbem --state open --draft=false --limit 200 --json repository,number --jq '.[] | \"\\(.repository.nameWithOwner) \\(.number)\"'";
+
+  rerunScript = pkgs.writeShellScript "pr-shepherd-rerun" ''
+    set -euo pipefail
+    export PATH=${path}:$PATH
+    # Loops read from fd 3: gh reads stdin and would swallow the rest of the list.
+    while read -r repo pr <&3; do
+      sha=$(gh pr view "$pr" -R "$repo" --json headRefOid --jq .headRefOid 2>/dev/null) || continue
+      while read -r run attempt <&4; do
+        [ "$attempt" -lt 3 ] || continue
+        if gh run view "$run" -R "$repo" --log-failed 2>/dev/null |
+          grep -qE '${infraPattern}'; then
+          echo "pr-shepherd-rerun: $repo#$pr run $run (attempt $attempt) hit an infra error; re-running"
+          [ -n "''${PR_SHEPHERD_DRY_RUN:-}" ] || gh run rerun "$run" -R "$repo" --failed || true
+        fi
+      done 4< <(gh run list -R "$repo" --commit "$sha" --status failure \
+        --json databaseId,attempt --jq '.[] | "\(.databaseId) \(.attempt)"' 2>/dev/null)
+    done 3< <(${listPrs})
+  '';
+
+  # Unresolved review threads on a PR.
+  unresolvedQuery = ''
+    query($owner: String!, $name: String!, $pr: Int!) {
+      repository(owner: $owner, name: $name) {
+        pullRequest(number: $pr) {
+          reviewThreads(first: 100) { nodes { isResolved } }
+        }
+      }
+    }
+  '';
+
+  shepherdScript = pkgs.writeShellScript "pr-shepherd-nightly" ''
+    set -euo pipefail
+    export PATH=${path}:$PATH
+    skip=" ${builtins.concatStringsSep " " skipRepos} "
+    unresolved() {
+      gh api graphql -f query='${unresolvedQuery}' -F owner="''${1%%/*}" \
+        -F name="''${1#*/}" -F pr="$2" \
+        --jq '[.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not)] | length'
+    }
+
+    targets=""
+    count=0
+    while read -r repo pr <&3; do
+      name="''${repo#*/}"
+      case "$skip" in *" $name "*) continue ;; esac
+      [ -d "${workspace}/$name" ] || continue
+      [ "$(unresolved "$repo" "$pr")" -gt 0 ] || continue
+      targets="$targets
+    - $repo#$pr"
+      count=$((count + 1))
+      [ "$count" -lt ${toString maxPrs} ] || break
+    done 3< <(${listPrs})
+
+    if [ -n "$targets" ]; then
+      echo "pr-shepherd: working on:$targets"
+      prompt="Load and follow the jj-workflow, agent-ops and writing-comment skills. You are the nightly PR shepherd for the kleinbem fleet. Work ONLY on these open pull requests:$targets
+
+    For each PR, in order:
+    1. Read every UNRESOLVED review thread (gh api graphql reviewThreads) and the PR diff.
+    2. Claim a jj workspace from ${workspace}: just jj::ws-new <repo> shepherd-<pr>, cd there, jj git fetch, then jj new <head branch>@origin (track the remote bookmark first if needed).
+    3. Check each finding against the code on the PR branch. A real problem: fix it minimally, run that repo's real checks (nix flake check / just check / cargo test, whatever its AGENTS.md says), and push ONE new signed commit on top of the PR branch with jj (never rewrite or force-push existing commits). Not a real problem: reply in the thread with a short concrete reason. Then resolve the thread.
+    4. A finding that needs a design decision or Martin's judgement: reply saying so, leave the thread unresolved, and move on.
+    5. On public repos, add the cr-review label once every thread you handled is resolved.
+    Never merge, close, or mark a PR draft or ready. Never push to main. Never touch drafts or PRs not listed above. Never edit secrets or anything under a *-secrets repo. Finish with one line per PR: what you fixed, what you declined, what is left for Martin."
+      cd "${workspace}"
+      agy \
+        --print-timeout 45m \
+        --dangerously-skip-permissions \
+        --effort medium \
+        --print "$prompt" || echo "pr-shepherd: agent run failed; the digest still updates"
+    else
+      echo "pr-shepherd: no PR with unresolved review threads"
+    fi
+
+    # Digest: every open PR still blocked after ${toString staleDays} days.
+    cutoff=$(date -u -d '${toString staleDays} days ago' +%s)
+    body=$(mktemp)
+    {
+      echo "Open, non-draft PRs blocked for more than ${toString staleDays} days. Updated nightly by \`pr-shepherd\` on nixos-nvme; the list below replaces the previous one."
+      echo
+      while read -r repo pr <&3; do
+        info=$(gh pr view "$pr" -R "$repo" \
+          --json createdAt,mergeStateStatus,title,url,statusCheckRollup 2>/dev/null) || continue
+        created=$(date -u -d "$(jq -r .createdAt <<<"$info")" +%s)
+        [ "$created" -lt "$cutoff" ] || continue
+        state=$(jq -r .mergeStateStatus <<<"$info")
+        [ "$state" = BLOCKED ] || [ "$state" = DIRTY ] || continue
+        failing=$(jq -r '[.statusCheckRollup[] | select(.conclusion == "FAILURE") | .name] | join(", ")' <<<"$info")
+        open=$(unresolved "$repo" "$pr")
+        reason="$state"
+        [ -z "$failing" ] || reason="$reason; failing: $failing"
+        [ "$open" = 0 ] || reason="$reason; $open unresolved thread(s)"
+        echo "- [ ] $(jq -r .url <<<"$info") $(jq -r .title <<<"$info") ($reason)"
+      done 3< <(${listPrs})
+    } >"$body"
+
+    issue=$(gh issue list -R ${digestRepo} --state open --limit 200 --json number,title \
+      --jq '[.[] | select(.title == "${digestTitle}")][0].number // empty')
+    if grep -q '^- ' "$body"; then
+      if [ -n "$issue" ]; then
+        gh issue edit "$issue" -R ${digestRepo} --body-file "$body" >/dev/null
+      else
+        gh issue create -R ${digestRepo} --title "${digestTitle}" --body-file "$body" >/dev/null
+      fi
+    elif [ -n "$issue" ]; then
+      gh issue close "$issue" -R ${digestRepo} --comment "No PR blocked for more than ${toString staleDays} days." >/dev/null
+    fi
+    rm -f "$body"
+  '';
+
+  servicePath = "PATH=/etc/profiles/per-user/martin/bin:/run/current-system/sw/bin:${config.home.homeDirectory}/.local/bin";
+in
+{
+  systemd.user = {
+    services = {
+      pr-shepherd-rerun = {
+        Unit.Description = "Re-run fleet PR jobs that failed on infrastructure";
+        Service = {
+          Type = "oneshot";
+          ExecStart = "${rerunScript}";
+          TimeoutStartSec = "10min";
+          Nice = 10;
+          Environment = [ servicePath ];
+        };
+      };
+
+      pr-shepherd = {
+        Unit.Description = "Nightly agy pass over unresolved review threads on fleet PRs";
+        Service = {
+          Type = "oneshot";
+          WorkingDirectory = workspace;
+          ExecStart = "${shepherdScript}";
+          TimeoutStartSec = "55min";
+          Nice = 10;
+          Environment = [ servicePath ];
+        };
+      };
+    };
+
+    timers = {
+      pr-shepherd-rerun = {
+        Unit.Description = "Re-run infra-failed fleet PR jobs every 30 minutes";
+        Timer = {
+          OnCalendar = "*:0/30";
+          RandomizedDelaySec = "5min";
+        };
+        Install.WantedBy = [ "timers.target" ];
+      };
+
+      # After steward-findings (03:00) has finished, so the two never push at once.
+      pr-shepherd = {
+        Unit.Description = "Run the nightly PR shepherd";
+        Timer = {
+          OnCalendar = "*-*-* 04:30:00";
+          RandomizedDelaySec = "15min";
+          Persistent = false;
+        };
+        Install.WantedBy = [ "timers.target" ];
+      };
+    };
+  };
+}
