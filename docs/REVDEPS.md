@@ -7,7 +7,7 @@
 Which hosts (and home-manager `user@host`s) load each module file, read from the evaluated module graph. Unlike `IMPORTS.md` this includes transitive imports. Grep a path to see who a change reaches. nix-on-droid hosts are not covered.
 
 **Hosts evaluated:** 9  
-**Files indexed:** 188
+**Files indexed:** 189
 
 ## Inputs → consumers
 
@@ -142,6 +142,7 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `modules/nixos/services/github-notify.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/services/langfuse.nix` ← nixos-nvme
 - `modules/nixos/services/mesh-llm-gpu-runner.nix` ← core-pi, hass-pi, mac-mini, nasbook, orin-nano
+- `modules/nixos/services/nix-detour-web.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/services/rpi-eeprom.nix` ← core-pi, hass-pi
 - `modules/nixos/services/tang.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/services/timesync.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
