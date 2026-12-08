@@ -11,7 +11,7 @@
 - **nixpkgs**: [`c5553051`](https://github.com/NixOS/nixpkgs/commit/c5553051)
 - **home-manager**: `8eb1f6c4`
 - **sops-nix**: `c60841d5`
-- **devenv**: `e7bad3e6`
+- **devenv**: `8df36949`
 - **nix-packages**: `95083340`
 - **nix-hardware**: `a47ad51b`
 - **nix-presets**: `6f1f2d25`
