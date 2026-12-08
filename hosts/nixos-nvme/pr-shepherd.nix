@@ -33,7 +33,8 @@ let
   toJqArgs = l: builtins.concatStringsSep "," (map (x: ''"${x}"'') l);
 
   # Failed-log lines that mean the runner, the mesh or GitHub failed, not the
-  # change (from a 14-day scan of the fleet's failed runs).
+  # change (from a 14-day scan of the fleet's failed runs). The two NetBird
+  # lines go once every repo pins nix-setup >= v1.11.0 (tracking: kleinbem/actions#38).
   infraPattern = builtins.concatStringsSep "|" [
     "daemon up failed: .*DeadlineExceeded"
     "##\\[error\\]netbird up failed"
@@ -105,7 +106,7 @@ let
             nodes {
               isResolved
               first: comments(first: 1) { nodes { author { login } } }
-              last: comments(last: 1) { nodes { author { login } } }
+              last: comments(last: 20) { nodes { author { login } } }
             }
           }
         }
@@ -119,14 +120,17 @@ let
     skip=" ${builtins.concatStringsSep " " skipRepos} "
     me=$(gh api user --jq .login)
     # Unresolved threads opened by a trusted reviewer that still wait on an
-    # answer: one whose last comment is ours (a reply, or a question left for
-    # Martin) does not count, so such PRs don't starve the rest.
+    # answer. One we already replied in (a fix, or a question left for Martin)
+    # doesn't count, even after CodeRabbit's auto-reply, so such PRs don't
+    # starve the rest. A third argument "all" counts every open thread.
     unresolved() {
+      local unanswered='| select(all(.last.nodes[]; .author.login != "'"$me"'"))'
+      [ "''${3:-}" != all ] || unanswered=""
       gh api graphql -f query='${unresolvedQuery}' -F owner="''${1%%/*}" \
         -F name="''${1#*/}" -F pr="$2" --jq '[.data.repository.pullRequest.reviewThreads.nodes[]
           | select(.isResolved | not)
           | select(.first.nodes[0].author.login | IN(${toJqArgs trustedReviewers}))
-          | select(.last.nodes[0].author.login != "'"$me"'")] | length'
+          '"$unanswered"'] | length'
     }
 
     prs=$(${listPrs}) || { echo "pr-shepherd: steward unreachable; skipping" >&2; exit 0; }
@@ -187,12 +191,17 @@ let
         created=$(date -u -d "$(jq -r .createdAt <<<"$info")" +%s 2>/dev/null) || continue
         [ "$created" -lt "$cutoff" ] || continue
         state=$(jq -r .mergeStateStatus <<<"$info")
+        # GitHub computes the state lazily: UNKNOWN is no all-clear either.
+        [ "$state" != UNKNOWN ] || {
+          missed=$((missed + 1))
+          continue
+        }
         [ "$state" = BLOCKED ] || [ "$state" = DIRTY ] || continue
         # Check runs carry .conclusion, commit statuses .state; a PR without checks has null.
         failing=$(jq -r '[(.statusCheckRollup // [])[]
           | select((.conclusion // .state) | IN("FAILURE", "ERROR", "TIMED_OUT", "STARTUP_FAILURE"))
           | (.name // .context)] | join(", ")' <<<"$info" 2>/dev/null) || failing="?"
-        open=$(unresolved "$repo" "$pr" 2>/dev/null) || open="?"
+        open=$(unresolved "$repo" "$pr" all 2>/dev/null) || open="?"
         reason="$state"
         [ -z "$failing" ] || reason="$reason; failing: $failing"
         [ "$open" = 0 ] || reason="$reason; $open unresolved thread(s)"
