@@ -107,11 +107,7 @@ in
         group = "wheel";
         mode = "0440";
       };
-      # Buzz (Nostr relay). The S3 keys come from the one-time init at the
-      # bottom of nix-presets/containers/buzz.nix.
-      buzz_relay_private_key = lib.mkIf config.my.containers.buzz.enable {
-        sopsFile = secretFile "nix/per-host/nixos-nvme.yaml";
-      };
+      # Buzz user key for the CLI; the relay's own secrets are gated below.
       buzz_user_private_key = {
         sopsFile = secretFile "nix/per-host/nixos-nvme.yaml";
         owner = "martin";
@@ -137,25 +133,6 @@ in
         owner = "martin";
         group = "users";
         mode = "0400";
-      };
-
-      buzz_garage_rpc_secret = {
-        sopsFile = secretFile "nix/per-host/nixos-nvme.yaml";
-      }; # `openssl rand -hex 32`
-      buzz_garage_admin_token = {
-        sopsFile = secretFile "nix/per-host/nixos-nvme.yaml";
-      }; # `openssl rand -base64 32`
-      # 0444: services.typesense reads apiKeyFile as the unprivileged
-      # `typesense` user.
-      buzz_typesense_api_key = {
-        sopsFile = secretFile "nix/per-host/nixos-nvme.yaml";
-        mode = "0444";
-      };
-      buzz_s3_access_key = {
-        sopsFile = secretFile "nix/per-host/nixos-nvme.yaml";
-      };
-      buzz_s3_secret_key = {
-        sopsFile = secretFile "nix/per-host/nixos-nvme.yaml";
       };
 
       # API Keys
@@ -191,6 +168,21 @@ in
     # Secrets below are gated on their feature: activation fails if a declared
     # key is missing from sops. To enable one, add the key first (e.g.
     # `openssl rand -hex 32` into nix/per-host/nixos-nvme.yaml), then flip the flag.
+    # Buzz (Nostr relay). The S3 keys come from the one-time init at the
+    # bottom of nix-presets/containers/buzz.nix.
+    // lib.optionalAttrs config.my.containers.buzz.enable {
+      buzz_relay_private_key.sopsFile = hostSops;
+      buzz_garage_rpc_secret.sopsFile = hostSops; # `openssl rand -hex 32`
+      buzz_garage_admin_token.sopsFile = hostSops; # `openssl rand -base64 32`
+      # 0444: services.typesense reads apiKeyFile as the unprivileged
+      # `typesense` user.
+      buzz_typesense_api_key = {
+        sopsFile = hostSops;
+        mode = "0444";
+      };
+      buzz_s3_access_key.sopsFile = hostSops;
+      buzz_s3_secret_key.sopsFile = hostSops;
+    }
     # LiteLLM master key: mints virtual keys, teams, budgets.
     // lib.optionalAttrs config.my.containers.litellm.enable {
       litellm_master_key = {
@@ -264,126 +256,127 @@ in
     # --- Templated Env Files ---
     # Default mode 0400: each env file is read as root by systemd's
     # EnvironmentFile= inside a privateUsers = "no" container.
-    templates = {
-      "buzz.env" = {
-        content = ''
-          BUZZ_RELAY_PRIVATE_KEY=${config.sops.placeholder.buzz_relay_private_key}
-          GARAGE_RPC_SECRET=${config.sops.placeholder.buzz_garage_rpc_secret}
-          GARAGE_ADMIN_TOKEN=${config.sops.placeholder.buzz_garage_admin_token}
-          # Created via the one-time init at the bottom of
-          # nix-presets/containers/buzz.nix (garage bucket create buzz-media
-          # + garage key create buzz-relay-key), 2026-08-09.
-          BUZZ_S3_ACCESS_KEY=${config.sops.placeholder.buzz_s3_access_key}
-          BUZZ_S3_SECRET_KEY=${config.sops.placeholder.buzz_s3_secret_key}
-          TYPESENSE_API_KEY=${config.sops.placeholder.buzz_typesense_api_key}
-        '';
-      };
-      # "syncthing.env".content = ''
-      #   SYNCTHING_GUI_PASSWORD=${config.sops.placeholder.syncthing_gui_password}
-      # '';
-    }
-    // lib.optionalAttrs config.my.containers.open-webui.enable {
-      "openwebui.env".content = ''
-        WEBUI_SECRET_KEY=${config.sops.placeholder.openwebui_secret_key}
-      '';
-    }
-    // lib.optionalAttrs config.my.containers.agent-team.enable {
-      "agent-team.env".content = ''
-        LANGFUSE_PUBLIC_KEY=${config.sops.placeholder.langfuse_public_key}
-        LANGFUSE_SECRET_KEY=${config.sops.placeholder.langfuse_secret_key}
-      '';
-    }
-    // lib.optionalAttrs config.my.containers.n8n.enable {
-      "n8n.env".content = ''
-        N8N_ENCRYPTION_KEY=${config.sops.placeholder.n8n_encryption_key}
-        N8N_BASIC_AUTH_PASSWORD=${config.sops.placeholder.n8n_basic_auth_password}
-        N8N_USER_MANAGEMENT_JWT_SECRET=${config.sops.placeholder.n8n_jwt_secret}
-        N8N_USER_MANAGEMENT_MAIN_USER_EMAIL=${config.sops.placeholder.n8n_user_management_main_user_email}
-        N8N_USER_MANAGEMENT_MAIN_USER_PASSWORD=${config.sops.placeholder.n8n_user_management_main_user_password}
-      '';
-    }
-    # json-exporter config for the GitHub Actions dashboard. The token
-    # (github_pat, repo scope) has to sit inside the config. 0444 because
-    # json-exporter runs as a DynamicUser in the monitoring container.
-    //
-      lib.optionalAttrs
-        (config.my.containers.monitoring.enable && config.my.containers.monitoring.githubMetrics.enable)
-        {
-          "json-exporter.yml" = {
-            mode = "0444";
-            content = ''
-              modules:
-                runners:
-                  headers:
-                    Authorization: "Bearer ${config.sops.placeholder.github_pat}"
-                    Accept: "application/vnd.github+json"
-                    X-GitHub-Api-Version: "2022-11-28"
-                  metrics:
-                    - name: github_runner
-                      type: object
-                      help: "Self-hosted runner (value=busy 1/0; label status=online/offline)"
-                      path: '{.runners[*]}'
-                      labels:
-                        name: '{.name}'
-                        status: '{.status}'
-                      values:
-                        busy: '{.busy}'
-                runs_count:
-                  headers:
-                    Authorization: "Bearer ${config.sops.placeholder.github_pat}"
-                    Accept: "application/vnd.github+json"
-                    X-GitHub-Api-Version: "2022-11-28"
-                  metrics:
-                    - name: github_workflow_runs
-                      type: value
-                      help: "Workflow runs in the queried status"
-                      path: '{.total_count}'
-            '';
-          };
-        }
-    // lib.optionalAttrs config.my.containers.langfuse.enable {
-      # 0400: carries the DB password; root reads it inside the container.
-      "langfuse.env" = {
-        mode = "0400";
-        content = ''
-          DATABASE_URL=postgresql://langfuse:${config.sops.placeholder.langfuse_db_password}@10.85.46.124:5432/langfuse
-          NEXTAUTH_SECRET=${config.sops.placeholder.langfuse_nextauth_secret}
-          SALT=${config.sops.placeholder.langfuse_salt}
-          NEXTAUTH_URL=http://${myInventory.network.nodes.langfuse.ip}:3000
-        '';
-      };
-    }
-    // lib.optionalAttrs config.my.containers.litellm.enable {
-      "litellm.env" = {
-        content = ''
-          LITELLM_MASTER_KEY=${config.sops.placeholder.litellm_master_key}
-          # Per-backend API keys go here as they're added — each backend's
-          # apiKeyEnvVar (my.containers.litellm.backends[].apiKeyEnvVar)
-          # must name a var defined in this file. Current backends
-          # (qwen-32b-ollama, gemma-2b-orin) are unauthenticated local
-          # servers, apiKeyEnvVar = null, nothing needed here for them yet.
-        '';
-      };
-    }
-    // lib.optionalAttrs hasRevueSecrets {
-      "revue.env" = {
-        owner = "martin";
-        group = "users";
-        mode = "0400";
-        restartUnits = [ "revue.service" ];
-        content =
-          lib.optionalString hasRevueWebhookSecret ''
-            REVUE_WEBHOOK_SECRET=${config.sops.placeholder.revue_webhook_secret}
-          ''
-          + lib.optionalString hasRevueApiKey ''
-            REVUE_API_KEY=${config.sops.placeholder.revue_api_key}
-          ''
-          + ''
-            GITHUB_APP_ID=${config.sops.placeholder.github_app_id}
-            GITHUB_APP_PRIVATE_KEY_FILE=${config.sops.secrets.github_app_private_key.path}
+    templates =
+      lib.optionalAttrs config.my.containers.buzz.enable {
+        "buzz.env" = {
+          content = ''
+            BUZZ_RELAY_PRIVATE_KEY=${config.sops.placeholder.buzz_relay_private_key}
+            GARAGE_RPC_SECRET=${config.sops.placeholder.buzz_garage_rpc_secret}
+            GARAGE_ADMIN_TOKEN=${config.sops.placeholder.buzz_garage_admin_token}
+            # Created via the one-time init at the bottom of
+            # nix-presets/containers/buzz.nix (garage bucket create buzz-media
+            # + garage key create buzz-relay-key), 2026-08-09.
+            BUZZ_S3_ACCESS_KEY=${config.sops.placeholder.buzz_s3_access_key}
+            BUZZ_S3_SECRET_KEY=${config.sops.placeholder.buzz_s3_secret_key}
+            TYPESENSE_API_KEY=${config.sops.placeholder.buzz_typesense_api_key}
           '';
+        };
+        # "syncthing.env".content = ''
+        #   SYNCTHING_GUI_PASSWORD=${config.sops.placeholder.syncthing_gui_password}
+        # '';
+      }
+      // lib.optionalAttrs config.my.containers.open-webui.enable {
+        "openwebui.env".content = ''
+          WEBUI_SECRET_KEY=${config.sops.placeholder.openwebui_secret_key}
+        '';
+      }
+      // lib.optionalAttrs config.my.containers.agent-team.enable {
+        "agent-team.env".content = ''
+          LANGFUSE_PUBLIC_KEY=${config.sops.placeholder.langfuse_public_key}
+          LANGFUSE_SECRET_KEY=${config.sops.placeholder.langfuse_secret_key}
+        '';
+      }
+      // lib.optionalAttrs config.my.containers.n8n.enable {
+        "n8n.env".content = ''
+          N8N_ENCRYPTION_KEY=${config.sops.placeholder.n8n_encryption_key}
+          N8N_BASIC_AUTH_PASSWORD=${config.sops.placeholder.n8n_basic_auth_password}
+          N8N_USER_MANAGEMENT_JWT_SECRET=${config.sops.placeholder.n8n_jwt_secret}
+          N8N_USER_MANAGEMENT_MAIN_USER_EMAIL=${config.sops.placeholder.n8n_user_management_main_user_email}
+          N8N_USER_MANAGEMENT_MAIN_USER_PASSWORD=${config.sops.placeholder.n8n_user_management_main_user_password}
+        '';
+      }
+      # json-exporter config for the GitHub Actions dashboard. The token
+      # (github_pat, repo scope) has to sit inside the config. 0444 because
+      # json-exporter runs as a DynamicUser in the monitoring container.
+      //
+        lib.optionalAttrs
+          (config.my.containers.monitoring.enable && config.my.containers.monitoring.githubMetrics.enable)
+          {
+            "json-exporter.yml" = {
+              mode = "0444";
+              content = ''
+                modules:
+                  runners:
+                    headers:
+                      Authorization: "Bearer ${config.sops.placeholder.github_pat}"
+                      Accept: "application/vnd.github+json"
+                      X-GitHub-Api-Version: "2022-11-28"
+                    metrics:
+                      - name: github_runner
+                        type: object
+                        help: "Self-hosted runner (value=busy 1/0; label status=online/offline)"
+                        path: '{.runners[*]}'
+                        labels:
+                          name: '{.name}'
+                          status: '{.status}'
+                        values:
+                          busy: '{.busy}'
+                  runs_count:
+                    headers:
+                      Authorization: "Bearer ${config.sops.placeholder.github_pat}"
+                      Accept: "application/vnd.github+json"
+                      X-GitHub-Api-Version: "2022-11-28"
+                    metrics:
+                      - name: github_workflow_runs
+                        type: value
+                        help: "Workflow runs in the queried status"
+                        path: '{.total_count}'
+              '';
+            };
+          }
+      // lib.optionalAttrs config.my.containers.langfuse.enable {
+        # 0400: carries the DB password; root reads it inside the container.
+        "langfuse.env" = {
+          mode = "0400";
+          content = ''
+            DATABASE_URL=postgresql://langfuse:${config.sops.placeholder.langfuse_db_password}@10.85.46.124:5432/langfuse
+            NEXTAUTH_SECRET=${config.sops.placeholder.langfuse_nextauth_secret}
+            SALT=${config.sops.placeholder.langfuse_salt}
+            NEXTAUTH_URL=http://${myInventory.network.nodes.langfuse.ip}:3000
+          '';
+        };
+      }
+      // lib.optionalAttrs config.my.containers.litellm.enable {
+        "litellm.env" = {
+          content = ''
+            LITELLM_MASTER_KEY=${config.sops.placeholder.litellm_master_key}
+            # Per-backend API keys go here as they're added — each backend's
+            # apiKeyEnvVar (my.containers.litellm.backends[].apiKeyEnvVar)
+            # must name a var defined in this file. Current backends
+            # (qwen-32b-ollama, gemma-2b-orin) are unauthenticated local
+            # servers, apiKeyEnvVar = null, nothing needed here for them yet.
+          '';
+        };
+      }
+      // lib.optionalAttrs hasRevueSecrets {
+        "revue.env" = {
+          owner = "martin";
+          group = "users";
+          mode = "0400";
+          restartUnits = [ "revue.service" ];
+          content =
+            lib.optionalString hasRevueWebhookSecret ''
+              REVUE_WEBHOOK_SECRET=${config.sops.placeholder.revue_webhook_secret}
+            ''
+            + lib.optionalString hasRevueApiKey ''
+              REVUE_API_KEY=${config.sops.placeholder.revue_api_key}
+            ''
+            + ''
+              GITHUB_APP_ID=${config.sops.placeholder.github_app_id}
+              GITHUB_APP_PRIVATE_KEY_FILE=${config.sops.secrets.github_app_private_key.path}
+            '';
+        };
       };
-    };
   };
 
   my.security.loginPinHashFile = lib.mkIf hasLoginPin config.sops.secrets.martin_login_pin_hash.path;

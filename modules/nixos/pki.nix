@@ -24,7 +24,13 @@ let
       inherit (node) ip;
     in
     ''
-      if [ ! -f "${pkiDir}/certs/${name}.crt" ] || [ ! -f "${pkiDir}/certs/${name}.key" ]; then
+      crt="${pkiDir}/certs/${name}.crt"
+      key="${pkiDir}/certs/${name}.key"
+      # A run interrupted between the two renames leaves a new key beside the
+      # old certificate: regenerate any pair whose public keys differ.
+      if [ ! -f "$crt" ] || [ ! -f "$key" ] \
+        || [ "$(${lib.getExe pkgs.openssl} x509 -in "$crt" -noout -pubkey 2>/dev/null)" \
+          != "$(${lib.getExe pkgs.openssl} pkey -in "$key" -pubout 2>/dev/null)" ]; then
         echo "  Generating certificate for: ${name} (${ip})"
         tmp_key="${pkiDir}/certs/${name}.key.new"
         tmp_crt="${pkiDir}/certs/${name}.crt.new"

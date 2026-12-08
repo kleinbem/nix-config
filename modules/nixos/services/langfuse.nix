@@ -62,8 +62,8 @@ in
     };
   };
 
-  config =
-    lib.mkIf cfg.enable {
+  config = lib.mkIf cfg.enable (
+    {
       users.users."${cfg.user}" = {
         isSystemUser = true;
         inherit (cfg) group;
@@ -191,5 +191,6 @@ in
       environment.persistence."/nix/persist".directories = lib.mkIf cfg.clickhouse.enable [
         "/var/lib/clickhouse"
       ];
-    };
+    }
+  );
 }

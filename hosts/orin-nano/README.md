@@ -62,10 +62,27 @@ provisioned SSD without wiping it.
 ```bash
 just deployment::orin-install-bootstrap /dev/sdb   # wipes /dev/sdb
 # boot the Orin from that SSD; root SSH by key only
-# provision the initrd SSH host key on the bootstrap system first (needed by Tang/initrd):
-just access::host-keygen orin-nano   # or restore the backed-up key and verify it exists
-just deployment::orin-promote root@orin-nano-bootstrap.local frigate.key   # wipes BOTH Orin SSDs
+just deployment::orin-promote root@orin-nano-bootstrap.local frigate.key orin-keys   # wipes BOTH Orin SSDs
 ```
+
+`orin-promote` reformats the bootstrap SSD, so the host keys of the promoted
+system are staged on the workstation and copied into the new root before the
+install (nixos-anywhere's `--extra-files`). The initrd SSH host key has to be
+there when the bootloader is built. Restore backed-up keys to the same paths,
+or generate new ones:
+
+```bash
+(umask 077; s=orin-keys/nix/persist
+ mkdir -p "$s/secrets/initrd" "$s/etc/ssh" "$s/var/lib/sops/age"
+ ssh-keygen -q -t ed25519 -N "" -C initrd@orin-nano -f "$s/secrets/initrd/ssh_host_ed25519_key"
+ ssh-keygen -q -t ed25519 -N "" -C orin-nano -f "$s/etc/ssh/ssh_host_ed25519_key"
+ ssh-to-age --private-key < "$s/etc/ssh/ssh_host_ed25519_key" > "$s/var/lib/sops/age/host.txt"
+ ssh-to-age < "$s/etc/ssh/ssh_host_ed25519_key.pub")   # the host's age recipient
+```
+
+With new keys, set that recipient on `&orin_nano` in kleinbem-secrets'
+`.sops.yaml`, run `sops updatekeys` on its files, and follow steps 1 and 3 of
+path A. Delete `orin-keys` once the keys are backed up.
 
 `orin-promote` runs nixos-anywhere against `root@orin-nano-bootstrap.local` and
 builds natively on the Orin. Its disko phase uses the full orin-nano config,
@@ -77,10 +94,7 @@ or `(umask 077; head -c 64 /dev/urandom > frigate.key)` for a new one); it is
 copied in with nixos-anywhere's `--disk-encryption-keys`. nixos-anywhere
 doesn't verify the installer's SSH host key (no-link: no upstream report yet; tracked in kleinbem/nix-config#582), so run this only on the
 home LAN, after comparing `ssh-keyscan orin-nano-bootstrap.local | ssh-keygen -lf -`
-with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the Orin's console. Before first boot
-on the promoted system, also provision the SOPS host identity (generate `/var/lib/sops-nix/host.txt`,
-register its recipient in `kleinbem-secrets`, re-encrypt and bump the input lock; or restore an
-existing `host.txt` from backup — `orin-install-bootstrap` and `orin-promote` do not provision it).
+with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the Orin's console.
 
 `orin-promote-nokexec` skips the RAM boot, so it needs a target disk that
 isn't in use. The bootstrap system runs from the very SSD it would format, so

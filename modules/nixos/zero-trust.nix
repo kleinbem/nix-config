@@ -169,6 +169,32 @@ let
 
   allowRules = lib.concatMapStringsSep "\n" mkAllowRule allowedFlows;
 
+  mkChain = prelude: ''
+      chain forward {
+        type filter hook forward priority filter; policy accept;
+
+        # Only apply to IPv4 traffic within the container subnet
+        ${prelude}
+        ip saddr != ${subnet} accept
+        ip daddr != ${subnet} accept
+
+        # --- Always allow: established/related connections ---
+        ct state established,related accept
+
+        # --- Always allow: container -> host (DNS, Avahi, etc) ---
+        ip daddr ${hostAddress} accept comment "Containers -> Host (DNS, services)"
+
+        # --- Always allow: host -> containers (management) ---
+        ip saddr ${hostAddress} accept comment "Host -> Containers (management)"
+
+        # --- Explicitly allowed east-west flows ---
+    ${allowRules}
+
+        # --- Default deny: container-to-container ---
+        ip saddr ${subnet} ip daddr ${subnet} log prefix "ZT-DENY: " drop comment "Zero Trust: deny unlisted flows"
+      }
+  '';
+
 in
 {
   # ─── Host-level nftables bridge filtering ───────────────────
@@ -179,32 +205,16 @@ in
   # without the global br_netfilter sysctl side effects).
   boot.kernelModules = [ "nf_conntrack_bridge" ];
 
-  networking.nftables.tables.zero-trust-bridge = {
-    family = "bridge";
-    content = ''
-        chain forward {
-          type filter hook forward priority filter; policy accept;
-
-          # Only apply to IPv4 bridge traffic (container subnet)
-          ether type != ip accept
-          ip saddr != ${subnet} accept
-          ip daddr != ${subnet} accept
-
-          # --- Always allow: established/related connections ---
-          ct state established,related accept
-
-          # --- Always allow: container -> host (DNS, Avahi, etc) ---
-          ip daddr ${hostAddress} accept comment "Containers -> Host (DNS, services)"
-
-          # --- Always allow: host -> containers (management) ---
-          ip saddr ${hostAddress} accept comment "Host -> Containers (management)"
-
-          # --- Explicitly allowed east-west flows ---
-      ${allowRules}
-
-          # --- Default deny: container-to-container ---
-          ip saddr ${subnet} ip daddr ${subnet} log prefix "ZT-DENY: " drop comment "Zero Trust: deny unlisted flows"
-        }
-    '';
+  # Same rules for routed traffic: a container can send a peer's packets via
+  # the host gateway, and those reach only the inet forward hook.
+  networking.nftables.tables = {
+    zero-trust-bridge = {
+      family = "bridge";
+      content = mkChain "ether type != ip accept";
+    };
+    zero-trust-routed = {
+      family = "inet";
+      content = mkChain "";
+    };
   };
 }

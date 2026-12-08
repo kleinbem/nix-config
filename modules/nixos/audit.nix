@@ -42,7 +42,11 @@ in
   # ==========================================
   # KERNEL AUDIT SUBSYSTEM
   # ==========================================
-  security.auditd.enable = true;
+  security.auditd = {
+    enable = true;
+    # Group-readable audit.log, so fluent-bit (group audit) can ship it.
+    settings.log_group = "audit";
+  };
   security.audit = {
     enable = true;
     # Safety net for a noisy rule: normal volume is a few records/s. Excess
