@@ -30,7 +30,7 @@ jobs:
     steps:
       - name: Mint GitHub App installation token
         id: app-token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
@@ -48,7 +48,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Nix
-        uses: kleinbem/actions/nix-setup@7ec628296d5194e6e10031706387b992a10a1638 # v1.0.1
+        uses: kleinbem/actions/nix-setup@d5aec5d8fbed30867e0b2c1d781992844240ee1e # v1.10.0
         with:
           github-token: ${{ steps.app-token.outputs.token }}
 
@@ -193,7 +193,7 @@ jobs:
         id: holds
         if: always() && (steps.validate.outcome == 'failure' || steps.validate.outcome == 'success')
         continue-on-error: true
-        uses: kleinbem-dev/nix-detour/update@e5236d444c2f2605f86ff70cde8c458110881304 # main after v0.3.1: build: fetches, unavailable, ahead
+        uses: kleinbem-dev/nix-detour/update@92d9d15cdc8945903b261e69e2072acacc2108bd # v0.5.0
         with:
           token: ${{ steps.app-token.outputs.token }}
           directory: nix-config
@@ -330,7 +330,7 @@ jobs:
       # new one instead of a reopen.
       - name: Commit the lock and open or update its PR
         if: github.ref == 'refs/heads/main' && steps.pr-base.outputs.skip != 'true'
-        uses: kleinbem/actions/lock-pr@8e2e0953476f4ca6ed3f5b7fbe5d6825f20a2e09 # v1.9.1
+        uses: kleinbem/actions/lock-pr@d5aec5d8fbed30867e0b2c1d781992844240ee1e # v1.10.0
         with:
           token: ${{ steps.app-token.outputs.token }}
           working-directory: nix-config
