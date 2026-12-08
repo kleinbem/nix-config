@@ -193,7 +193,7 @@ jobs:
         id: holds
         if: always() && (steps.validate.outcome == 'failure' || steps.validate.outcome == 'success')
         continue-on-error: true
-        uses: kleinbem-dev/nix-detour/update@31a0e6f79d7d6082f1d47c16d25e2d4a2bd31dba # main after v0.3.1: build: fetches, unavailable, ahead
+        uses: kleinbem-dev/nix-detour/update@92d9d15cdc8945903b261e69e2072acacc2108bd # v0.5.0
         with:
           token: ${{ steps.app-token.outputs.token }}
           directory: nix-config
