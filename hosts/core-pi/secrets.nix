@@ -17,11 +17,13 @@ let
   hostSops = secretFile "nix/per-host/core-pi.yaml";
   hasKey =
     k: builtins.pathExists hostSops && lib.hasInfix "\n${k}:" ("\n" + builtins.readFile hostSops);
-  hasNtfyAuth = lib.all hasKey [
-    "ntfy_auth_users"
-    "ntfy_auth_access"
-    "ntfy_auth_tokens"
-  ];
+  hasNtfyAuth =
+    config.my.containers.ntfy.enable
+    && lib.all hasKey [
+      "ntfy_auth_users"
+      "ntfy_auth_access"
+      "ntfy_auth_tokens"
+    ];
   ntfyAuthSecret = lib.mkIf hasNtfyAuth { sopsFile = hostSops; };
 
   # Gatus's public fallback topic (ntfy.sh): a long random name, since anyone
@@ -32,6 +34,10 @@ let
   # with only the notifications scope, and the dev topic plus its write token.
   hasGithubNotify = hasKey "github_notifications_token" && hasKey "ntfy_dev_topic";
   githubNotifySecret = lib.mkIf hasGithubNotify { sopsFile = hostSops; };
+
+  hasVaultwarden = config.my.containers.vaultwarden.enable;
+  hasAttic = config.my.containers.attic.enable;
+  hasCloudflared = config.services.cloudflared.enable;
 
   # Caddy's Cloudflare DNS-01 token for inventory nodes with
   # `publicCert = true` (minted + synced by nix/infra/r2-tokens); asserted
@@ -66,7 +72,7 @@ in
         # Add the value to kleinbem-secrets/nix/shared.yaml (defaultSopsFile).
         # validateSopsFiles = false here, so eval passes before the key exists;
         # activation (sops-install-secrets) needs it present.
-        vaultwarden_admin_token = { };
+        vaultwarden_admin_token = lib.mkIf hasVaultwarden { };
         # Gatus copies the topic into its env file at start (alerting.ntfy).
         ntfy_alert_topic.restartUnits = [ "container@gatus.service" ];
         ntfy_fallback_topic = lib.mkIf hasFallbackTopic {
@@ -113,7 +119,7 @@ in
       }
       // {
         # Attic Binary Cache
-        attic_server_token_rs256 = {
+        attic_server_token_rs256 = lib.mkIf hasAttic {
           sopsFile = secretFile "nix/per-host/core-pi.yaml";
         };
         # Read-only pull token — activates modules/nixos/attic-pull.nix (netrc
@@ -156,13 +162,13 @@ in
         netbird_setup_key = { };
 
         # Cloudflare Tunnel
-        cloudflare_account_id = {
+        cloudflare_account_id = lib.mkIf hasCloudflared {
           sopsFile = secretFile "nix/per-host/core-pi.yaml";
         };
-        cloudflare_tunnel_id = {
+        cloudflare_tunnel_id = lib.mkIf hasCloudflared {
           sopsFile = secretFile "nix/per-host/core-pi.yaml";
         };
-        cloudflare_tunnel_secret = {
+        cloudflare_tunnel_secret = lib.mkIf hasCloudflared {
           sopsFile = secretFile "nix/per-host/core-pi.yaml";
         };
       };
@@ -186,12 +192,12 @@ in
           CLOUDFLARE_API_TOKEN=${config.sops.placeholder.caddy_acme_cloudflare_token}
         '';
       };
-      "attic.env" = {
+      "attic.env" = lib.mkIf hasAttic {
         content = ''
           ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64="${config.sops.placeholder.attic_server_token_rs256}"
         '';
       };
-      "cloudflare-tunnel-credentials.json" = {
+      "cloudflare-tunnel-credentials.json" = lib.mkIf hasCloudflared {
         content = ''
           {
             "AccountTag": "${config.sops.placeholder.cloudflare_account_id}",

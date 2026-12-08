@@ -28,7 +28,19 @@ in
 {
   options.my.desktop = {
     gnome.enable = lib.mkEnableOption "Desktop Environment (GNOME 50)";
-    omarchy.enable = lib.mkEnableOption "Omarchy Desktop Environment (Hyprland + QuickShell)";
+    omarchy = {
+      enable = lib.mkEnableOption "Omarchy Desktop Environment (Hyprland + QuickShell)";
+      screens = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        description = "Monitor output names to restrict Omarchy's top bar and app dock to (empty means all screens).";
+      };
+      lockBar = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Keep Omarchy's bar pinned to the top edge and disable drag-to-move/widget-reorder mouse gestures.";
+      };
+    };
     cosmic.enable = lib.mkEnableOption "COSMIC Desktop Environment";
     sway.enable = lib.mkEnableOption "Sway Wayland compositor";
   };
@@ -343,104 +355,331 @@ in
     # ==========================================
     # DESKTOP (OMARCHY)
     # ==========================================
-    (lib.mkIf cfg.omarchy.enable {
-      omarchy = {
-        enable = true;
-        # Preserve OEM UEFI boot splash (bgrt) configured above
-        plymouth.enable = false;
-        # nix-mineral and kernel.nix manage workstation sysctl, udev, and zram
-        systemTuning.enable = false;
-        # Preserve user's own Neovim configuration; do not seed LazyVim
-        nvimPackage = null;
-        exclude_packages = [
-          "chromium"
-          "fcitx5"
-          "fcitx5-gtk"
-          "fcitx5-chinese-addons"
-          "fcitx5-hangul"
-          "fcitx5-mozc"
-          "fcitx5-chewing"
-          "fcitx5-table-extra"
-          "asdcontrol"
-          "superwhisper"
-          "omarchy-nvim"
-          "owe"
-          # Already installed and auto-updated via nix-presets / nix-config
-          # (with Nixpak sandboxing for mpv and obsidian).
-          "herdr"
-          "mpv-with-scripts"
-          "obsidian"
-        ];
-      };
-
-      # GDM manages logins and offers session switching between GNOME and Omarchy
-      services.displayManager.sddm.enable = lib.mkForce false;
-
-      # Voice dictation via Voxtype: sqlite is needed by voxtype's linker in this nixpkgs pin.
-      nixpkgs.overlays = [
-        (final: prev: {
-          voxtype = prev.voxtype.overrideAttrs (old: {
-            buildInputs = (old.buildInputs or [ ]) ++ [ final.sqlite ];
-          });
-        })
-      ];
-      hardware.uinput.enable = true;
-      users.users.${config.my.username}.extraGroups = [
-        "input"
-        "uinput"
-      ];
-
-      # Omarchy desktop utilities: Vicinae launcher/window switcher, nwg-displays
-      # monitor arranger, and hyprexpo overview plugin at a stable GC-rooted path.
-      environment = {
-        systemPackages = with pkgs; [
-          vicinae
-          nwg-displays
-        ];
-        etc."omarchy/plugins/libhyprexpo.so".source = "${
-          inputs.nix-omarchy.packages.${pkgs.stdenv.hostPlatform.system}.hyprexpo
-        }/lib/libhyprexpo.so";
-      };
-
-      systemd.user.services = {
-        vicinae = {
-          description = "Vicinae launcher and window switcher server";
-          partOf = [ "graphical-session.target" ];
-          after = [ "graphical-session.target" ];
-          wantedBy = [ "graphical-session.target" ];
-          unitConfig.ConditionEnvironment = "HYPRLAND_INSTANCE_SIGNATURE";
-          serviceConfig = {
-            ExecStart = "${pkgs.vicinae}/bin/vicinae server";
-            Restart = "on-failure";
-            RestartSec = 2;
+    (lib.mkIf cfg.omarchy.enable (
+      let
+        flakeDir = "${config.my.developDir}/nix-config";
+        applyCmd = "cd ${lib.escapeShellArg flakeDir} && ${pkgs.direnv}/bin/direnv exec . ${pkgs.just}/bin/just dev::apply";
+        appCenterCmd = lib.mkIf cfg.nixAppCenter.enable "uwsm-app -- nix-app-center";
+        hm = config.home-manager.users.${config.my.username};
+        screensJson = builtins.toJSON cfg.omarchy.screens;
+        lockBarJson = builtins.toJSON cfg.omarchy.lockBar;
+        omarchyAltTabPlugin = pkgs.stdenvNoCC.mkDerivation {
+          pname = "omarchy-alt-tab";
+          version = "1.1.0-unstable-2026-09-05";
+          src = pkgs.fetchFromGitHub {
+            owner = "luwojtaszek";
+            repo = "omarchy-alt-tab";
+            rev = "dca3e9526f3ba4d4a68bbed81bd1a26e890b0ff1";
+            hash = "sha256-ELH1vr7UHRi3UuQUiiIJJ8f/C1aMQpb9xg7zLNMCAlo=";
           };
+          # Qt 6.12 shadows unqualified `Color` from `qs.Commons` with QtQuick's
+          # built-in `Color` value type; qualify via `Commons.Color`.
+          # no-link: upstream luwojtaszek/omarchy-alt-tab has no issue/PR yet for Qt 6.12 Color shadowing
+          postPatch = ''
+            substituteInPlace Switcher.qml \
+              --replace-fail 'import qs.Commons' $'import qs.Commons\nimport qs.Commons as Commons' \
+              --replace-fail 'Color.background' 'Commons.Color.background' \
+              --replace-fail 'Color.foreground' 'Commons.Color.foreground' \
+              --replace-fail 'Color.accent' 'Commons.Color.accent' \
+              --replace-fail 'Color.muted' 'Commons.Color.muted'
+          '';
+          dontBuild = true;
+          installPhase = ''
+            runHook preInstall
+            mkdir -p "$out"
+            install -Dm644 manifest.json Service.qml Switcher.qml WindowModel.js "$out/"
+            install -Dm755 apply-binds.sh "$out/apply-binds.sh"
+            runHook postInstall
+          '';
         };
+        defaultShellJson = "${config.omarchy.package}/share/omarchy/config/omarchy/shell.json";
+        barLayoutFilter = pkgs.writeText "omarchy-bar-layout.jq" ''
+          def entry_id:
+            if type == "object" then .id
+            elif type == "string" then .
+            else null end;
 
-        # Prevent mako (installed for other sessions) from D-Bus-activating under
-        # Hyprland/Omarchy or COSMIC where their own notification daemons own the layer.
-        mako = {
-          overrideStrategy = "asDropin";
-          unitConfig.ConditionEnvironment = [
-            "!HYPRLAND_INSTANCE_SIGNATURE"
-            "!XDG_CURRENT_DESKTOP=COSMIC"
+          (if (.bar | type) != "object" then .bar = ($defaults[0].bar // {}) else . end)
+          | (if (.bar.layout | type) == "object" then
+            .bar.layout |= with_entries(
+              if (.value | type) == "array" then
+                .value |= map(select(entry_id != "omarchy.system-update"))
+              else . end
+            )
+            | if ([.bar.layout[]? | select(type == "array") | .[]? | entry_id] | index("nixos.system")) == null then
+                .bar.layout.right = (
+                  (if (.bar.layout.right | type) == "array" then .bar.layout.right else [] end) as $r
+                  | ($r | map(entry_id) | index("omarchy.agents")) as $idx
+                  | if $idx != null then
+                      $r[:$idx + 1] + [{"id": "nixos.system"}] + $r[$idx + 1:]
+                    else
+                      [{"id": "nixos.system"}] + $r
+                    end
+                )
+              else . end
+          else . end)
+          | if ($screens | length) > 0 then
+              .bar.screens = $screens
+              | .dock = ((if (.dock | type) == "object" then .dock else ($defaults[0].dock // {}) end) | .screens = $screens)
+            else
+              del(.bar.screens)
+              | (if (.dock | type) == "object" then del(.dock.screens) else . end)
+            end
+          | if $lockBar then
+              .bar.position = "top" | .bar.locked = true
+            else
+              del(.bar.locked)
+            end
+          | .plugins = (
+              (if (.plugins | type) == "array" then .plugins else [] end) as $p
+              | if ([$p[]? | entry_id] | index("io.github.luwojtaszek.alt-tab")) == null then
+                  $p + [{"id": "io.github.luwojtaszek.alt-tab"}]
+                else $p end
+            )
+        '';
+        barLayoutNeedsUpdate = pkgs.writeText "omarchy-bar-needs-update.jq" ''
+          def entry_id:
+            if type == "object" then .id
+            elif type == "string" then .
+            else null end;
+
+          (type == "object") and (
+            ((.bar | type) != "object")
+            or (((.bar.layout | type) == "object") and (
+              (([.bar.layout[]? | select(type == "array") | .[]? | entry_id] | index("omarchy.system-update")) != null)
+              or (([.bar.layout[]? | select(type == "array") | .[]? | entry_id] | index("nixos.system")) == null)
+            ))
+            or (if ($screens | length) > 0 then
+              (.bar.screens != $screens)
+              or (((.dock | type) != "object") or (.dock.screens != $screens))
+            else
+              (.bar | has("screens"))
+              or (((.dock | type) == "object") and (.dock | has("screens")))
+            end)
+            or (if $lockBar then
+              (.bar.position != "top") or (.bar.locked != true)
+            else
+              (.bar | has("locked"))
+            end)
+            or ((.plugins | type) != "array")
+            or (([.plugins[]? | entry_id] | index("io.github.luwojtaszek.alt-tab")) == null)
+          )
+        '';
+      in
+      {
+        omarchy = {
+          enable = true;
+          inherit flakeDir;
+          full_name = config.my.git.name;
+          email_address = config.my.git.email;
+          timezone = "Europe/Dublin";
+          commands = {
+            apply = applyCmd;
+            update = applyCmd;
+            rollback = "${applyCmd} --rollback";
+            packageInstall = appCenterCmd;
+            packageRemove = appCenterCmd;
+          };
+          # Preserve OEM UEFI boot splash (bgrt) configured above
+          plymouth.enable = false;
+          # nix-mineral and kernel.nix manage workstation sysctl, udev, and zram
+          systemTuning.enable = false;
+          # Preserve user's own Neovim configuration; do not seed LazyVim
+          nvimPackage = null;
+          exclude_packages = [
+            "chromium"
+            "fcitx5"
+            "fcitx5-gtk"
+            "libsForQt5.fcitx5-qt"
+            "fcitx5-chinese-addons"
+            "fcitx5-hangul"
+            "fcitx5-mozc"
+            "fcitx5-chewing"
+            "fcitx5-table-extra"
+            "asdcontrol"
+            "superwhisper"
+            "omarchy-nvim"
+            "owe"
+            # Imperative/global toolchains superseded by direnv + nix-devshells
+            "mise"
+            "ruby"
+            "dotnet-runtime"
+            # Already installed and auto-updated via nix-presets / nix-config
+            # (with Nixpak sandboxing for mpv and obsidian).
+            "herdr"
+            "mpv-with-scripts"
+            "obsidian"
           ];
         };
-      };
 
-      # Seed per-user config and agent skills; declaratively manage Hyprland
-      # looknfeel.lua so floating windows snap to edges and never lose their
-      # titlebars above the top bar when crossing monitors of different scales.
-      home-manager = {
-        sharedModules = [ inputs.nix-omarchy.homeModules.default ];
-        users.${config.my.username} = {
-          omarchy.enable = true;
-          xdg.configFile."hypr/looknfeel.lua" = {
-            source = ./files/omarchy-looknfeel.lua;
-            force = true;
+        # GDM manages logins and offers session switching between GNOME and Omarchy
+        services.greetd.enable = lib.mkIf cfg.gnome.enable (lib.mkForce false);
+
+        # Voice dictation via Voxtype: sqlite is needed by voxtype's linker in this nixpkgs pin.
+        nixpkgs.overlays = [
+          (final: prev: {
+            voxtype = prev.voxtype.overrideAttrs (old: {
+              buildInputs = (old.buildInputs or [ ]) ++ [ final.sqlite ];
+            });
+          })
+        ];
+        hardware.uinput.enable = true;
+        users.users.${config.my.username}.extraGroups = [
+          "input"
+          "uinput"
+        ];
+
+        # Omarchy desktop utilities: Vicinae launcher/window switcher, nwg-displays
+        # monitor arranger, and hyprexpo overview plugin at a stable GC-rooted path.
+        environment = {
+          systemPackages = with pkgs; [
+            vicinae
+            nwg-displays
+          ];
+          etc."omarchy/plugins/libhyprexpo.so".source = "${
+            inputs.nix-omarchy.packages.${pkgs.stdenv.hostPlatform.system}.hyprexpo
+          }/lib/libhyprexpo.so";
+        };
+
+        systemd.user.services = {
+          vicinae = {
+            description = "Vicinae launcher and window switcher server";
+            partOf = [ "graphical-session.target" ];
+            after = [ "graphical-session.target" ];
+            wantedBy = [ "graphical-session.target" ];
+            unitConfig.ConditionEnvironment = "HYPRLAND_INSTANCE_SIGNATURE";
+            serviceConfig = {
+              ExecStart = "${pkgs.vicinae}/bin/vicinae server";
+              Restart = "on-failure";
+              RestartSec = 2;
+            };
+          };
+
+          # Prevent mako (installed for other sessions) from D-Bus-activating under
+          # Hyprland/Omarchy or COSMIC where their own notification daemons own the layer.
+          mako = {
+            overrideStrategy = "asDropin";
+            unitConfig.ConditionEnvironment = [
+              "!HYPRLAND_INSTANCE_SIGNATURE"
+              "!XDG_CURRENT_DESKTOP=COSMIC"
+            ];
           };
         };
-      };
-    })
+
+        # Seed per-user config and agent skills; declaratively manage Hyprland
+        # looknfeel.lua so floating windows snap to edges and never lose their
+        # titlebars above the top bar when crossing monitors of different scales.
+        home-manager = {
+          sharedModules = [ inputs.nix-omarchy.homeModules.default ];
+          users.${config.my.username} = {
+            omarchy.enable = true;
+            xdg.configFile = {
+              "hypr/looknfeel.lua" = {
+                source = ./files/omarchy-looknfeel.lua;
+                force = true;
+              };
+              "hypr/bindings.lua" = {
+                force = true;
+                text = ''
+                  -- Managed declaratively by nix-config (modules/nixos/desktop.nix).
+                  -- Keep Alt + ` free for io.github.luwojtaszek.alt-tab (same-app windows).
+                  local hyprexpo_so = "/etc/omarchy/plugins/libhyprexpo.so"
+                  local f = io.open(hyprexpo_so, "r")
+                  if f then
+                    f:close()
+                    hl.plugin.load(hyprexpo_so)
+                  end
+
+                  o.rebind("ALT + SPACE", "Workspace overview", function()
+                    if hl.plugin and hl.plugin.hyprexpo then
+                      hl.plugin.hyprexpo.expo("toggle")
+                    end
+                  end)
+                '';
+              };
+              "hypr/input.lua" = {
+                force = true;
+                text = ''
+                  -- Managed declaratively by nix-config (modules/nixos/desktop.nix).
+                  -- Matches GNOME click-to-focus, flat pointer profile, and XKB layout.
+                  hl.config({
+                    input = {
+                      kb_layout = ${builtins.toJSON config.services.xserver.xkb.layout},
+                      follow_mouse = 2,
+                      float_switch_override_focus = 0,
+                      mouse_refocus = false,
+                      accel_profile = "flat",
+                      touchpad = {
+                        natural_scroll = true,
+                      },
+                    },
+                  })
+                '';
+              };
+            };
+            # Install third-party Quickshell plugins as regular files (omarchy-plugin-validate
+            # rejects symlinks inside ~/.config/omarchy/plugins/<id>) and patch shell.json
+            # in-place so runtime bar, dock, plugin, and migration writes stay writable.
+            home.activation.omarchyAltTabPlugin =
+              inputs.home-manager.lib.hm.dag.entryAfter [ "omarchySeedUserConfig" ]
+                ''
+                  plugins_dir=${lib.escapeShellArg "${hm.xdg.configHome}/omarchy/plugins"}
+                  target="$plugins_dir/io.github.luwojtaszek.alt-tab"
+                  src=${lib.escapeShellArg "${omarchyAltTabPlugin}"}
+                  needs_sync=0
+                  if [ ! -d "$target" ] || [ -L "$target" ] || [ -n "$(${pkgs.findutils}/bin/find "$target" -type l -print -quit 2>/dev/null)" ]; then
+                    needs_sync=1
+                  elif ! ${pkgs.diffutils}/bin/diff -qr "$src" "$target" >/dev/null 2>&1; then
+                    needs_sync=1
+                  fi
+                  if [ "$needs_sync" -eq 1 ]; then
+                    if [ -n "''${DRY_RUN:-}" ]; then
+                      echo "Syncing Omarchy plugin io.github.luwojtaszek.alt-tab into $target"
+                    else
+                      mkdir -p "$plugins_dir"
+                      stage=$(mktemp -d "$plugins_dir/.alt-tab.XXXXXX")
+                      cp -rL --no-preserve=mode,ownership "$src"/. "$stage"/
+                      chmod 0755 "$stage" "$stage/apply-binds.sh"
+                      chmod 0644 "$stage/manifest.json" "$stage/Service.qml" "$stage/Switcher.qml" "$stage/WindowModel.js"
+                      backup="$plugins_dir/.alt-tab.old.$$"
+                      rm -rf "$backup"
+                      if [ -e "$target" ] || [ -L "$target" ]; then mv -f "$target" "$backup"; fi
+                      if mv -f "$stage" "$target"; then
+                        rm -rf "$backup"
+                      else
+                        if [ -e "$backup" ] || [ -L "$backup" ]; then mv -f "$backup" "$target"; fi
+                        rm -rf "$stage"
+                        exit 1
+                      fi
+                    fi
+                  fi
+                '';
+            home.activation.omarchyNixBarLayout =
+              inputs.home-manager.lib.hm.dag.entryAfter [ "omarchySeedUserConfig" "omarchyAltTabPlugin" ]
+                ''
+                  f=${lib.escapeShellArg "${hm.xdg.configHome}/omarchy/shell.json"}
+                  defaults=${lib.escapeShellArg defaultShellJson}
+                  screens=${lib.escapeShellArg screensJson}
+                  lock_bar=${lib.escapeShellArg lockBarJson}
+                  if [ -s "$f" ] && [ ! -L "$f" ] && ${pkgs.jq}/bin/jq -e --argjson screens "$screens" --argjson lockBar "$lock_bar" -f ${barLayoutNeedsUpdate} "$f" >/dev/null 2>&1; then
+                    if [ -n "''${DRY_RUN:-}" ]; then
+                      echo "Updating Omarchy bar layout in $f"
+                    else
+                      tmp=$(mktemp "''${f}.XXXXXX")
+                      if ${pkgs.jq}/bin/jq --slurpfile defaults "$defaults" --argjson screens "$screens" --argjson lockBar "$lock_bar" -f ${barLayoutFilter} "$f" > "$tmp"; then
+                        chmod 0644 "$tmp"
+                        mv -f "$tmp" "$f" || { rm -f "$tmp"; exit 1; }
+                      else
+                        rm -f "$tmp"
+                        exit 1
+                      fi
+                    fi
+                  fi
+                '';
+          };
+        };
+      }
+    ))
 
     # ==========================================
     # DESKTOP (COSMIC)

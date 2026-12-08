@@ -6,7 +6,7 @@
 
 Use this index to find (1) where an option is declared and (2) which hosts / users / presets set it (any value, `enable = false` included). Before editing a module, grep this file for the namespace to see the blast radius.
 
-**Declarations indexed:** 84  
+**Declarations indexed:** 85  
 **Consumer files scanned:** 43
 
 ---
@@ -235,7 +235,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 
 ### `my.containers.langgraph`
 
-- **Declared:** `nix-config/modules/nixos/containers/langgraph.nix:26`
+- **Declared:** `nix-config/modules/nixos/containers/langgraph.nix:27`
 - **Sub-options:** `autoStart`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `port`
 - **Configured in:** `host:nixos-nvme`
 
@@ -398,7 +398,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 ### `my.desktop`
 
 - **Declared:** `nix-config/modules/nixos/desktop.nix:29`
-- **Sub-options:** `cosmic.enable`, `gnome.enable`, `omarchy.enable`, `sway.enable`
+- **Sub-options:** `cosmic.enable`, `gnome.enable`, `omarchy.enable`, `omarchy.lockBar`, `omarchy.screens`, `sway.enable`
 - **Configured in:** `host:mac-mini`, `host:nixos-nvme`
 
 ### `my.desktop.bottles`
@@ -409,7 +409,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 
 ### `my.desktop.claude`
 
-- **Declared:** `nix-presets/nixosModules/claude.nix:47`
+- **Declared:** `nix-presets/nixosModules/claude.nix:52`
 - **Sub-options:** `enable`
 - **Configured in:** `host:nixos-nvme`
 
@@ -504,6 +504,12 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 - **Declared:** `nix-config/modules/nixos/networking.nix:44`
 - **Sub-options:** `allowServerSsh`, `vnc.enable`, `vnc.requireApproval`, `vnc.sessionPackages`
 - **Configured in:** `host:mac-mini`
+
+### `my.services.nixDetourWeb`
+
+- **Declared:** `nix-config/modules/nixos/services/nix-detour-web.nix:13`
+- **Sub-options:** `allowedHosts`, `enable`, `holdsFile`, `listenAddress`, `port`, `prsFile`, `user`
+- **Configured in:** `host:nixos-nvme`
 
 ### `my.services.photo-frame`
 

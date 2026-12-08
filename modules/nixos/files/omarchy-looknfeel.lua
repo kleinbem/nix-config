@@ -4,8 +4,12 @@
 -- when dragging a window too far up).
 -- tracking: omacom/omarchy#20029
 
--- Magnetically snap dragged floating windows to monitor edges and the top bar.
+-- Snap dragged floating windows to edges and disable animations (Commons/Style.qml
+-- reads animations:enabled and zeroes Quickshell UI durations when false).
 hl.config({
+  animations = {
+    enabled = false,
+  },
   general = {
     snap = {
       enabled = true,
@@ -13,6 +17,12 @@ hl.config({
       monitor_gap = 10,
       respect_gaps = true,
     },
+  },
+  misc = {
+    on_focus_under_fullscreen = 2,
+  },
+  cursor = {
+    no_warps = true,
   },
 })
 
@@ -155,8 +165,10 @@ hl.on("window.fullscreen", function(window)
   schedule_window(window, 50)
 end)
 
--- Raise maximized/fullscreen windows above sibling floating windows on focus,
--- and raise floating overlays cleanly when focusing them over fullscreen.
+-- Keep visual z-order in sync with keyboard focus on floating workspaces:
+-- lower sibling floating windows when focusing a fullscreen/maximized window,
+-- and raise any focused floating window to the top so body clicks under
+-- follow_mouse = 2 always bring the focused window visually in front.
 -- tracking: omacom/omarchy#16404
 local restacking = false
 local function restack_fullscreen_siblings(window)
@@ -189,13 +201,8 @@ local function restack_fullscreen_siblings(window)
         end
       end
     elseif window.floating and not window.pinned then
-      for _, other in ipairs(windows) do
-        if (other.fullscreen or 0) > 0 then
-          hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = window }))
-          restacked = true
-          break
-        end
-      end
+      hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = window }))
+      restacked = true
     end
 
     -- Restacking replays the pointer, which can focus a sibling underneath it.

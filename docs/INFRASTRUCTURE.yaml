@@ -94,6 +94,10 @@ repo_atlas:
     path: mesh-dev-plugin/
     url: git@github.com:kleinbem/mesh-dev-plugin.git
     role: Supporting repository.
+  mesh-distill-plugin:
+    path: mesh-distill-plugin/
+    url: git@github.com:kleinbem/mesh-distill-plugin.git
+    role: Supporting repository.
   mesh-llm-ci:
     path: mesh-llm-ci/
     url: git@github.com:kleinbem/mesh-llm-ci.git
@@ -1089,7 +1093,9 @@ hosts:
       - cosmic.enable
       - gnome.enable
       - nixAppCenter.enable
+      - omarchy
       - omarchy.enable
+      - omarchy.screens
       - sandboxedApps
       - sandboxedApps.enable
       - sandboxedApps.extraBindRw.lmstudio
@@ -1110,6 +1116,11 @@ hosts:
       - cadre.package
       - cadre.web
       - cadre.web.enable
+      - nixDetourWeb
+      - nixDetourWeb.allowedHosts
+      - nixDetourWeb.enable
+      - nixDetourWeb.holdsFile
+      - nixDetourWeb.prsFile
       - printing.enable
       - snapper.enable
       - tang.enable

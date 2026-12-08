@@ -146,6 +146,9 @@ in
         key = "grafana_secret_key";
       };
     }
+    // lib.optionalAttrs hasMonitoringNtfy {
+      ntfy_alert_topic = { };
+    }
     // lib.optionalAttrs config.my.containers.open-webui.oidc.enable openWebUiOidc.secrets
     // lib.optionalAttrs config.my.containers.persona-runtime.enable personaRuntimeSecrets;
 

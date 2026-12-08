@@ -62,6 +62,10 @@ jobs:
           BRANCH_NAME="auto-update/obsidian-excalidraw"
           REPO="${{ github.repository }}"
           MAIN_SHA=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
+          if [ "$MAIN_SHA" != "$(git rev-parse HEAD)" ]; then
+            echo "main moved since checkout; skipping stale bump" >&2
+            exit 0
+          fi
 
           if gh api "repos/$REPO/git/ref/heads/$BRANCH_NAME" >/dev/null 2>&1; then
             gh api -X PATCH "repos/$REPO/git/refs/heads/$BRANCH_NAME" -f sha="$MAIN_SHA" -F force=true >/dev/null

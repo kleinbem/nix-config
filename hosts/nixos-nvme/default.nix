@@ -3,6 +3,7 @@
   lib,
   config,
   inputs,
+  myInventory,
   self,
   options,
   ...
@@ -124,6 +125,14 @@
       snapper.enable = true;
       tang.enable = true;
       threeDPrinting.enable = true; # Bambu Lab A1 mini: slicers + LAN discovery
+      # detour.kleinbem.dev: edits the holds and PRs in the primary checkouts.
+      nixDetourWeb = {
+        enable = true;
+        inherit (myInventory.network.nodes.nix-detour) port;
+        allowedHosts = [ myInventory.network.nodes.nix-detour.domain ];
+        holdsFile = "/home/martin/Develop/github.com/kleinbem/nix-detour-fleet/held-packages.json";
+        prsFile = "/home/martin/Develop/github.com/kleinbem/nix-packages/nixpkgs-prs.json";
+      };
     };
     # Fleet backups (modules/nixos/backup.nix); tang, buzz, caido and dev-db
     # register their own items. /home and per-app state still go through the
@@ -147,7 +156,10 @@
     claudeCode.enable = true;
     desktop = {
       gnome.enable = true;
-      omarchy.enable = true;
+      omarchy = {
+        enable = true;
+        screens = [ "HDMI-A-1" ];
+      };
       cosmic.enable = true;
       sway.enable = true;
       nixAppCenter.enable = true;
@@ -301,13 +313,16 @@
   # is types.lines, so a second definition silently concatenates rather than
   # erroring, duplicating the restore/NVRAM logic.
 
-  # Dual monitor setup for Omarchy Hyprland matching physical displays:
+  # Dual monitor setup and fingerprint lock auth for Omarchy Hyprland:
   # Primary 34" Ultrawide (HDMI-A-1) + Secondary 32" QHD (DP-2) at native 75Hz.
   # Use auto-right for DP-2 so fractional scaling on HDMI-A-1 never leaves a dead gap.
-  omarchy.monitors = [
-    "HDMI-A-1, 3440x1440@75.05, 0x0, 1.25"
-    "DP-2, 2560x1440@74.93, auto-right, 1"
-  ];
+  omarchy = {
+    fingerprint.enable = true;
+    monitors = [
+      "HDMI-A-1, 3440x1440@75.05, 0x0, 1.25"
+      "DP-2, 2560x1440@74.93, auto-right, 1"
+    ];
+  };
 
   # Short boot menu label (systemd-boot truncates long generation names).
   system.nixos.label = lib.trivial.release;
