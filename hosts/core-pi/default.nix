@@ -204,6 +204,19 @@ let
     (direct "garage-webadmin" "/ui/" up)
     (direct "buzz" "/" answers)
   ];
+  # Gatus -> each container it probes by IP rather than through Caddy.
+  gatusFlows = lib.concatMap (
+    e:
+    let
+      m = builtins.match "https?://([0-9.]+):([0-9]+).*" e.url;
+    in
+    lib.optional (m != null) {
+      src = nodes.gatus.ip;
+      dst = lib.elemAt m 0;
+      dport = lib.toInt (lib.elemAt m 1);
+      comment = "Gatus -> ${e.name}";
+    }
+  ) gatusEndpoints;
   gatusEndpointsFile = (pkgs.formats.yaml { }).generate "gatus-endpoints.yaml" {
     endpoints = map withAlerts gatusEndpoints;
   };
@@ -357,6 +370,8 @@ in
     # caddy (local CA) and tang register their own items. R2 credentials come
     # from backup_r2_rclone_config in nix/per-host/core-pi.yaml.
     backup.enable = true;
+
+    zeroTrust.extraFlows = gatusFlows;
 
     # ─── Containers ──────────────────────────────────────────────
     containers = {

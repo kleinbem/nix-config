@@ -11,73 +11,47 @@
 let
   inv = myInventory.network;
   inherit (config.my.network) hostAddress subnet;
+  cfg = config.my.zeroTrust;
+  caddy = config.my.containers.caddy or { };
+
+  # Caddy -> every upstream it dials, read from its own vhost config so the
+  # list can't drift from it. Mirrors nix-presets caddy/helpers.nix mkUpstream
+  # (mTLS nodes on port 80) and mkExtraRoutes.
+  caddyFlows = lib.optionals (caddy.enable or false) (
+    lib.concatLists (
+      lib.mapAttrsToList (
+        name: node:
+        map
+          (port: {
+            src = caddy.hostIP;
+            dst = node.ip;
+            dport = port;
+            comment = "Caddy -> ${name}";
+          })
+          (
+            lib.unique (
+              [ (if node.mtls or false then 80 else node.port) ] ++ lib.attrValues (node.extraRoutes or { })
+            )
+          )
+      ) (lib.filterAttrs (_: n: n ? ip && n ? port) caddy.proxyTargets)
+    )
+    ++ lib.optional (caddy.authUpstream != null) (
+      let
+        parts = lib.splitString ":" caddy.authUpstream;
+      in
+      {
+        src = caddy.hostIP;
+        dst = lib.head parts;
+        dport = lib.toInt (lib.last parts);
+        comment = "Caddy -> Authentik (forward-auth)";
+      }
+    )
+  );
 
   # ─── Allowed East-West Traffic Flows ────────────────────────
   # Each rule = { src, dst, dport, comment }
   # Only these container-to-container flows are permitted.
   allowedFlows = [
-    # ─── Caddy → Proxied Services (ingress, uses service ports) ───
-    {
-      src = inv.nodes.caddy.ip;
-      dst = inv.nodes.dashboard.ip;
-      dport = inv.nodes.dashboard.port;
-      comment = "Caddy -> Dashboard";
-    }
-    {
-      src = inv.nodes.caddy.ip;
-      dst = inv.nodes.n8n.ip;
-      dport = 443;
-      comment = "Caddy -> n8n (mTLS)";
-    }
-    {
-      src = inv.nodes.caddy.ip;
-      dst = inv.nodes.open-webui.ip;
-      dport = 443;
-      comment = "Caddy -> Open WebUI (mTLS)";
-    }
-    {
-      src = inv.nodes.caddy.ip;
-      dst = inv.nodes.code-server.ip;
-      dport = 4444;
-      comment = "Caddy -> Code Server";
-    }
-    {
-      src = inv.nodes.caddy.ip;
-      dst = inv.nodes.qdrant.ip;
-      dport = 443;
-      comment = "Caddy -> Qdrant (mTLS)";
-    }
-    {
-      src = inv.nodes.caddy.ip;
-      dst = inv.nodes.comfyui.ip;
-      dport = 8188;
-      comment = "Caddy -> ComfyUI";
-    }
-    {
-      src = inv.nodes.caddy.ip;
-      dst = inv.nodes.langflow.ip;
-      dport = 7860;
-      comment = "Caddy -> Langflow";
-    }
-    {
-      src = inv.nodes.caddy.ip;
-      dst = inv.nodes.langfuse.ip;
-      dport = 3000;
-      comment = "Caddy -> Langfuse";
-    }
-    {
-      src = inv.nodes.caddy.ip;
-      dst = inv.nodes.langgraph.ip;
-      dport = 8123;
-      comment = "Caddy -> LangGraph";
-    }
-    {
-      src = inv.nodes.caddy.ip;
-      dst = inv.nodes.litellm.ip;
-      dport = 443;
-      comment = "Caddy -> LiteLLM (mTLS)";
-    }
-
     # ─── AI Apps → LiteLLM Gateway (mTLS proxy or direct) ──────
     {
       src = inv.nodes.open-webui.ip;
@@ -124,15 +98,6 @@ let
       dport = 3100;
       comment = "All Containers -> Loki Logging";
     }
-    # ─── Security & Identity ────────────────────────────────
-    # Caddy -> Authentik's embedded outpost for forward-auth
-    # (authentik_provider_proxy.fleet in nix/infra/authentik.tf).
-    {
-      src = inv.nodes.caddy.ip;
-      dst = inv.nodes.authentik.ip;
-      dport = 9000;
-      comment = "Caddy -> Authentik (forward-auth subrequests)";
-    }
     # ─── hass-pi: host LAN-address DNAT from the containers ───
     # Bridged traffic between containers skips this hook; a container calling
     # 10.0.0.21 is routed and DNATed, so it lands here.
@@ -162,14 +127,24 @@ let
     }
   ];
 
-  # Generate nftables rules from the flow list
   mkAllowRule =
     flow:
     "    ip saddr ${flow.src} ip daddr ${flow.dst} tcp dport ${toString flow.dport} accept comment \"${flow.comment}\"";
 
-  allowRules = lib.concatMapStringsSep "\n" mkAllowRule allowedFlows;
+  # First comment wins when two sources allow the same flow.
+  flowKey = f: "${f.src} ${f.dst} ${toString f.dport}";
+  dedupe = lib.foldl' (
+    acc: f: if lib.any (a: flowKey a == flowKey f) acc then acc else acc ++ [ f ]
+  ) [ ];
 
-  mkChain = prelude: ''
+  allowRules = lib.concatMapStringsSep "\n" mkAllowRule (
+    dedupe (allowedFlows ++ caddyFlows ++ cfg.extraFlows)
+  );
+
+  denyVerdict =
+    audit: if audit then ''log prefix "ZT-AUDIT: " accept'' else ''log prefix "ZT-DENY: " drop'';
+
+  mkChain = prelude: audit: ''
       chain forward {
         type filter hook forward priority filter; policy accept;
 
@@ -191,19 +166,59 @@ let
     ${allowRules}
 
         # --- Default deny: container-to-container ---
-        ip saddr ${subnet} ip daddr ${subnet} log prefix "ZT-DENY: " drop comment "Zero Trust: deny unlisted flows"
+        ip saddr ${subnet} ip daddr ${subnet} ${denyVerdict audit} comment "Zero Trust: unlisted flow"
       }
   '';
 
 in
 {
-  # ─── Host-level nftables filtering ──────────────────────────
-  # Runs ON THE HOST on routed container traffic; containers need no changes.
-  # Not bridge-family: allowedFlows lacks most Caddy -> service flows, and
-  # enforcing it on the bridge cut Caddy off from Attic, Vaultwarden, Gatus and Ente.
-  # Same-bridge traffic stays unfiltered until then (tracking: #1110).
-  networking.nftables.tables.zero-trust-routed = {
-    family = "inet";
-    content = mkChain "";
+  options.my.zeroTrust = {
+    extraFlows = lib.mkOption {
+      type = lib.types.listOf (
+        lib.types.submodule {
+          options = {
+            src = lib.mkOption { type = lib.types.str; };
+            dst = lib.mkOption { type = lib.types.str; };
+            dport = lib.mkOption { type = lib.types.port; };
+            comment = lib.mkOption { type = lib.types.str; };
+          };
+        }
+      );
+      default = [ ];
+      description = "Host-specific east-west flows to allow, on top of the fleet list.";
+    };
+    bridge = lib.mkOption {
+      type = lib.types.enum [
+        "off"
+        "audit"
+        "enforce"
+      ];
+      default = "audit";
+      description = ''
+        Same-bridge container traffic. `audit` logs unlisted flows as ZT-AUDIT
+        and lets them through; `enforce` drops them. Routed traffic is always
+        enforced. Switch a host to `enforce` only once its log stays empty.
+      '';
+    };
+  };
+
+  config = {
+    # `ct state` in the bridge family, without br_netfilter's global side effects.
+    boot.kernelModules = lib.mkIf (cfg.bridge != "off") [ "nf_conntrack_bridge" ];
+
+    networking.nftables.tables = {
+      # A container can send a peer's packets via the host gateway; those reach
+      # only the inet forward hook.
+      zero-trust-routed = {
+        family = "inet";
+        content = mkChain "" false;
+      };
+    }
+    // lib.optionalAttrs (cfg.bridge != "off") {
+      zero-trust-bridge = {
+        family = "bridge";
+        content = mkChain "ether type != ip accept" (cfg.bridge == "audit");
+      };
+    };
   };
 }
