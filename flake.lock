@@ -2364,11 +2364,11 @@
         "treefmt-nix": "treefmt-nix_6"
       },
       "locked": {
-        "lastModified": 1796745902,
-        "narHash": "sha256-UaPH5ZBCTTIdlj1/l+v230KrYbvm55a5y0pZhokCUmA=",
+        "lastModified": 1796828806,
+        "narHash": "sha256-H9ycCVxhaUJyVQMi7o0Z+/Sd9EG7E+f6WHqgY1Lw57Y=",
         "owner": "kleinbem",
         "repo": "nix-presets",
-        "rev": "ca6fbcc2909a9b489cfbb1e647807f462daa3793",
+        "rev": "04b490898f63b3224cd5c94dc123af5e6f03db3b",
         "type": "github"
       },
       "original": {
