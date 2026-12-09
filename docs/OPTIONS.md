@@ -6,7 +6,7 @@
 
 Use this index to find (1) where an option is declared and (2) which hosts / users / presets set it (any value, `enable = false` included). Before editing a module, grep this file for the namespace to see the blast radius.
 
-**Declarations indexed:** 85  
+**Declarations indexed:** 86  
 **Consumer files scanned:** 43
 
 ---
@@ -560,4 +560,12 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 - **Declared:** `nix-config/modules/nixos/virtualisation.nix:27`
 - **Sub-options:** `enable`, `libvirtd.enable`, `podman.enable`
 - **Configured in:** `host:mac-mini`, `host:nasbook`, `host:nixos-nvme`
+
+## `my.zeroTrust`
+
+### `my.zeroTrust`
+
+- **Declared:** `nix-config/modules/nixos/zero-trust.nix:175`
+- **Sub-options:** `bridge`, `extraFlows`
+- **Configured in:** `host:core-pi`
 
