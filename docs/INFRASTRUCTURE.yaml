@@ -392,6 +392,8 @@ hosts:
       - cloudflareTunnel.enable
       - githubNotify
       - tang.enable
+      zeroTrust:
+      - extraFlows
     containers_hosted:
     - attic
     - authentik
@@ -2335,7 +2337,8 @@ modules_system:
   zero-trust.nix:
     file: nix-config/modules/nixos/zero-trust.nix
     purpose: Zero-trust network policy (SSH only from personal-devices, drop raw LAN).
-    declared_options: []
+    declared_options:
+    - my.zeroTrust
 modules_user:
   modules:
     ai-agents.nix:
