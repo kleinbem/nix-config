@@ -127,12 +127,16 @@ let
     }
   ];
 
+  # `proto` defaults to tcp; a null `dport` (ICMP) matches the protocol alone.
   mkAllowRule =
     flow:
-    "    ip saddr ${flow.src} ip daddr ${flow.dst} tcp dport ${toString flow.dport} accept comment \"${flow.comment}\"";
+    let
+      port = lib.optionalString (flow.dport or null != null) " th dport ${toString flow.dport}";
+    in
+    "    ip saddr ${flow.src} ip daddr ${flow.dst} meta l4proto ${flow.proto or "tcp"}${port} accept comment \"${flow.comment}\"";
 
   # First comment wins when two sources allow the same flow.
-  flowKey = f: "${f.src} ${f.dst} ${toString f.dport}";
+  flowKey = f: "${f.src} ${f.dst} ${f.proto or "tcp"} ${toString (f.dport or "any")}";
   dedupe = lib.foldl' (
     acc: f: if lib.any (a: flowKey a == flowKey f) acc then acc else acc ++ [ f ]
   ) [ ];
@@ -166,9 +170,9 @@ let
     ${allowRules}
 
         # --- Default deny: container-to-container ---
-        # Rate-limited apart from the verdict: one-way UDP stays `new` and would
-        # log every packet, and a limit on the drop rule lets excess packets through.
-        ip saddr ${subnet} ip daddr ${subnet} limit rate 10/second burst 50 packets log prefix "${denyPrefix audit}" comment "Zero Trust: log unlisted flow"
+        # Rate-limited per flow, apart from the verdict: one-way UDP stays `new` and
+        # would log every packet, and a limit on the drop rule lets excess through.
+        ip saddr ${subnet} ip daddr ${subnet} meter zt-log { ip saddr . ip daddr . meta l4proto limit rate 6/minute burst 3 packets } log prefix "${denyPrefix audit}" comment "Zero Trust: log unlisted flow"
         ip saddr ${subnet} ip daddr ${subnet} ${denyVerdict audit} comment "Zero Trust: unlisted flow"
       }
   '';
@@ -182,7 +186,19 @@ in
           options = {
             src = lib.mkOption { type = lib.types.str; };
             dst = lib.mkOption { type = lib.types.str; };
-            dport = lib.mkOption { type = lib.types.port; };
+            proto = lib.mkOption {
+              type = lib.types.enum [
+                "tcp"
+                "udp"
+                "icmp"
+              ];
+              default = "tcp";
+            };
+            dport = lib.mkOption {
+              type = lib.types.nullOr lib.types.port;
+              default = null;
+              description = "Destination port; null matches any (required for icmp).";
+            };
             comment = lib.mkOption { type = lib.types.str; };
           };
         }
@@ -220,15 +236,16 @@ in
     // lib.optionalAttrs (cfg.bridge != "off") {
       zero-trust-bridge = {
         family = "bridge";
-        # IPv6 goes through the verdict too: link-local fe80:: reaches any
-        # service bound to ::. ARP stays open; other non-IPv4 frames pass.
+        # Only the container bridge (VM and LAN bridges pass). IPv6 goes through the
+        # verdict too: link-local fe80:: reaches any service bound to ::.
         content =
           let
             audit = cfg.bridge == "audit";
           in
           mkChain ''
+            meta ibrname != "${config.my.network.bridge}" accept
             ether type arp accept
-            ether type ip6 limit rate 10/second burst 50 packets log prefix "${denyPrefix audit}IPv6 " comment "Zero Trust: log IPv6"
+            ether type ip6 meter zt-log6 { ip6 saddr . ip6 daddr . meta l4proto limit rate 6/minute burst 3 packets } log prefix "${denyPrefix audit}IPv6 " comment "Zero Trust: log IPv6"
             ether type ip6 ${denyVerdict audit} comment "Zero Trust: IPv6 east-west"
             ether type != ip accept
           '' audit;
