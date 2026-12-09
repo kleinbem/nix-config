@@ -220,7 +220,18 @@ in
     // lib.optionalAttrs (cfg.bridge != "off") {
       zero-trust-bridge = {
         family = "bridge";
-        content = mkChain "ether type != ip accept" (cfg.bridge == "audit");
+        # IPv6 goes through the verdict too: link-local fe80:: reaches any
+        # service bound to ::. ARP stays open; other non-IPv4 frames pass.
+        content =
+          let
+            audit = cfg.bridge == "audit";
+          in
+          mkChain ''
+            ether type arp accept
+            ether type ip6 limit rate 10/second burst 50 packets log prefix "${denyPrefix audit}IPv6 " comment "Zero Trust: log IPv6"
+            ether type ip6 ${denyVerdict audit} comment "Zero Trust: IPv6 east-west"
+            ether type != ip accept
+          '' audit;
       };
     };
   };
