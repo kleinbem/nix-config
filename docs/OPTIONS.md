@@ -565,7 +565,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 
 ### `my.zeroTrust`
 
-- **Declared:** `nix-config/modules/nixos/zero-trust.nix:175`
+- **Declared:** `nix-config/modules/nixos/zero-trust.nix:178`
 - **Sub-options:** `bridge`, `extraFlows`
 - **Configured in:** `host:core-pi`
 
