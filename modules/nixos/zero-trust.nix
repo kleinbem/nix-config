@@ -141,8 +141,8 @@ let
     dedupe (allowedFlows ++ caddyFlows ++ cfg.extraFlows)
   );
 
-  denyVerdict =
-    audit: if audit then ''log prefix "ZT-AUDIT: " accept'' else ''log prefix "ZT-DENY: " drop'';
+  denyPrefix = audit: if audit then "ZT-AUDIT: " else "ZT-DENY: ";
+  denyVerdict = audit: if audit then "accept" else "drop";
 
   mkChain = prelude: audit: ''
       chain forward {
@@ -166,6 +166,9 @@ let
     ${allowRules}
 
         # --- Default deny: container-to-container ---
+        # Rate-limited apart from the verdict: one-way UDP stays `new` and would
+        # log every packet, and a limit on the drop rule lets excess packets through.
+        ip saddr ${subnet} ip daddr ${subnet} limit rate 10/second burst 50 packets log prefix "${denyPrefix audit}" comment "Zero Trust: log unlisted flow"
         ip saddr ${subnet} ip daddr ${subnet} ${denyVerdict audit} comment "Zero Trust: unlisted flow"
       }
   '';
