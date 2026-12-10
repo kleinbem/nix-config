@@ -33,8 +33,16 @@ if [ "${#unknown[@]}" -eq 0 ] && grep -qE "do.?n.?t know how to build" <<<"$out"
   echo "::error::$host: the dry-run names unbuildable paths, but none could be parsed"
   exit 1
 fi
+drv=
 if [ "${#unknown[@]}" -gt 0 ]; then
-  mapfile -t drvs < <(nix-store --query --requisites "$(nix path-info --derivation "$attr" "$@")" | grep '\.drv$')
+  # Plain assignments so set -e catches an eval or query failure.
+  drv=$(nix path-info --derivation "$attr" "$@")
+  reqs=$(nix-store --query --requisites "$drv")
+  mapfile -t drvs < <(grep '\.drv$' <<<"$reqs")
+  if [ "${#drvs[@]}" -eq 0 ]; then
+    echo "::error::$host: could not list the drvs in this closure"
+    exit 1
+  fi
   for p in "${unknown[@]}"; do
     name=${p#/nix/store/*-}
     found=
@@ -43,7 +51,9 @@ if [ "${#unknown[@]}" -gt 0 ]; then
       dname=${dname%.drv}
       # Multi-output drvs name their outputs <name>-<output>.
       [ "$name" = "$dname" ] || [ "${name#"$dname"-}" != "$name" ] || continue
-      if nix-store --query --outputs "$d" | grep -qxF "$p"; then
+      # Not a pipe into grep -q: its early exit fails the pipe under pipefail.
+      outs=$(nix-store --query --outputs "$d")
+      if grep -qxF "$p" <<<"$outs"; then
         found=$d
         break
       fi
@@ -52,6 +62,12 @@ if [ "${#unknown[@]}" -gt 0 ]; then
       echo "$out"
       echo "::error::$host: $p is neither cached nor buildable from this closure"
       exit 1
+    fi
+    # Same split as the dry-run: assembly steps stay with the host.
+    kind=$(scripts/heavy-drvs.sh <<<"$(printf 'these derivations will be built:\n  %s\n' "$found")")
+    if [[ $kind == small\ * ]]; then
+      echo "::warning::$host: $p is missing from the cache; its producer $found is an assembly step, left to the host"
+      continue
     fi
     echo "::warning::$host: $p is referenced from the cache but missing there; rebuilding $found"
     heavy+=("$found")
@@ -82,7 +98,7 @@ if $push; then
   # script built: an earlier step may have built one of its packages without
   # pushing it, and the dry-run counts that as present. Attic skips what it
   # already has; assembly outputs are never built here, so never pushed.
-  drv=$(nix path-info --derivation "$attr" "$@")
+  [ -n "$drv" ] || drv=$(nix path-info --derivation "$attr" "$@")
   mapfile -t paths < <(nix-store --query --requisites "$drv" | grep '\.drv$' |
     xargs nix-store --query --outputs | while read -r p; do [ -e "$p" ] && echo "$p"; done)
   [ "${#paths[@]}" -eq 0 ] || retry attic push system "${paths[@]}"
