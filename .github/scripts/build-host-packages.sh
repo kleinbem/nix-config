@@ -19,14 +19,38 @@ if ! out=$(nix build --no-link --dry-run --option always-allow-substitutes true 
   echo "$out"
   exit 1
 fi
-# A path Nix can neither fetch nor build; the dry-run still exits 0.
-if grep -qE "do.?n.?t know how to build" <<<"$out"; then
-  echo "$out"
-  echo "::error::$host: the dry-run names paths that are neither cached nor buildable"
-  exit 1
-fi
 classified=$(scripts/heavy-drvs.sh <<<"$out")
 mapfile -t heavy < <(sed -n 's/^heavy //p' <<<"$classified")
+
+# "don't know how to build" (the dry-run still exits 0): a cached path references
+# one that Attic's per-path retention evicted. Build it from its drv in this
+# closure so the push puts it back; fail only when no drv here produces it.
+mapfile -t unknown < <(awk '/know how to build these paths/ {f = 1; next}
+  f && /^  \/nix\/store\// {print $1; next} {f = 0}' <<<"$out")
+if [ "${#unknown[@]}" -gt 0 ]; then
+  mapfile -t drvs < <(nix-store --query --requisites "$(nix path-info --derivation "$attr" "$@")" | grep '\.drv$')
+  for p in "${unknown[@]}"; do
+    name=${p#/nix/store/*-}
+    found=
+    for d in "${drvs[@]}"; do
+      dname=${d#/nix/store/*-}
+      dname=${dname%.drv}
+      # Multi-output drvs name their outputs <name>-<output>.
+      [ "$name" = "$dname" ] || [ "${name#"$dname"-}" != "$name" ] || continue
+      if nix-store --query --outputs "$d" | grep -qxF "$p"; then
+        found=$d
+        break
+      fi
+    done
+    if [ -z "$found" ]; then
+      echo "$out"
+      echo "::error::$host: $p is neither cached nor buildable from this closure"
+      exit 1
+    fi
+    echo "::warning::$host: $p is referenced from the cache but missing there; rebuilding $found"
+    heavy+=("$found")
+  done
+fi
 echo "$host: ${#heavy[@]} packages to build, $(grep -c '^small ' <<<"$classified" || true) assembly steps left to the host"
 # Two retries, as nix-fast-build had: fetches and the Attic push ride NetBird.
 retry() {
