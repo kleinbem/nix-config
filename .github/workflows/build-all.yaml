@@ -93,10 +93,17 @@ jobs:
       matrix:
         system: [x86_64-linux, aarch64-linux]
         include:
+          # deploy-hosts: every requireCache = true host with a native runner
+          # here. Keep in sync with promote-production.yaml's "Assert no
+          # deployed host would build".
           - system: x86_64-linux
             runner: ubuntu-latest
+            deploy-hosts: mac-mini nasbook
+            factory: container-factory
           - system: aarch64-linux
             runner: ubuntu-24.04-arm
+            deploy-hosts: hass-pi core-pi orin-nano
+            factory: container-factory-aarch64
     runs-on: ${{ matrix.runner }}
     permissions:
       statuses: write
@@ -299,14 +306,7 @@ jobs:
             "--retries" "2"
             "--attic-cache" "system"
           )
-          # Every requireCache = true host with a native runner here. Keep in
-          # sync with promote-production.yaml's "Assert no deployed host
-          # would build".
-          if [ "$SYSTEM" = "x86_64-linux" ]; then
-            HOSTS=(mac-mini nasbook)
-          else
-            HOSTS=(hass-pi core-pi orin-nano)
-          fi
+          read -ra HOSTS <<<"${{ matrix.deploy-hosts }}"
           rc=0
           for h in "${HOSTS[@]}"; do
             if grep -qxF "$h" .github/local-assembly-hosts; then
@@ -345,10 +345,7 @@ jobs:
         id: factory-eval
         run: |
           set -o pipefail
-          FACTORY="container-factory"
-          if [ "${{ matrix.system }}" = "aarch64-linux" ]; then
-            FACTORY="container-factory-aarch64"
-          fi
+          FACTORY="${{ matrix.factory }}"
           echo "FACTORY=$FACTORY" >> "$GITHUB_ENV"
           # shellcheck disable=SC2086 # NIX_OVERRIDES is a list of flags
           nix eval --raw \
@@ -422,11 +419,49 @@ jobs:
           .github/scripts/report-failed-drvs.sh "$FACTORY (${failed[*]})" "$MARK" system
           exit 1
 
+      # Attic evicts paths not pushed or downloaded within its retention, even
+      # ones newer cached paths still reference. Touch everything the deploy
+      # hosts and containers use; main pushes and the weekly cron keep this
+      # well inside the 14 days. Runs after failed builds too: the old paths
+      # still need it.
+      - name: Keep in-use paths in Attic (best-effort)
+        id: attic-keepalive
+        if: ${{ !cancelled() && steps.cache.outputs.push_cache == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          ATTIC_TOKEN: ${{ secrets.ATTIC_PULL_TOKEN }}
+          NIX_CONFIG: "access-tokens = github.com=${{ steps.app-token.outputs.token }}"
+        run: |
+          set -euo pipefail
+          rc=0
+          # One host per evaluation: mac-mini and core-pi each need over 4 GiB.
+          for h in ${{ matrix.deploy-hosts }}; do
+            echo "::group::keepalive $h"
+            .github/scripts/attic-keepalive.sh ".#nixosConfigurations.$h.config.system.build.toplevel" || rc=1
+            echo "::endgroup::"
+          done
+          echo "::group::keepalive ${{ matrix.factory }}"
+          # shellcheck disable=SC2086 # NIX_OVERRIDES is a list of flags
+          .github/scripts/attic-keepalive.sh ".#nixosConfigurations.${{ matrix.factory }}.config.system.build.toplevel" \
+            -- $NIX_OVERRIDES || rc=1
+          echo "::endgroup::"
+          # The flake input sources pushed above (system-independent).
+          if [ "${{ matrix.system }}" = x86_64-linux ]; then
+            echo "::group::keepalive flake input sources"
+            src="$RUNNER_TEMP/keepalive-sources.txt"
+            { nix flake archive --json --override-input kleinbem-secrets /tmp/dummy-secrets . \
+                | jq -r '[.. | objects | .path? // empty] | unique | .[]' > "$src" &&
+              .github/scripts/attic-keepalive.sh --paths-from "$src"; } || rc=1
+            echo "::endgroup::"
+          fi
+          exit $rc
+
       # continue-on-error keeps the run green while the cache goes cold, so a
       # red best-effort build becomes a phone alert. `outcome` records the real
       # failure; continue-on-error only sets `conclusion` to success.
       - name: Alert best-effort toplevel build failure via ntfy
-        if: always() && steps.factory-build.outcome == 'failure'
+        if: always() && (steps.factory-build.outcome == 'failure' || steps.attic-keepalive.outcome == 'failure')
         continue-on-error: true
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_ALERT_TOPIC }}
@@ -440,6 +475,7 @@ jobs:
           fi
           failed=""
           [ "${{ steps.factory-build.outcome }}" = "failure" ] && failed="container-factory (${FACTORY_CAUSE:-see the run})"
+          [ "${{ steps.attic-keepalive.outcome }}" = "failure" ] && failed="${failed:+$failed, }attic-keepalive (in-use paths may expire from Attic)"
           curl -fsS --max-time 15 \
             ${NTFY_TOKEN:+-H "Authorization: Bearer $NTFY_TOKEN"} \
             -H "Title: best-effort toplevel build failed (${{ matrix.system }})" \
@@ -449,13 +485,14 @@ jobs:
             "https://ntfy.kleinbem.dev/$NTFY_TOPIC"
 
       - name: Report Best-Effort Failures to GitHub Summary
-        if: always() && steps.factory-build.outcome == 'failure'
+        if: always() && (steps.factory-build.outcome == 'failure' || steps.attic-keepalive.outcome == 'failure')
         continue-on-error: true
         run: |
           {
             echo "## ⚠️ Best-Effort Builds Failed"
             echo "The overall CI run is green so that fleet promotion isn't blocked, but some heavy from-source builds failed. What did build was pushed to the cache; the failed derivations and everything above them will be built locally:"
             [ "${{ steps.factory-build.outcome }}" = "failure" ] && echo "- \`container-factory\`"
+            [ "${{ steps.attic-keepalive.outcome }}" = "failure" ] && echo "- \`attic-keepalive\`: in-use paths may expire from Attic"
             echo ""
             echo "The failing derivations are listed per step above; their logs are in the matching \`FAILED <drv>\` groups of the step output."
           } >> "$GITHUB_STEP_SUMMARY"
