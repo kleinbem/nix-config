@@ -519,10 +519,12 @@ hosts:
     - music-assistant
     - openclaw
     secrets_consumed:
-    - key
+    - attic_pull_token
+    - github_read_all_token
     - netbird_setup_key
     - node_red_admin_hash
-    - sopsFile
+    - ntfy_deploy_topic
+    - wifi_password
     - wifi_ssid
     hardware_profile: Raspberry Pi 5 (BCM2712, 4x Cortex-A76)
   mac-mini:
@@ -669,7 +671,18 @@ hosts:
     - open-webui
     - persona-runtime
     secrets_consumed:
+    - attic_pull_token
+    - cloudflare_dyndns_token
+    - discord_bot_token
+    - github_read_all_token
+    - hermes_discord_allowed_users
+    - hindsight_api_key
+    - monitoring_grafana_oauth_client_secret
+    - monitoring_grafana_secret_key
+    - netbird_setup_key
+    - ntfy_alert_topic
     - ntfy_deploy_topic
+    - ntfy_monitoring_password
     hardware_profile: Apple Mac Mini Mid-2011 (Intel Core i5-2415M, x86_64)
   nasbook:
     tier: nas
@@ -835,8 +848,13 @@ hosts:
     - coderabbit_steward_app_private_key
     - forgejo_admin_password
     - forgejo_oauth_client_secret
+    - github_read_all_token
     - miniflux_oauth_client_secret
+    - netbird_setup_key
+    - ntfy_deploy_topic
     - paperless_password
+    - rclone_config
+    - restic_password
     - stalwart_admin_password_hash
     hardware_profile: x86_64 Laptop/NAS with dedicated Btrfs /data storage pool
   nixos-nvme:
@@ -1149,21 +1167,37 @@ hosts:
     - netdata
     - syncthing
     secrets_consumed:
+    - attic_pull_token
+    - attic_push_token
+    - brave_api_key
     - buzz_typesense_api_key
+    - buzz_user_private_key
+    - cr_steward_cli_token
+    - garage_admin_token
     - garage_rpc_secret
     - gemini_api_key
+    - github_app_id
+    - github_app_installation_id
     - github_app_private_key
+    - github_pat
+    - github_read_all_token
     - github_runner_pat
-    - group
+    - ha_mcp_url
+    - hass_cli_token
     - hindsight_api_key
     - langfuse_db_password
     - martin_login_pin_hash
-    - mode
+    - netbird_setup_key
     - ntfy_agents_token
     - ntfy_agents_topic
-    - owner
     - paperless_password
-    - sopsFile
+    - rclone_config
+    - restic_password
+    - restic_system_password
+    - revue_api_key
+    - revue_webhook_secret
+    - skills_refresh_token
+    - u2f_keys
     hardware_profile: Intel Core Desktop (Zotac) + renderD128 QuickSync + FIDO2/YubiKey
   orin-nano:
     tier: edge
@@ -1307,11 +1341,11 @@ hosts:
     - frigate
     - syncthing
     secrets_consumed:
+    - attic_pull_token
     - attic_push_token
     - frigate_rtsp_env
     - github_read_all_token
-    - group
-    - mode
+    - netbird_setup_key
     hardware_profile: NVIDIA Jetson Orin Nano (6-core ARM Cortex-A78AE, Ampere GPU, TensorRT/CUDA)
   phone:
     tier: mobile
