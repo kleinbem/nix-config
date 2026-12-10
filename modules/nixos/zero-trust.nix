@@ -13,6 +13,9 @@ let
   inherit (config.my.network) hostAddress subnet;
   cfg = config.my.zeroTrust;
 
+  # SSDP, mDNS, Syncthing local discovery.
+  discoveryPorts = "1900, 5353, 21027";
+
   # The subnet's directed broadcast address; nftables can't derive it.
   subnetBroadcast =
     let
@@ -231,7 +234,9 @@ in
       description = ''
         Same-bridge container traffic. `audit` logs unlisted flows as ZT-AUDIT
         and lets them through; `enforce` drops them. Broadcast/multicast
-        discovery always passes; routed traffic is always enforced. Switch a host to `enforce` only once its log stays empty.
+        discovery (NDP/MLD, mDNS, SSDP, Syncthing) always passes; routed
+        traffic is always enforced. Switch a host to `enforce` only once its
+        log stays empty.
       '';
     };
   };
@@ -260,11 +265,13 @@ in
           mkChain ''
             meta ibrname != "${config.my.network.bridge}" accept
             ether type arp accept
-            # Discovery (mDNS, NDP, Syncthing) was never filtered; dropping it would
-            # break peers without a log line. The IP destination is checked too: the
-            # sender picks the MAC, so a group MAC can carry a unicast datagram.
-            meta pkttype { broadcast, multicast } ip daddr { 255.255.255.255, ${subnetBroadcast}, 224.0.0.0/4 } accept comment "Zero Trust: IPv4 discovery"
-            meta pkttype multicast ip6 daddr ff00::/8 accept comment "Zero Trust: IPv6 multicast (NDP, mDNS)"
+            # Discovery (NDP/MLD, mDNS, SSDP, Syncthing) was never filtered; dropping it
+            # would break peers without a log line. Only those protocols, and only to an
+            # IP broadcast/multicast destination: the sender picks the MAC, and ff02::1
+            # or .255 reaches every wildcard listener. Other discovery is logged as usual.
+            meta pkttype { broadcast, multicast } ip daddr { 255.255.255.255, ${subnetBroadcast}, 224.0.0.0/4 } udp dport { ${discoveryPorts} } accept comment "Zero Trust: IPv4 discovery"
+            meta pkttype multicast ip6 daddr ff00::/8 icmpv6 type { nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert, mld-listener-query, mld-listener-report, mld-listener-done, mld2-listener-report } accept comment "Zero Trust: IPv6 NDP/MLD"
+            meta pkttype multicast ip6 daddr ff00::/8 udp dport { ${discoveryPorts} } accept comment "Zero Trust: IPv6 discovery"
             ether type ip6 meter zt-log6 { ip6 saddr . ip6 daddr . meta l4proto limit rate 6/minute burst 3 packets } log prefix "${denyPrefix audit}IPv6 " comment "Zero Trust: log IPv6"
             ether type ip6 ${denyVerdict audit} comment "Zero Trust: IPv6 east-west"
             ether type != ip accept
