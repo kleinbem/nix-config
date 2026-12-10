@@ -307,6 +307,7 @@ jobs:
           else
             HOSTS=(hass-pi core-pi orin-nano)
           fi
+          echo "PULL_HOSTS=${HOSTS[*]}" >> "$GITHUB_ENV"
           rc=0
           for h in "${HOSTS[@]}"; do
             if grep -qxF "$h" .github/local-assembly-hosts; then
@@ -421,6 +422,29 @@ jobs:
           [ "${#failed[@]}" -eq 0 ] && exit 0
           .github/scripts/report-failed-drvs.sh "$FACTORY (${failed[*]})" "$MARK" system
           exit 1
+
+      # Attic evicts paths not pushed or downloaded within its retention, even
+      # ones newer cached paths still reference. Touch everything the deploy
+      # hosts and containers use; main pushes and the weekly cron keep this
+      # well inside the 14 days.
+      - name: Keep in-use paths in Attic (best-effort)
+        if: always() && steps.cache.outputs.push_cache == 'true'
+        continue-on-error: true
+        env:
+          ATTIC_TOKEN: ${{ secrets.ATTIC_PULL_TOKEN }}
+          NIX_CONFIG: "access-tokens = github.com=${{ steps.app-token.outputs.token }}"
+        run: |
+          set -euo pipefail
+          targets=()
+          for h in ${PULL_HOSTS:?}; do
+            targets+=(".#nixosConfigurations.$h.config.system.build.toplevel")
+          done
+          rc=0
+          .github/scripts/attic-keepalive.sh "${targets[@]}" || rc=1
+          # shellcheck disable=SC2086 # NIX_OVERRIDES is a list of flags
+          .github/scripts/attic-keepalive.sh ".#nixosConfigurations.${FACTORY:?}.config.system.build.toplevel" \
+            -- $NIX_OVERRIDES || rc=1
+          exit $rc
 
       # continue-on-error keeps the run green while the cache goes cold, so a
       # red best-effort build becomes a phone alert. `outcome` records the real
