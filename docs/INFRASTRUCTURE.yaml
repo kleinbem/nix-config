@@ -154,6 +154,10 @@ repo_atlas:
     path: nix-toolbox/
     url: git@github.com:kleinbem/nix-toolbox.git
     role: Generic Nix flake dev tools (nix-check-versions, nix-audit-deps, bash-test-lib).
+  nixpkgs-review-gha:
+    path: nixpkgs-review-gha/
+    url: git@github.com:kleinbem/nixpkgs-review-gha.git
+    role: Supporting repository.
   openwrt:
     path: openwrt/
     url: git@github.com:kleinbem/openwrt.git
