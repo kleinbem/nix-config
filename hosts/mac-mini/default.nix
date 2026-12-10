@@ -55,6 +55,7 @@ in
     inputs.nix-presets.nixosModules.open-webui
     inputs.nix-presets.nixosModules.agent-zero
     inputs.nix-presets.nixosModules.anythingllm
+    inputs.nix-presets.nixosModules.hindsight
     inputs.nix-presets.nixosModules.hermes
     inputs.nix-presets.nixosModules.persona-runtime
     inputs.nix-presets.nixosModules.herdr-remote-client
@@ -263,6 +264,26 @@ in
         llmUrl = "https://litellm.internal";
         modelName = "google/gemma-2b"; # Aligned with Orin Nano backend in ai.nix
         memoryLimit = "2G";
+      };
+
+      # Shared agent memory. Facts are extracted by the mesh (Orin); the
+      # embedding model runs in the container, so recall works without it.
+      # Needs hindsight_api_key (kleinbem-secrets nix/per-container/hindsight.yaml).
+      hindsight = {
+        enable = true;
+        ip = "${myInventory.network.nodes.hindsight.ip}/24";
+        hostDataDir = "/var/lib/images/hindsight";
+        # Postgres + the embedding model (~0.7 GB) + the API.
+        memoryLimit = "3G";
+        secretsFile =
+          if config.sops.templates ? "hindsight.env" then
+            config.sops.templates."hindsight.env".path
+          else
+            null;
+        llm = {
+          baseUrl = "http://${myInventory.hosts.orin-nano.ip}:9337/v1";
+          model = "Qwen3-4B-Q4_K_M";
+        };
       };
 
       hermes = {

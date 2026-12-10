@@ -45,6 +45,12 @@ in
       # Home Assistant (hass-pi) via its in-process HA-MCP server; the
       # connect URL comes from the ha_mcp_url sops secret on this host.
       homeAssistant.enable = true;
+      # Shared agent memory on mac-mini; only on hosts that give martin its key
+      # (mac-mini's own copy is root's, for the server).
+      hindsight = {
+        enable = (osConfig.sops.secrets.hindsight_api_key.owner or null) == "martin";
+        url = "http://${myInventory.network.nodes.hindsight.ip}:${toString myInventory.network.nodes.hindsight.port}";
+      };
     };
 
     opencode.enable = true;
