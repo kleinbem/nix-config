@@ -499,7 +499,6 @@ in
             "asdcontrol"
             "superwhisper"
             "omarchy-nvim"
-            "owe"
             # Imperative/global toolchains superseded by direnv + nix-devshells
             "mise"
             "ruby"
