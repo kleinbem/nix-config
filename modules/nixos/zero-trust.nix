@@ -170,9 +170,10 @@ let
     ${allowRules}
 
         # --- Default deny: container-to-container ---
-        # Rate-limited per flow, apart from the verdict: one-way UDP stays `new` and
-        # would log every packet, and a limit on the drop rule lets excess through.
-        ip saddr ${subnet} ip daddr ${subnet} meter zt-log { ip saddr . ip daddr . meta l4proto limit rate 6/minute burst 3 packets } log prefix "${denyPrefix audit}" comment "Zero Trust: log unlisted flow"
+        # Log apart from the verdict (a limit on the drop would let excess through),
+        # per flow (one-way UDP stays `new`), without broadcast/multicast discovery
+        # noise. Not `pkttype unicast`: bridged frames between containers are otherhost.
+        ip saddr ${subnet} ip daddr ${subnet} meta pkttype != { broadcast, multicast } meter zt-log { ip saddr . ip daddr . meta l4proto limit rate 6/minute burst 3 packets } log prefix "${denyPrefix audit}" comment "Zero Trust: log unlisted flow"
         ip saddr ${subnet} ip daddr ${subnet} ${denyVerdict audit} comment "Zero Trust: unlisted flow"
       }
   '';
@@ -245,7 +246,7 @@ in
           mkChain ''
             meta ibrname != "${config.my.network.bridge}" accept
             ether type arp accept
-            ether type ip6 meter zt-log6 { ip6 saddr . ip6 daddr . meta l4proto limit rate 6/minute burst 3 packets } log prefix "${denyPrefix audit}IPv6 " comment "Zero Trust: log IPv6"
+            ether type ip6 meta pkttype != { broadcast, multicast } meter zt-log6 { ip6 saddr . ip6 daddr . meta l4proto limit rate 6/minute burst 3 packets } log prefix "${denyPrefix audit}IPv6 " comment "Zero Trust: log IPv6"
             ether type ip6 ${denyVerdict audit} comment "Zero Trust: IPv6 east-west"
             ether type != ip accept
           '' audit;
