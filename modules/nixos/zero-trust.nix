@@ -170,10 +170,9 @@ let
     ${allowRules}
 
         # --- Default deny: container-to-container ---
-        # Log apart from the verdict (a limit on the drop would let excess through),
-        # per flow (one-way UDP stays `new`), without broadcast/multicast discovery
-        # noise. Not `pkttype unicast`: bridged frames between containers are otherhost.
-        ip saddr ${subnet} ip daddr ${subnet} meta pkttype != { broadcast, multicast } meter zt-log { ip saddr . ip daddr . meta l4proto limit rate 6/minute burst 3 packets } log prefix "${denyPrefix audit}" comment "Zero Trust: log unlisted flow"
+        # Log apart from the verdict (a limit on the drop would let excess through)
+        # and per flow (one-way UDP stays `new`).
+        ip saddr ${subnet} ip daddr ${subnet} meter zt-log { ip saddr . ip daddr . meta l4proto limit rate 6/minute burst 3 packets } log prefix "${denyPrefix audit}" comment "Zero Trust: log unlisted flow"
         ip saddr ${subnet} ip daddr ${subnet} ${denyVerdict audit} comment "Zero Trust: unlisted flow"
       }
   '';
@@ -216,8 +215,8 @@ in
       default = "audit";
       description = ''
         Same-bridge container traffic. `audit` logs unlisted flows as ZT-AUDIT
-        and lets them through; `enforce` drops them. Routed traffic is always
-        enforced. Switch a host to `enforce` only once its log stays empty.
+        and lets them through; `enforce` drops them. Broadcast/multicast
+        discovery always passes; routed traffic is always enforced. Switch a host to `enforce` only once its log stays empty.
       '';
     };
   };
@@ -246,7 +245,10 @@ in
           mkChain ''
             meta ibrname != "${config.my.network.bridge}" accept
             ether type arp accept
-            ether type ip6 meta pkttype != { broadcast, multicast } meter zt-log6 { ip6 saddr . ip6 daddr . meta l4proto limit rate 6/minute burst 3 packets } log prefix "${denyPrefix audit}IPv6 " comment "Zero Trust: log IPv6"
+            # Discovery (mDNS, NDP, Syncthing) was never filtered; dropping it would
+            # break peers without a log line.
+            meta pkttype { broadcast, multicast } accept
+            ether type ip6 meter zt-log6 { ip6 saddr . ip6 daddr . meta l4proto limit rate 6/minute burst 3 packets } log prefix "${denyPrefix audit}IPv6 " comment "Zero Trust: log IPv6"
             ether type ip6 ${denyVerdict audit} comment "Zero Trust: IPv6 east-west"
             ether type != ip accept
           '' audit;
