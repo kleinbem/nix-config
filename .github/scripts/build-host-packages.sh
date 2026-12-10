@@ -27,6 +27,12 @@ mapfile -t heavy < <(sed -n 's/^heavy //p' <<<"$classified")
 # closure so the push puts it back; fail only when no drv here produces it.
 mapfile -t unknown < <(awk '/know how to build these paths/ {f = 1; next}
   f && /^  \/nix\/store\// {print $1; next} {f = 0}' <<<"$out")
+# Backstop for an output format the parser above doesn't know.
+if [ "${#unknown[@]}" -eq 0 ] && grep -qE "do.?n.?t know how to build" <<<"$out"; then
+  echo "$out"
+  echo "::error::$host: the dry-run names unbuildable paths, but none could be parsed"
+  exit 1
+fi
 if [ "${#unknown[@]}" -gt 0 ]; then
   mapfile -t drvs < <(nix-store --query --requisites "$(nix path-info --derivation "$attr" "$@")" | grep '\.drv$')
   for p in "${unknown[@]}"; do
