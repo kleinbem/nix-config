@@ -597,6 +597,15 @@ hosts:
       - hermes.memoryLimit
       - hermes.ollamaUrl
       - hermes.secretsFile
+      - hindsight
+      - hindsight.enable
+      - hindsight.hostDataDir
+      - hindsight.ip
+      - hindsight.llm
+      - hindsight.llm.baseUrl
+      - hindsight.llm.model
+      - hindsight.memoryLimit
+      - hindsight.secretsFile
       - monitoring
       - monitoring.enable
       - monitoring.githubMetrics.enable
@@ -655,6 +664,7 @@ hosts:
       - podman.enable
     containers_hosted:
     - hermes
+    - hindsight
     - monitoring
     - open-webui
     - persona-runtime
@@ -1144,7 +1154,8 @@ hosts:
     - gemini_api_key
     - github_app_private_key
     - github_runner_pat
-    - hass_cli_token
+    - group
+    - hindsight_api_key
     - langfuse_db_password
     - martin_login_pin_hash
     - mode
@@ -1769,6 +1780,20 @@ services:
     upstream_preset: nix-presets/containers/hermes.nix
     persistence_path: /var/lib/machines/hermes
     description: 'Nous Research self-improving agent (Discord gateway, local LLM backend). [AIRLOCK: Restricted Egress]'
+  hindsight:
+    name: Hindsight
+    category: AI
+    host: mac-mini
+    ip: 10.85.50.10
+    port: 8888
+    external_port: null
+    domain: null
+    public: false
+    auth: Default
+    mtls: false
+    upstream_preset: nix-presets/containers/hindsight.nix
+    persistence_path: /var/lib/machines/hindsight
+    description: Shared agent memory (retain/recall over MCP).
   home-assistant:
     name: Home Assistant
     category: Apps
