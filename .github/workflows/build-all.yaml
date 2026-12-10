@@ -446,6 +446,15 @@ jobs:
           .github/scripts/attic-keepalive.sh ".#nixosConfigurations.${{ matrix.factory }}.config.system.build.toplevel" \
             -- $NIX_OVERRIDES || rc=1
           echo "::endgroup::"
+          # The flake input sources pushed above (system-independent).
+          if [ "${{ matrix.system }}" = x86_64-linux ]; then
+            echo "::group::keepalive flake input sources"
+            src="$RUNNER_TEMP/keepalive-sources.txt"
+            { nix flake archive --json --override-input kleinbem-secrets /tmp/dummy-secrets . \
+                | jq -r '[.. | objects | .path? // empty] | unique | .[]' > "$src" &&
+              .github/scripts/attic-keepalive.sh --paths-from "$src"; } || rc=1
+            echo "::endgroup::"
+          fi
           exit $rc
 
       # continue-on-error keeps the run green while the cache goes cold, so a
