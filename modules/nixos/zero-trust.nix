@@ -12,6 +12,21 @@ let
   inv = myInventory.network;
   inherit (config.my.network) hostAddress subnet;
   cfg = config.my.zeroTrust;
+
+  # The subnet's directed broadcast address; nftables can't derive it.
+  subnetBroadcast =
+    let
+      pow = b: n: lib.foldl' (acc: _: acc * b) 1 (lib.range 1 n);
+      parts = lib.splitString "/" subnet;
+      ip = lib.foldl' (acc: o: acc * 256 + lib.toInt o) 0 (lib.splitString "." (lib.head parts));
+      bcast = lib.bitOr ip (pow 2 (32 - lib.toInt (lib.last parts)) - 1);
+    in
+    lib.concatMapStringsSep "." (i: toString (lib.mod (bcast / pow 256 i) 256)) [
+      3
+      2
+      1
+      0
+    ];
   caddy = config.my.containers.caddy or { };
 
   # Caddy -> every upstream it dials, read from its own vhost config so the
@@ -246,8 +261,10 @@ in
             meta ibrname != "${config.my.network.bridge}" accept
             ether type arp accept
             # Discovery (mDNS, NDP, Syncthing) was never filtered; dropping it would
-            # break peers without a log line.
-            meta pkttype { broadcast, multicast } accept
+            # break peers without a log line. The IP destination is checked too: the
+            # sender picks the MAC, so a group MAC can carry a unicast datagram.
+            meta pkttype { broadcast, multicast } ip daddr { 255.255.255.255, ${subnetBroadcast}, 224.0.0.0/4 } accept comment "Zero Trust: IPv4 discovery"
+            meta pkttype multicast ip6 daddr ff00::/8 accept comment "Zero Trust: IPv6 multicast (NDP, mDNS)"
             ether type ip6 meter zt-log6 { ip6 saddr . ip6 daddr . meta l4proto limit rate 6/minute burst 3 packets } log prefix "${denyPrefix audit}IPv6 " comment "Zero Trust: log IPv6"
             ether type ip6 ${denyVerdict audit} comment "Zero Trust: IPv6 east-west"
             ether type != ip accept
