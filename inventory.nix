@@ -687,6 +687,16 @@ in
           description = "All-in-one AI workspace and document orchestrator.";
         };
       };
+      hindsight = {
+        ip = "10.85.50.10"; # mac-mini
+        port = 8888;
+        meta = {
+          name = "Hindsight";
+          category = "AI";
+          icon = "🧠";
+          description = "Shared agent memory (retain/recall over MCP).";
+        };
+      };
       ente = {
         ip = "10.85.48.133";
         port = 8080;

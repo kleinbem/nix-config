@@ -25,6 +25,10 @@ echo "caddy_acme_cloudflare_token: dummy" >"$out/nix/per-host/core-pi.yaml"
 # mac-mini gates cloudflare-dyndns on its token; carry it so CI evaluates the
 # service and policy-state-persisted sees its StateDirectory.
 echo "cloudflare_dyndns_token: dummy" >"$out/nix/per-host/mac-mini.yaml"
+# mac-mini's hindsight container asserts its API key, and nixos-nvme's MCP
+# client key is a policy clientSecret that must match a host.
+mkdir -p "$out/nix/per-container"
+echo "hindsight_api_key: dummy" >"$out/nix/per-container/hindsight.yaml"
 
 for host in nixos-nvme core-pi hass-pi orin-nano; do
   echo "ci-dummy-jwe-placeholder" >"$out/initrd/cryptroot_${host}.jwe"

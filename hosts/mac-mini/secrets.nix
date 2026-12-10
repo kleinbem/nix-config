@@ -25,6 +25,12 @@ let
     && builtins.pathExists monitoringSops
     && lib.hasInfix "\ngrafana_secret_key:" ("\n" + builtins.readFile monitoringSops);
 
+  # Hindsight's bearer token; also read by the hosts whose agents call it.
+  hindsightSops = secretFile "nix/per-container/hindsight.yaml";
+  hasHindsightKey =
+    builtins.pathExists hindsightSops
+    && lib.hasInfix "\nhindsight_api_key:" ("\n" + builtins.readFile hindsightSops);
+
   # Gates keys that may not be provisioned yet, like personaHasField below.
   macMiniSopsFile = secretFile "nix/per-host/mac-mini.yaml";
   macMiniHasField = field: lib.hasInfix "\n${field}:" ("\n" + builtins.readFile macMiniSopsFile);
@@ -122,6 +128,9 @@ in
     // lib.optionalAttrs hasMonitoringNtfy {
       ntfy_monitoring_password.sopsFile = hostSops;
     }
+    // lib.optionalAttrs hasHindsightKey {
+      hindsight_api_key.sopsFile = hindsightSops;
+    }
     // lib.optionalAttrs (macMiniHasField "cloudflare_dyndns_token") {
       # Cloudflare token (Zone:DNS:Edit on kleinbem.dev only, narrower than the
       # Terraform token) for cloudflare-dyndns, which keeps mail.kleinbem.dev
@@ -176,6 +185,14 @@ in
           GF_SECURITY_SECRET_KEY=${config.sops.placeholder.monitoring_grafana_secret_key}
         '';
         restartUnits = [ "container@monitoring.service" ];
+      };
+    }
+    // lib.optionalAttrs hasHindsightKey {
+      "hindsight.env" = {
+        content = ''
+          HINDSIGHT_API_TENANT_API_KEY=${config.sops.placeholder.hindsight_api_key}
+        '';
+        restartUnits = [ "container@hindsight.service" ];
       };
     }
     // lib.optionalAttrs hermesDiscord {

@@ -16,6 +16,10 @@ let
   hasKey =
     key: builtins.pathExists hostSops && lib.hasInfix "\n${key}:" ("\n" + builtins.readFile hostSops);
   hasHassCliToken = hasKey "hass_cli_token";
+  hindsightSops = secretFile "nix/per-container/hindsight.yaml";
+  hasHindsightKey =
+    builtins.pathExists hindsightSops
+    && lib.hasInfix "\nhindsight_api_key:" ("\n" + builtins.readFile hindsightSops);
   hasSkillsRefreshToken = hasKey "skills_refresh_token";
   hasLoginPin = config.my.security.loginNeedsPasswordAndKey && hasKey "martin_login_pin_hash";
   hasRevueWebhookSecret = config.services.revue.enable && hasKey "revue_webhook_secret";
@@ -44,6 +48,14 @@ in
     # (only this host + masters can decrypt); everything else falls through to
     # defaultSopsFile (nix/shared.yaml, every NixOS host can decrypt).
     secrets = {
+      # Bearer token for the Hindsight memory server (mac-mini), read by
+      # nix-presets' modules.mcp.hindsight wrapper.
+      hindsight_api_key = lib.mkIf hasHindsightKey {
+        sopsFile = hindsightSops;
+        owner = "martin";
+        group = "users";
+        mode = "0400";
+      };
       # Long-lived token of HA's `cli` user, read by the hass-cli wrapper in
       # nix-devshells #workspace (never exported into shell environments).
       hass_cli_token = lib.mkIf hasHassCliToken {

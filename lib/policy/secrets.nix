@@ -18,6 +18,7 @@ let
     "attic-netrc" = "attic-pull.nix's netrc for the Attic cache on core-pi";
     ntfy_alert_topic = "alert topic on ntfy.kleinbem.dev (audit.nix, backup.nix)";
     ntfy_deploy_topic = "deploy topic on ntfy.kleinbem.dev (auto-upgrade.nix)";
+    hindsight_api_key = "MCP client key for the Hindsight memory server on mac-mini (modules.mcp.hindsight)";
   };
 
   # Declared by every host that imports the module tier, nothing to enable:

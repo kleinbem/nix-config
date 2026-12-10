@@ -119,6 +119,15 @@ let
       typesenseApiKeyFile = "/run/secrets/factory-dummy";
       relayUrl = "wss://buzz.example.invalid";
     };
+    hindsight = {
+      ip = "${myInventory.network.nodes.hindsight.ip}/24"; # mac-mini
+      hostDataDir = dataDir "hindsight";
+      secretsFile = "/run/secrets/factory-dummy";
+      llm = {
+        baseUrl = "http://${myInventory.hosts.orin-nano.ip}:9337/v1";
+        model = "Qwen3-4B-Q4_K_M";
+      };
+    };
     # persona-runtime (an attrsOf preset) isn't here: it stays embedded on mac-mini.
     hermes = {
       ip = "${myInventory.network.nodes.hermes.ip}/24"; # mac-mini
@@ -342,6 +351,7 @@ in
     inputs.nix-presets.nixosModules.home-assistant
     inputs.nix-presets.nixosModules.music-assistant
     inputs.nix-presets.nixosModules.anythingllm
+    inputs.nix-presets.nixosModules.hindsight
     inputs.nix-presets.nixosModules.dashboard-foyer
     inputs.nix-presets.nixosModules.ente
     inputs.nix-presets.nixosModules.vaultwarden
