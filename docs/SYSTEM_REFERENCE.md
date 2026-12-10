@@ -14,7 +14,7 @@
 - **devenv**: `8df36949`
 - **nix-packages**: `a0b4b468`
 - **nix-hardware**: `4439f1ac`
-- **nix-presets**: `ab0af765`
+- **nix-presets**: `d7abfd88`
 - **nix-devshells**: `2d3a0b60`
 - **nix-gantry**: `87ab7f56`
 
@@ -99,6 +99,7 @@
 - `garage` — Garage S3
 - `garage-webadmin` — Garage Web Admin
 - `github-runner` — GitHub Runner _[src: nix-presets/containers/github-runner.nix:82]_
+- `hindsight` _[src: nix-presets/containers/hindsight.nix:26]_
 - `langflow` — Langflow _[src: nix-presets/containers/langflow.nix:13]_
 - `langfuse` — Langfuse _[src: nix-presets/containers/langfuse.nix:17]_
 - `langgraph` — LangGraph
