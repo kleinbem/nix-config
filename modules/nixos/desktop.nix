@@ -499,6 +499,8 @@ in
             "asdcontrol"
             "superwhisper"
             "omarchy-nvim"
+            # Keep owe: without it the shell polls `owe render-status` every 50 ms forever.
+            # tracking: kleinbem/nix-omarchy#60
             # Imperative/global toolchains superseded by direnv + nix-devshells
             "mise"
             "ruby"
