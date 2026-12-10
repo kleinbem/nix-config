@@ -208,6 +208,52 @@ def scan_host_containers(nix_config: Path) -> dict[str, list[str]]:
     return result
 
 
+_ATTR_NAME = re.compile(r'^\s*"?([A-Za-z0-9_-][A-Za-z0-9_.-]*?)"?\s*(?:=|\.[A-Za-z])')
+
+
+def _secret_block_names(txt: str) -> set[str]:
+    """Top-level names in each `secrets = { ... }` block.
+
+    Tracks brace depth, so a secret's own fields (`owner`, `mode`, the body of
+    `name = lib.mkIf cond { ... }`) aren't taken for secrets, and follows
+    `} // lib.optionalAttrs cond {` continuations at the same level.
+    """
+    names: set[str] = set()
+    lines = txt.splitlines()
+    i = 0
+    while i < len(lines):
+        if not re.search(r"\bsecrets\s*=\s*\{\s*$", lines[i]):
+            i += 1
+            continue
+        depth = 1
+        i += 1
+        while i < len(lines) and depth > 0:
+            line = lines[i].split("#", 1)[0]
+            if depth == 1:
+                m = _ATTR_NAME.match(line)
+                if m and not line.lstrip().startswith("//"):
+                    names.add(m.group(1).split(".", 1)[0])
+            depth += line.count("{") - line.count("}")
+            # `} // lib.optionalAttrs cond {` keeps the merged set open at depth 1.
+            i += 1
+        # `// { ... }` and `// lib.optionalAttrs cond { ... }` add names at this
+        # level; `// lib.mapAttrs (...: { ... })` opens a per-item template.
+        while i < len(lines) and re.match(
+            r"^\s*//\s*(lib\.optionalAttrs\b.*)?\{\s*$", lines[i]
+        ):
+            depth = 1
+            i += 1
+            while i < len(lines) and depth > 0:
+                line = lines[i].split("#", 1)[0]
+                if depth == 1:
+                    m = _ATTR_NAME.match(line)
+                    if m:
+                        names.add(m.group(1).split(".", 1)[0])
+                depth += line.count("{") - line.count("}")
+                i += 1
+    return names
+
+
 def scan_host_secrets(nix_config: Path) -> dict[str, list[str]]:
     """Scan each host for sops.secrets references."""
     hosts_dir = nix_config / "hosts"
@@ -226,10 +272,7 @@ def scan_host_secrets(nix_config: Path) -> dict[str, list[str]]:
                 continue
             for m in re.finditer(r"sops\.secrets\.([a-zA-Z0-9_-]+)", txt):
                 secrets.add(m.group(1))
-            m_blk = re.search(r"secrets\s*=\s*\{([^}]+)\}", txt)
-            if m_blk:
-                for m in re.finditer(r"([a-zA-Z0-9_-]+)\s*=", m_blk.group(1)):
-                    secrets.add(m.group(1))
+            secrets.update(_secret_block_names(txt))
         if secrets:
             result[host_dir.name] = sorted(secrets)
     return result
