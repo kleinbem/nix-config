@@ -1171,9 +1171,15 @@ hosts:
     - netdata
     - syncthing
     secrets_consumed:
+    - anythingllm_api_key
     - attic_pull_token
     - attic_push_token
     - brave_api_key
+    - buzz_garage_admin_token
+    - buzz_garage_rpc_secret
+    - buzz_relay_private_key
+    - buzz_s3_access_key
+    - buzz_s3_secret_key
     - buzz_typesense_api_key
     - buzz_user_private_key
     - cr_steward_cli_token
@@ -1190,10 +1196,21 @@ hosts:
     - hass_cli_token
     - hindsight_api_key
     - langfuse_db_password
+    - langfuse_nextauth_secret
+    - langfuse_public_key
+    - langfuse_salt
+    - langfuse_secret_key
+    - litellm_master_key
     - martin_login_pin_hash
+    - n8n_basic_auth_password
+    - n8n_encryption_key
+    - n8n_jwt_secret
+    - n8n_user_management_main_user_email
+    - n8n_user_management_main_user_password
     - netbird_setup_key
     - ntfy_agents_token
     - ntfy_agents_topic
+    - openwebui_secret_key
     - paperless_password
     - rclone_config
     - restic_password
