@@ -43,7 +43,7 @@ chmod 600 "$cfg"
 } >"$cfg"
 
 codes=$(curl --parallel --parallel-max 8 --head --silent --show-error \
-  --max-time 60 --retry 2 -w '%{http_code}\n' -K "$cfg" || true)
+  --connect-timeout 10 --max-time 60 --retry 2 -w '%{http_code}\n' -K "$cfg" || true)
 touched=$(grep -c '^200$' <<<"$codes" || true)
 absent=$(grep -c '^404$' <<<"$codes" || true)
 failed=$((${#paths[@]} - touched - absent))
