@@ -157,13 +157,28 @@ let
   # kleinbem-fleet teaches any agent how this workspace is shaped; the deep
   # detail lives in each repo's AGENTS.md and in nix-config/docs/*.md.
   skillsRepo = inputs.kleinbem-skills;
-  # Plus upstream Home Assistant skills (homeassistant-ai/skills, root `skills/<skill>/SKILL.md` layout).
-  # Rust skills (rust-best-practices, rust-review, rust-port) are now vendored in kleinbem-skills.
-  rootSkills =
+  # Plus upstream Home Assistant skills (homeassistant-ai/skills, root `skills/<skill>/SKILL.md`),
+  # made manual: their eval-tuned descriptions (see homeassistant-ai/skills#125) cost ~350 tokens
+  # every turn, and HA work here is always started by hand (`/home-assistant-best-practices`).
+  # no-link: local preference, not an upstream bug; nothing upstream to wait on.
+  manualRootSkills =
     repo:
-    lib.mapAttrs (skill: _: "${repo}/skills/${skill}") (
-      lib.filterAttrs (_: type: type == "directory") (builtins.readDir "${repo}/skills")
-    );
+    lib.mapAttrs (
+      skill: _:
+      pkgs.runCommand "skill-${skill}" { } ''
+        cp -r ${repo}/skills/${skill} $out
+        chmod -R u+w $out
+        if grep -q '^disable-model-invocation:' $out/SKILL.md; then
+          echo "${skill}: upstream sets disable-model-invocation now, drop manualRootSkills" >&2
+          exit 1
+        fi
+        awk 'NR == 1 && $0 != "---" { exit 1 }
+             NR > 1 && $0 == "---" && !done { print "disable-model-invocation: true"; done = 1 }
+             { print }
+             END { exit !done }' ${repo}/skills/${skill}/SKILL.md > $out/SKILL.md \
+          || { echo "${skill}: no SKILL.md frontmatter to patch" >&2; exit 1; }
+      ''
+    ) (lib.filterAttrs (_: type: type == "directory") (builtins.readDir "${repo}/skills"));
   skills =
     lib.concatMapAttrs (
       plugin: _:
@@ -177,7 +192,7 @@ let
         )
       )
     ) (builtins.readDir "${skillsRepo}/plugins")
-    // rootSkills inputs.home-assistant-skills;
+    // manualRootSkills inputs.home-assistant-skills;
 
   # Deep-merges declared keys into a JSON settings file (lists are replaced).
   # Reads comments, as Gemini CLI does (strip-json-comments). Exit 3 = nothing
