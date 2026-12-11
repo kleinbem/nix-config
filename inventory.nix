@@ -780,10 +780,12 @@ in
       stalwart = {
         ip = "10.85.47.137";
         port = 8080;
-        # Caddy proxies only the JMAP/webadmin HTTP surface, LAN/mesh only:
-        # a mail admin console stays off public DNS.
+        # Caddy proxies only the JMAP/webadmin HTTP surface, mesh only. Not
+        # mail.kleinbem.dev: that name is the MX and must stay on the WAN IP,
+        # where the router answers :443 itself.
         externalPort = 443;
-        domain = "mail.kleinbem.dev";
+        domain = "stalwart.kleinbem.dev";
+        meshOnly = true;
         meta = {
           name = "Stalwart Mail";
           category = "Infrastructure";

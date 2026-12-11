@@ -12,6 +12,7 @@ Persona mail server. Runs as the `stalwart` container on **nasbook**.
 | Data | host `/var/lib/images/stalwart` (RocksDB), backed up as a `secure` item of `my.backup` | preset |
 | Domain | `kleinbem.dev`, hostname `mail.kleinbem.dev` | preset |
 | Listeners | smtp 25, submission 587, imap 143, http 8080 (JMAP + webadmin, no TLS) | preset |
+| Web admin | `https://stalwart.kleinbem.dev`, mesh only, through Caddy on core-pi | `inventory.nix` `meshOnly`, NetBird DNS in `nix/infra/netbird` |
 | Fallback admin | user `admin`; sops holds only the sha-512 hash, the plaintext is in Bitwarden | `stalwart_admin_password_hash` in `kleinbem-secrets/nix/per-container/stalwart.yaml` |
 | Mailboxes | logins declared, address and password hash in sops | `lib/stalwart-accounts.nix`, `stalwart_mailbox_<login>_email` / `_hash` |
 | Outbound relay | none: direct delivery, fine for persona-to-persona mail | preset `relaySecretFile` |
@@ -55,7 +56,7 @@ A commit as a persona checks the identity end to end: `just as <persona> save-al
 |---|---|
 | Name | `Stalwart Mail — admin` |
 | Username | `admin` |
-| URI | `http://10.85.47.137:8080` (webadmin) |
+| URI | `https://stalwart.kleinbem.dev` (webadmin) |
 | Notes | Hash in `kleinbem-secrets/nix/per-container/stalwart.yaml` as `stalwart_admin_password_hash` |
 
 ## External mail

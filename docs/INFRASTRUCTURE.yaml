@@ -2165,7 +2165,7 @@ services:
     ip: 10.85.47.137
     port: 8080
     external_port: 443
-    domain: mail.kleinbem.dev
+    domain: stalwart.kleinbem.dev
     public: false
     auth: Default
     mtls: false
