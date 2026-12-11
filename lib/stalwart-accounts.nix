@@ -1,14 +1,17 @@
-# Stalwart mail accounts, shared by nasbook and container-factory: they end up
-# in the image's config, so both must declare the same set. `secretPath login`
-# gives the host path of that login's password hash.
-{ inputs, secretPath }:
+# Stalwart mail logins, shared by nasbook and container-factory: they end up
+# in the image's config, so both must declare the same set. Addresses and
+# password hashes stay in sops; `secretPath login kind` ("hash" or "email")
+# gives the host path of each.
+{ secretPath }:
 let
-  contact = import "${inputs.kleinbem-secrets}/personas/contact.nix";
+  logins = [ "martin" ];
 in
-{
-  martin = {
-    emails = [ contact.martin.email ];
-    description = contact.martin.full-name;
-    secretFile = secretPath "martin";
-  };
-}
+builtins.listToAttrs (
+  map (login: {
+    name = login;
+    value = {
+      secretFile = secretPath login "hash";
+      emailFile = secretPath login "email";
+    };
+  }) logins
+)

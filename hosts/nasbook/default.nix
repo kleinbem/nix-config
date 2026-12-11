@@ -201,12 +201,11 @@ in
         domain = "kleinbem.dev";
         memoryLimit = "1G";
         adminPasswordFile = lib.mkIf config.my.containers.stalwart.enable config.sops.secrets.stalwart_admin_password_hash.path;
-        # Each login's sha-512 hash is `stalwart_mailbox_<login>_hash` in
-        # kleinbem-secrets/nix/per-container/stalwart.yaml (see secrets.nix).
+        # Each login's sha-512 hash and address are `stalwart_mailbox_<login>_hash`
+        # and `_email` in kleinbem-secrets/nix/per-container/stalwart.yaml.
         accounts = lib.mkIf config.my.containers.stalwart.enable (
           import "${self}/lib/stalwart-accounts.nix" {
-            inherit inputs;
-            secretPath = login: config.sops.secrets."stalwart_mailbox_${login}_hash".path;
+            secretPath = login: kind: config.sops.secrets."stalwart_mailbox_${login}_${kind}".path;
           }
         );
       };
