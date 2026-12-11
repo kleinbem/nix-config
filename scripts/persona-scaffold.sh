@@ -184,7 +184,7 @@ else
 fi
 if ! grep -q "^  ${NAME} = {" "$NIX_CONFIG/lib/stalwart-accounts.nix"; then
   echo "  ⚠️  Once this kleinbem-secrets change merges, add '$NAME' to lib/stalwart-accounts.nix"
-  echo "     in the same PR as the kleinbem-secrets lock bump (docs/STALWART.md \"Add a mailbox\")."
+  echo '     in the same PR as the kleinbem-secrets lock bump (docs/STALWART.md "Add a mailbox").'
 fi
 
 # --- Summary ---
