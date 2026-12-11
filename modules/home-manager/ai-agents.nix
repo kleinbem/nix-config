@@ -158,8 +158,8 @@ let
   # detail lives in each repo's AGENTS.md and in nix-config/docs/*.md.
   skillsRepo = inputs.kleinbem-skills;
   # Plus upstream Home Assistant skills (homeassistant-ai/skills, root `skills/<skill>/SKILL.md`),
-  # made manual: their eval-tuned descriptions (upstream #125) cost ~350 tokens every turn, and
-  # HA work here is always started by hand (`/home-assistant-best-practices`).
+  # made manual: their eval-tuned descriptions cost ~350 tokens every turn, and HA work here is
+  # always started by hand (`/home-assistant-best-practices`). upstream: homeassistant-ai/skills#125
   manualRootSkills =
     repo:
     lib.mapAttrs (
