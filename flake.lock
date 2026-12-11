@@ -2092,11 +2092,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796380467,
-        "narHash": "sha256-ZAI4qmMNf/c1hV6sZO4jjCY+HjR32/g1X8YPoz1R76s=",
+        "lastModified": 1797015011,
+        "narHash": "sha256-V1j0vajzwhtJC7mutrTQQcxRretwFPiUS+nvyQ67l+Q=",
         "owner": "kleinbem-dev",
         "repo": "nix-gantry",
-        "rev": "87ab7f5681f2cce6dabcd6427387ae30aad54745",
+        "rev": "ee44ac969897d16dc868bb30a9af0634a118cb45",
         "type": "github"
       },
       "original": {
