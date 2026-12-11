@@ -158,6 +158,10 @@ let
       hostDataDir = dataDir "stalwart";
       # Non-null so the closure includes the fallback-admin block.
       adminPasswordFile = "/run/secrets/factory-dummy";
+      accounts = import ../../lib/stalwart-accounts.nix {
+        inherit inputs;
+        secretPath = _: "/run/secrets/factory-dummy";
+      };
     };
     forgejo = {
       ip = "${myInventory.network.nodes.forgejo.ip}/24"; # nasbook, real address like stalwart

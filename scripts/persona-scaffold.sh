@@ -3,7 +3,7 @@
 #
 # Idempotent: generates the signing key + mailbox password into
 # kleinbem-secrets/personas/<name>.yaml, patches keys.nix, uploads the key to
-# GitHub as a signing key and creates the Stalwart mailbox if Stalwart runs.
+# GitHub as a signing key and stores the mailbox password hash for Stalwart.
 #
 # Before: the personas.nix entry, `gh auth status`, and a personas/<name>.yaml
 # creation rule in kleinbem-secrets/.sops.yaml (its README "Adding a new scope").
@@ -99,6 +99,7 @@ else
 fi
 
 # --- 3. Generate mailbox password (if missing) ---
+MB_NEW=0
 if yq -e '.mailbox_password' "$WORK/persona.yaml" >/dev/null 2>&1; then
   echo "  ✓ Mailbox password already present in $PERSONA_YAML"
 else
@@ -106,6 +107,7 @@ else
   openssl rand -base64 32 >"$WORK/mailbox-password"
   MB_PATH="$WORK/mailbox-password" \
     yq -i '.mailbox_password = load_str(strenv(MB_PATH))' "$WORK/persona.yaml"
+  MB_NEW=1
   CHANGED=1
 fi
 
@@ -166,50 +168,23 @@ else
   echo "     gh api -X POST /user/ssh_signing_keys --field title=\"$PERSONA_EMAIL signing\" --field key=\"$PUBKEY\""
 fi
 
-# --- 6. Create mailbox via Stalwart's principal API (if Stalwart is running) ---
-# Not `stalwart-cli`: it needs /api/schema, which our pinned Stalwart 0.15.5
-# lacks (404). Plain `POST /api/principal` instead, curl'd from the mac-mini
-# host at the container IP, since the container ships no curl.
-# no-link: version skew, the 1.x stalwart-cli reads the schema API of newer servers.
-STALWART_HOST="mac-mini"
-STALWART_IP="10.85.50.8" # inventory.nix network.nodes.stalwart
-STALWART_PORT="8080"
-if ssh -o BatchMode=yes -o ConnectTimeout=5 "$STALWART_HOST" \
-  'systemctl is-active --quiet container@stalwart.service' 2>/dev/null; then
-  echo "  📬 Creating mailbox in Stalwart..."
-  MAILBOX_LOCALPART="${PERSONA_EMAIL%%@*}"
-  MAILBOX_PASSWORD="$(yq '.mailbox_password' "$WORK/persona.yaml")"
-  jq -n --arg name "$MAILBOX_LOCALPART" --arg desc "$PERSONA_FULLNAME" \
-    --arg email "$PERSONA_EMAIL" --arg secret "$MAILBOX_PASSWORD" '
-      {type: "individual", name: $name, description: $desc, quota: 0,
-       emails: [$email], secrets: [$secret], roles: ["user"]}
-    ' >"$WORK/principal.json"
-  # Dedicated `automation` principal, not the human fallback-admin (whose
-  # password stays out of sops). Created once by hand: see
-  # docs/STALWART.md.
-  AUTOMATION_PASSWORD="$(sops -d --extract '["stalwart_automation_password"]' \
-    "$SECRETS_REPO/nix/per-container/stalwart.yaml")" || AUTOMATION_PASSWORD=""
-  if [[ -z $AUTOMATION_PASSWORD ]]; then
-    echo "  ⚠️  stalwart_automation_password not in kleinbem-secrets — skipping mailbox creation." >&2
-    echo "     See docs/STALWART.md." >&2
-  else
-    # stderr stays visible: otherwise a connection failure shows only as "000".
-    # The password is base64, so it's safe inside these single quotes.
-    HTTP_CODE=$(ssh -o BatchMode=yes "$STALWART_HOST" \
-      "curl -sS -o /dev/null -w '%{http_code}' \
-        -u automation:$AUTOMATION_PASSWORD -H 'Content-Type: application/json' \
-        -X POST http://$STALWART_IP:$STALWART_PORT/api/principal --data-binary @-" \
-      <"$WORK/principal.json") || HTTP_CODE="000"
-    case "$HTTP_CODE" in
-    200) echo "    ✓ mailbox created" ;;
-    400) echo "    (mailbox may already exist — ignore if so)" ;;
-    401) echo "    ⚠️  401 Unauthorized — automation principal password mismatch, re-check the bootstrap" >&2 ;;
-    *) echo "    ⚠️  unexpected HTTP $HTTP_CODE creating mailbox" >&2 ;;
-    esac
-  fi
+# --- 6. Mailbox password hash for Stalwart ---
+# Accounts are declared in lib/stalwart-accounts.nix; nasbook reads only this
+# hash, since persona files aren't encrypted to host keys.
+STALWART_YAML="$SECRETS_REPO/nix/per-container/stalwart.yaml"
+HASH_KEY="stalwart_mailbox_${NAME}_hash"
+# A new password (step 3) always gets a new hash.
+if [[ $MB_NEW -eq 0 ]] && sops -d --extract "[\"$HASH_KEY\"]" "$STALWART_YAML" >/dev/null 2>&1; then
+  echo "  ✓ $HASH_KEY already in stalwart.yaml"
 else
-  echo "  ℹ️  Stalwart not running on $STALWART_HOST — mailbox creation deferred."
-  echo "     Run after 'just apply' lands the stalwart container (re-run this script)."
+  echo "  📬 Storing mailbox password hash in stalwart.yaml..."
+  # No trailing newline: Stalwart reads the file verbatim.
+  yq '.mailbox_password' "$WORK/persona.yaml" | tr -d '\n' | openssl passwd -6 -stdin |
+    tr -d '\n' | jq -Rs . | sops set --value-stdin "$STALWART_YAML" "[\"$HASH_KEY\"]"
+fi
+if ! grep -q "^  ${NAME} = {" "$NIX_CONFIG/lib/stalwart-accounts.nix"; then
+  echo "  ⚠️  Once this kleinbem-secrets change merges, add '$NAME' to lib/stalwart-accounts.nix"
+  echo '     in the same PR as the kleinbem-secrets lock bump (docs/STALWART.md "Add a mailbox").'
 fi
 
 # --- Summary ---

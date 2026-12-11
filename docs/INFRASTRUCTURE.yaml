@@ -800,6 +800,7 @@ hosts:
       - qdrant.ip
       - qdrant.memoryLimit
       - stalwart
+      - stalwart.accounts
       - stalwart.adminPasswordFile
       - stalwart.domain
       - stalwart.enable

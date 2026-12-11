@@ -6,6 +6,12 @@
 }:
 let
   secretHelpers = import ../../lib/secrets.nix { inherit lib inputs; };
+  stalwartLogins = lib.attrNames (
+    import ../../lib/stalwart-accounts.nix {
+      inherit inputs;
+      secretPath = _: "";
+    }
+  );
 in
 {
   sops = {
@@ -42,7 +48,7 @@ in
     // lib.optionalAttrs config.my.containers.stalwart.enable (
       secretHelpers.mkPerContainerSecrets {
         container = "stalwart";
-        keys = [ "admin_password_hash" ];
+        keys = [ "admin_password_hash" ] ++ map (login: "mailbox_${login}_hash") stalwartLogins;
       }
     )
     // lib.optionalAttrs config.my.containers.forgejo.enable (
