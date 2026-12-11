@@ -3,7 +3,7 @@
 #
 # Idempotent: generates the signing key + mailbox password into
 # kleinbem-secrets/personas/<name>.yaml, patches keys.nix, uploads the key to
-# GitHub as a signing key and stores the mailbox password hash for Stalwart.
+# GitHub as a signing key and stores the mailbox hash and address for Stalwart.
 #
 # Before: the personas.nix entry, `gh auth status`, and a personas/<name>.yaml
 # creation rule in kleinbem-secrets/.sops.yaml (its README "Adding a new scope").
@@ -168,11 +168,13 @@ else
   echo "     gh api -X POST /user/ssh_signing_keys --field title=\"$PERSONA_EMAIL signing\" --field key=\"$PUBKEY\""
 fi
 
-# --- 6. Mailbox password hash for Stalwart ---
-# Accounts are declared in lib/stalwart-accounts.nix; nasbook reads only this
-# hash, since persona files aren't encrypted to host keys.
+# --- 6. Mailbox password hash and address for Stalwart ---
+# Accounts are declared in lib/stalwart-accounts.nix; nasbook reads only these
+# keys, since persona files aren't encrypted to host keys. The address stays in
+# sops so it doesn't land in the public image.
 STALWART_YAML="$SECRETS_REPO/nix/per-container/stalwart.yaml"
 HASH_KEY="stalwart_mailbox_${NAME}_hash"
+EMAIL_KEY="stalwart_mailbox_${NAME}_email"
 # A new password (step 3) always gets a new hash.
 if [[ $MB_NEW -eq 0 ]] && sops -d --extract "[\"$HASH_KEY\"]" "$STALWART_YAML" >/dev/null 2>&1; then
   echo "  ✓ $HASH_KEY already in stalwart.yaml"
@@ -182,9 +184,17 @@ else
   yq '.mailbox_password' "$WORK/persona.yaml" | tr -d '\n' | openssl passwd -6 -stdin |
     tr -d '\n' | jq -Rs . | sops set --value-stdin "$STALWART_YAML" "[\"$HASH_KEY\"]"
 fi
-if ! grep -q "^  ${NAME} = {" "$NIX_CONFIG/lib/stalwart-accounts.nix"; then
-  echo "  ⚠️  Once this kleinbem-secrets change merges, add '$NAME' to lib/stalwart-accounts.nix"
-  echo '     in the same PR as the kleinbem-secrets lock bump (docs/STALWART.md "Add a mailbox").'
+# sops set re-encrypts even an unchanged value, so write only on a change.
+if [[ "$(sops -d --extract "[\"$EMAIL_KEY\"]" "$STALWART_YAML" 2>/dev/null || true)" == "$PERSONA_EMAIL" ]]; then
+  echo "  ✓ $EMAIL_KEY already in stalwart.yaml"
+else
+  echo "  📬 Storing mailbox address in stalwart.yaml..."
+  printf '%s' "$PERSONA_EMAIL" | jq -Rs . | sops set --value-stdin "$STALWART_YAML" "[\"$EMAIL_KEY\"]"
+fi
+if ! grep -q "\"${NAME}\"" "$NIX_CONFIG/lib/stalwart-accounts.nix"; then
+  echo "  ⚠️  Once this kleinbem-secrets change merges, add \"$NAME\" to logins in"
+  echo '     lib/stalwart-accounts.nix in the same PR as the kleinbem-secrets lock bump'
+  echo '     (docs/STALWART.md "Add a mailbox").'
 fi
 
 # --- Summary ---

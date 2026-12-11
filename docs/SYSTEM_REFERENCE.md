@@ -14,7 +14,7 @@
 - **devenv**: `8df36949`
 - **nix-packages**: `bb9e923f`
 - **nix-hardware**: `4439f1ac`
-- **nix-presets**: `10901119`
+- **nix-presets**: `33fe7ca7`
 - **nix-devshells**: `2d3a0b60`
 - **nix-gantry**: `87ab7f56`
 
@@ -69,7 +69,7 @@
 - 📄 **Paperless-ngx** (`paperless`) `10.85.47.131:28981` → `paperless.kleinbem.dev` — Document management system with OCR. _[src: nix-presets/containers/paperless.nix:14]_
 - 📥 **qBittorrent** (`qbittorrent`) `10.85.47.134:8080` → `torrents.kleinbem.dev` — Headless torrent downloader with WebUI. _[src: nix-presets/containers/qbittorrent.nix:16]_
 - 🗄️ **Qdrant DB** (`qdrant`) `10.85.47.105:6333` — Vector database for AI context. _[src: nix-presets/containers/qdrant.nix:14]_
-- 📬 **Stalwart Mail** (`stalwart`) `10.85.47.137:8080` → `mail.kleinbem.dev` — Persona-fleet mail server (SMTP/IMAP/JMAP). _[src: nix-presets/containers/stalwart.nix:27]_
+- 📬 **Stalwart Mail** (`stalwart`) `10.85.47.137:8080` → `mail.kleinbem.dev` — Persona-fleet mail server (SMTP/IMAP/JMAP). _[src: nix-presets/containers/stalwart.nix:42]_
 - 🔄 **Syncthing (Nasbook)** (`syncthing`) `10.85.47.127:8384` → `syncthing.kleinbem.dev` — File synchronization for the Fleet (Nasbook). _[src: nix-presets/containers/syncthing.nix:12]_
 
 ### nixos-nvme

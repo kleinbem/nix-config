@@ -1760,11 +1760,11 @@
     "kleinbem-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1796949413,
-        "narHash": "sha256-GmLozfBLG4gdi2yWn3i4WLbnPTKEQVa0uXBW1SFZxek=",
+        "lastModified": 1796988774,
+        "narHash": "sha256-hVGgtcM6ke52NPlcQwoSlfu+C0Hin9xRNWwAo8FsvE4=",
         "owner": "kleinbem",
         "repo": "kleinbem-secrets",
-        "rev": "7c0a7c789da1c9bcb2d193537adaae10e17aac94",
+        "rev": "e824d92c0b6148b24418244845dcabc9d154e143",
         "type": "github"
       },
       "original": {
@@ -2364,11 +2364,11 @@
         "treefmt-nix": "treefmt-nix_6"
       },
       "locked": {
-        "lastModified": 1796983096,
-        "narHash": "sha256-eWZfSR4kW1R8FzKg2eaApXCh9Mqfh8RgPZFTlo2hsRw=",
+        "lastModified": 1796988516,
+        "narHash": "sha256-VUx5bJwI7Y31W+5t7T07m9LvDJf6o1FqykFMdeqaqW0=",
         "owner": "kleinbem",
         "repo": "nix-presets",
-        "rev": "109011192bf9e031b866f584d49646c23e458982",
+        "rev": "33fe7ca731af5e73b53545db796a67f8ad1dec84",
         "type": "github"
       },
       "original": {
