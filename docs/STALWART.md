@@ -22,7 +22,7 @@ The admin secret is per-container (not per-host) so the mail server can move hos
 
 Accounts are declared in `lib/stalwart-accounts.nix`, which nasbook and container-factory both import: the list ends up in the image's config, so both must match. Stalwart then uses a `memory` directory built from it, and the webadmin shows accounts read-only. Mail data is keyed by login name, so editing the list doesn't move mail between accounts.
 
-Each login needs `stalwart_mailbox_<login>_hash` (a sha-512 crypt hash, no trailing newline) in `kleinbem-secrets/nix/per-container/stalwart.yaml` before the entry is merged; nasbook's `secrets.nix` derives the sops keys from the list.
+Each login needs `stalwart_mailbox_<login>_hash` (a sha-512 crypt hash, no trailing newline) in `kleinbem-secrets/nix/per-container/stalwart.yaml`; nasbook's `secrets.nix` derives the sops keys from the list. Merge the hash in kleinbem-secrets first, then in the nix-config PR that adds the login bump the lock (`NIX_CONFIG="access-tokens = github.com=$(gh auth token)" nix flake update kleinbem-secrets`) and build nasbook's `system.build.sops-nix-manifest`. Without the bump, nasbook's whole switch fails on the missing key.
 
 Your own login (password into Bitwarden first):
 
@@ -32,7 +32,7 @@ mkpasswd -m sha-512 | tr -d '\n' | jq -Rs . \
   | sops set --value-stdin nix/per-container/stalwart.yaml '["stalwart_mailbox_<login>_hash"]'
 ```
 
-Personas: `just personas::add <persona>` stores the hash of the persona's `mailbox_password`, then add the persona to `lib/stalwart-accounts.nix`.
+Personas: `just personas::add <persona>` stores the hash of the persona's `mailbox_password`; after that kleinbem-secrets change merges, add the persona to `lib/stalwart-accounts.nix` with the lock bump above.
 
 ## Rotate a password
 

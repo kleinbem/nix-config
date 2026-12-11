@@ -183,7 +183,8 @@ else
     tr -d '\n' | jq -Rs . | sops set --value-stdin "$STALWART_YAML" "[\"$HASH_KEY\"]"
 fi
 if ! grep -q "^  ${NAME} = {" "$NIX_CONFIG/lib/stalwart-accounts.nix"; then
-  echo "  ⚠️  Add '$NAME' to lib/stalwart-accounts.nix to create the mailbox on deploy."
+  echo "  ⚠️  Once this kleinbem-secrets change merges, add '$NAME' to lib/stalwart-accounts.nix"
+  echo "     in the same PR as the kleinbem-secrets lock bump (docs/STALWART.md \"Add a mailbox\")."
 fi
 
 # --- Summary ---
