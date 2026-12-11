@@ -361,7 +361,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 
 ### `my.containers.stalwart`
 
-- **Declared:** `nix-presets/containers/stalwart.nix:27`
+- **Declared:** `nix-presets/containers/stalwart.nix:42`
 - **Sub-options:** `accounts`, `adminPasswordFile`, `domain`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `relaySecretFile`
 - **Configured in:** `host:nasbook`
 
