@@ -58,7 +58,7 @@ A commit as a persona checks the identity end to end: `just as <persona> save-al
 
 ## External mail
 
-Inbound: the MX is `mail.kleinbem.dev`, whose A record mac-mini's `cloudflare-dyndns` keeps on the WAN IP. WAN port 25 is forwarded by the ISP router (set by hand, not in any repo); mac-mini DNATs any port 25 it receives to Stalwart. Check from off-LAN with `nc mail.kleinbem.dev 25`: the router doesn't hairpin, so a LAN test proves nothing.
+Inbound: the MX is `mail.kleinbem.dev`, whose A record mac-mini's `cloudflare-dyndns` keeps on the WAN IP. The ISP router forwards WAN port 25 by hand (not in any repo). nasbook DNATs port 25 on `enp4s0` to Stalwart (`mail-nat` in `hosts/nasbook/default.nix`); mac-mini has the same rule on `enp2s0f0` as a fallback. Check from off-LAN with `nc mail.kleinbem.dev 25`: the router doesn't hairpin, so a LAN test proves nothing.
 
 Outbound to the internet needs a relay. `nix/infra/aws-ses.tf.disabled` is the SES draft; any SMTP provider works. Set `relaySecretFile` (a file with `USERNAME=` / `PASSWORD=` lines) on the nasbook container block and on the container-factory entry (a dummy there).
 

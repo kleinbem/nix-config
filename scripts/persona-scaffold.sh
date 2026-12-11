@@ -99,6 +99,7 @@ else
 fi
 
 # --- 3. Generate mailbox password (if missing) ---
+MB_NEW=0
 if yq -e '.mailbox_password' "$WORK/persona.yaml" >/dev/null 2>&1; then
   echo "  ✓ Mailbox password already present in $PERSONA_YAML"
 else
@@ -106,6 +107,7 @@ else
   openssl rand -base64 32 >"$WORK/mailbox-password"
   MB_PATH="$WORK/mailbox-password" \
     yq -i '.mailbox_password = load_str(strenv(MB_PATH))' "$WORK/persona.yaml"
+  MB_NEW=1
   CHANGED=1
 fi
 
@@ -171,7 +173,8 @@ fi
 # hash, since persona files aren't encrypted to host keys.
 STALWART_YAML="$SECRETS_REPO/nix/per-container/stalwart.yaml"
 HASH_KEY="stalwart_mailbox_${NAME}_hash"
-if sops -d --extract "[\"$HASH_KEY\"]" "$STALWART_YAML" >/dev/null 2>&1; then
+# A new password (step 3) always gets a new hash.
+if [[ $MB_NEW -eq 0 ]] && sops -d --extract "[\"$HASH_KEY\"]" "$STALWART_YAML" >/dev/null 2>&1; then
   echo "  ✓ $HASH_KEY already in stalwart.yaml"
 else
   echo "  📬 Storing mailbox password hash in stalwart.yaml..."
