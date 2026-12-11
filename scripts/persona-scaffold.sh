@@ -184,8 +184,13 @@ else
   yq '.mailbox_password' "$WORK/persona.yaml" | tr -d '\n' | openssl passwd -6 -stdin |
     tr -d '\n' | jq -Rs . | sops set --value-stdin "$STALWART_YAML" "[\"$HASH_KEY\"]"
 fi
-echo "  📬 Storing mailbox address in stalwart.yaml..."
-printf '%s' "$PERSONA_EMAIL" | jq -Rs . | sops set --value-stdin "$STALWART_YAML" "[\"$EMAIL_KEY\"]"
+# sops set re-encrypts even an unchanged value, so write only on a change.
+if [[ "$(sops -d --extract "[\"$EMAIL_KEY\"]" "$STALWART_YAML" 2>/dev/null || true)" == "$PERSONA_EMAIL" ]]; then
+  echo "  ✓ $EMAIL_KEY already in stalwart.yaml"
+else
+  echo "  📬 Storing mailbox address in stalwart.yaml..."
+  printf '%s' "$PERSONA_EMAIL" | jq -Rs . | sops set --value-stdin "$STALWART_YAML" "[\"$EMAIL_KEY\"]"
+fi
 if ! grep -q "\"${NAME}\"" "$NIX_CONFIG/lib/stalwart-accounts.nix"; then
   echo "  ⚠️  Once this kleinbem-secrets change merges, add \"$NAME\" to logins in"
   echo '     lib/stalwart-accounts.nix in the same PR as the kleinbem-secrets lock bump'
