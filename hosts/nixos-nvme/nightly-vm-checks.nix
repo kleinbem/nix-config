@@ -42,14 +42,23 @@ let
           status=pass
           break
         fi
-        grep -qE '${downloadErrors}' "$log" || break
+        grep -qE '${downloadErrors}' "$log" || { status=fail; break; }
+        status=download
         [ "$attempt" = 2 ] || {
           echo "nightly-vm-checks: $repo hit a download error; retrying in 10 min" >&2
           sleep 600
         }
       done
-      issue=$(gh issue list -R "$repo" --state open --limit 200 --json number,title \
-        --jq '[.[] | select(.title == "${issueTitle}")][0].number // empty')
+      if [ "$status" = download ]; then
+        echo "nightly-vm-checks: $repo still hits download errors; not reporting. Log in $log" >&2
+        continue
+      fi
+      # A failed lookup reads as "no issue": a duplicate on a red night, a stale one on green.
+      if ! issue=$(gh issue list -R "$repo" --state open --limit 200 --json number,title \
+        --jq '[.[] | select(.title == "${issueTitle}")][0].number // empty'); then
+        echo "nightly-vm-checks: $repo: gh issue list failed; not reporting" >&2
+        continue
+      fi
       if [ "$status" = pass ]; then
         echo "nightly-vm-checks: $repo passed"
         [ -z "$issue" ] || gh issue close "$issue" -R "$repo" \
