@@ -195,6 +195,7 @@ let
       "[BODY].status == pass"
     ])
     (direct "stalwart" "/healthz/live" up)
+    (direct "roundcube" "/" up)
     (direct "alertmanager" "/-/healthy" up)
     (direct "paperless" "/" answers)
     (direct "syncthing" "/rest/noauth/health" up)

@@ -793,6 +793,21 @@ in
           description = "Persona-fleet mail server (SMTP/IMAP/JMAP).";
         };
       };
+      # Webmail for the Stalwart accounts; logs in against Stalwart's IMAP, so
+      # no forward-auth gate. Mesh only: it is a password form.
+      roundcube = {
+        ip = "10.85.47.139"; # nasbook subnet
+        port = 80;
+        externalPort = 443;
+        domain = "webmail.kleinbem.dev";
+        meshOnly = true;
+        meta = {
+          name = "Roundcube";
+          category = "Apps";
+          icon = "✉️";
+          description = "Webmail for the Stalwart mailboxes.";
+        };
+      };
       # Logs in through Authentik OIDC itself, so no forward-auth gate. SSH
       # stays off: this domain resolves to Caddy, so it needs its own name and
       # a DNAT on nasbook first. Git goes over HTTPS.

@@ -66,3 +66,14 @@ Inbound: the MX is `mail.kleinbem.dev`, whose A record mac-mini's `cloudflare-dy
 Outbound to the internet needs a relay. `nix/infra/aws-ses.tf.disabled` is the SES draft; any SMTP provider works. Set `relaySecretFile` (a file with `USERNAME=` / `PASSWORD=` lines) on the nasbook container block and on the container-factory entry (a dummy there).
 
 `inventory.nix` `git.email` stays on gmail until a `@kleinbem.dev` mailbox is verified on the GitHub account, or signed pushes to protected branches break.
+
+## Webmail
+
+Roundcube runs in its own container on nasbook at `https://webmail.kleinbem.dev`, mesh only like
+the web admin. Sign in with the Stalwart login (`martin`, not the address) and its password.
+Roundcube reaches Stalwart over the bridge (IMAP 143 and submission 587, STARTTLS, certificate not
+verified because Stalwart's is self-signed).
+
+On the first login, open Settings → Identities and set the address to the account's real one:
+Roundcube derives `<login>@<domain>` from the login, and Stalwart refuses to send from an address
+the account doesn't own.
