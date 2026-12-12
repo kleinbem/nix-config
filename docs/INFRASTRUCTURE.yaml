@@ -609,6 +609,7 @@ hosts:
       - hindsight.ip
       - hindsight.llm
       - hindsight.llm.baseUrl
+      - hindsight.llm.keyless
       - hindsight.llm.model
       - hindsight.memoryLimit
       - hindsight.secretsFile

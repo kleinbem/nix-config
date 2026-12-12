@@ -218,7 +218,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 ### `my.containers.hindsight`
 
 - **Declared:** `nix-presets/containers/hindsight.nix:26`
-- **Sub-options:** `embeddings.model`, `embeddings.threads`, `enable`, `environment`, `hostDataDir`, `ip`, `llm.baseUrl`, `llm.model`, `llm.provider`, `memoryLimit`, `package`, `port`, `requireApiKey`, `secretsFile`
+- **Sub-options:** `embeddings.model`, `embeddings.threads`, `enable`, `environment`, `hostDataDir`, `ip`, `llm.baseUrl`, `llm.keyless`, `llm.model`, `llm.provider`, `memoryLimit`, `package`, `port`, `requireApiKey`, `secretsFile`
 - **Configured in:** `host:mac-mini`, `preset:nix-presets/checks/hindsight.nix`
 
 ### `my.containers.home-assistant`
