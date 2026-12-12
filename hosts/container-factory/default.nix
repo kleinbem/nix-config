@@ -164,6 +164,15 @@ let
         secretPath = _: _: "/run/secrets/factory-dummy";
       };
     };
+    roundcube = {
+      ip = "${myInventory.network.nodes.roundcube.ip}/24"; # nasbook
+      hostDataDir = dataDir "roundcube";
+      inherit (myInventory.network.nodes.roundcube) domain;
+      mailHost = myInventory.network.nodes.stalwart.ip;
+      # Stalwart's certificate is self-signed.
+      # tracking: kleinbem/nix-config#1154
+      verifyMailCert = false;
+    };
     forgejo = {
       ip = "${myInventory.network.nodes.forgejo.ip}/24"; # nasbook, real address like stalwart
       hostDataDir = dataDir "forgejo";
@@ -330,6 +339,7 @@ in
     inputs.nix-presets.nixosModules.qdrant
     inputs.nix-presets.nixosModules.ntfy
     inputs.nix-presets.nixosModules.stalwart
+    inputs.nix-presets.nixosModules.roundcube
     inputs.nix-presets.nixosModules.forgejo
     inputs.nix-presets.nixosModules.playground
     inputs.nix-presets.nixosModules.caddy

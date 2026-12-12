@@ -45,6 +45,7 @@ in
     inputs.nix-presets.nixosModules.qbittorrent
     inputs.nix-presets.nixosModules.miniflux
     inputs.nix-presets.nixosModules.stalwart
+    inputs.nix-presets.nixosModules.roundcube
     inputs.nix-presets.nixosModules.forgejo
     inputs.nix-presets.nixosModules.coderabbit-steward
 
@@ -210,6 +211,17 @@ in
         );
       };
 
+      roundcube = {
+        enable = true;
+        ip = "${myInventory.network.nodes.roundcube.ip}/24";
+        hostDataDir = "/var/lib/images/roundcube";
+        inherit (myInventory.network.nodes.roundcube) domain;
+        mailHost = myInventory.network.nodes.stalwart.ip;
+        # Stalwart's certificate is self-signed.
+        # tracking: kleinbem/nix-config#1154
+        verifyMailCert = false;
+      };
+
       forgejo = {
         enable = true;
         ip = "${myInventory.network.nodes.forgejo.ip}/24";
@@ -249,6 +261,7 @@ in
       "d /var/lib/images/syncthing - - - - -"
       "d /var/lib/images/miniflux - - - - -"
       "d /var/lib/images/stalwart - - - - -"
+      "d /var/lib/images/roundcube - - - - -"
       "d /var/lib/images/forgejo - - - - -"
       "d /var/lib/images/coderabbit-steward - - - - -"
       "d /mnt/data/Archive 0755 martin users - -"
@@ -316,6 +329,8 @@ in
         ip daddr ${myInventory.network.nodes.paperless.ip} tcp dport ${toString myInventory.network.nodes.paperless.port} drop
         ip daddr ${myInventory.network.nodes.coderabbit-steward.ip} tcp dport ${toString myInventory.network.nodes.coderabbit-steward.port} ip saddr { ${myInventory.hosts.core-pi.ip}, 10.85.47.1 } accept
         ip daddr ${myInventory.network.nodes.coderabbit-steward.ip} tcp dport ${toString myInventory.network.nodes.coderabbit-steward.port} drop
+        ip daddr ${myInventory.network.nodes.roundcube.ip} tcp dport ${toString myInventory.network.nodes.roundcube.port} ip saddr { ${myInventory.hosts.core-pi.ip}, 10.85.47.1 } accept
+        ip daddr ${myInventory.network.nodes.roundcube.ip} tcp dport ${toString myInventory.network.nodes.roundcube.port} drop
       '';
     };
   };
