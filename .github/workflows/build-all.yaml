@@ -337,7 +337,7 @@ jobs:
           echo "flake input sources: $(wc -l < "$RUNNER_TEMP/flake-sources.txt")"
           xargs -a "$RUNNER_TEMP/flake-sources.txt" attic push system
 
-      # Factory eval blocks (and runs on PRs): if it doesn't evaluate, nothing
+      # Factory eval blocks (on PRs, in build-pr): if it doesn't evaluate, nothing
       # is built and changed containers silently drop out of the manifest.
       # Eval breakage is a code bug; build flakiness, why the build below is
       # best-effort, is not.
@@ -546,6 +546,7 @@ jobs:
           - target: checks
             system: x86_64-linux
             runner: ubuntu-latest
+            factory: container-factory
           - target: mac-mini
             system: x86_64-linux
             runner: ubuntu-latest
@@ -555,6 +556,7 @@ jobs:
           - target: checks
             system: aarch64-linux
             runner: ubuntu-24.04-arm
+            factory: container-factory-aarch64
           - target: hass-pi
             system: aarch64-linux
             runner: ubuntu-24.04-arm
@@ -590,6 +592,18 @@ jobs:
           sudo mkswap /swapfile-ci
           sudo swapon /swapfile-ci
           free -h
+
+      # Same blocking eval as build-all, which doesn't run on PRs.
+      - name: Eval container-factory toplevel (blocking)
+        if: matrix.factory
+        env:
+          FACTORY: ${{ matrix.factory }}
+        run: |
+          set -o pipefail
+          # shellcheck disable=SC2086 # NIX_OVERRIDES is a list of flags
+          nix eval --raw \
+            ".#nixosConfigurations.$FACTORY.config.system.build.toplevel.drvPath" \
+            $NIX_OVERRIDES
 
       - name: Run nix-fast-build
         run: |
