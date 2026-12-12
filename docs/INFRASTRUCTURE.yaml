@@ -800,6 +800,12 @@ hosts:
       - qdrant.hostDataDir
       - qdrant.ip
       - qdrant.memoryLimit
+      - roundcube
+      - roundcube.enable
+      - roundcube.hostDataDir
+      - roundcube.ip
+      - roundcube.mailHost
+      - roundcube.verifyMailCert
       - stalwart
       - stalwart.accounts
       - stalwart.adminPasswordFile
@@ -847,6 +853,7 @@ hosts:
     - paperless
     - qbittorrent
     - qdrant
+    - roundcube
     - stalwart
     - syncthing
     secrets_consumed:
@@ -2159,6 +2166,20 @@ services:
     upstream_preset: nix-presets/containers/revue.nix
     persistence_path: /var/lib/machines/revue
     description: Nix-native AI PR review daemon for Forgejo & GitHub.
+  roundcube:
+    name: Roundcube
+    category: Apps
+    host: nasbook
+    ip: 10.85.47.139
+    port: 80
+    external_port: 443
+    domain: webmail.kleinbem.dev
+    public: false
+    auth: Default
+    mtls: false
+    upstream_preset: nix-presets/containers/roundcube.nix
+    persistence_path: /var/lib/machines/roundcube
+    description: Webmail for the Stalwart mailboxes.
   stalwart:
     name: Stalwart Mail
     category: Infrastructure
