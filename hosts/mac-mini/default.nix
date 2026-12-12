@@ -282,7 +282,8 @@ in
             null;
         llm = {
           baseUrl = "http://${myInventory.hosts.orin-nano.ip}:9337/v1";
-          model = "Qwen3-4B-Q4_K_M";
+          # The id mesh-llm serves for orin-nano's "Qwen3-4B-Q4_K_M"; the short name 404s.
+          model = "unsloth/Qwen3-4B-GGUF@main:Q4_K_M";
           # mesh-llm takes no key.
           keyless = true;
         };
