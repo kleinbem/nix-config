@@ -283,6 +283,8 @@ in
         llm = {
           baseUrl = "http://${myInventory.hosts.orin-nano.ip}:9337/v1";
           model = "Qwen3-4B-Q4_K_M";
+          # mesh-llm takes no key.
+          keyless = true;
         };
       };
 
