@@ -1776,11 +1776,11 @@
     "kleinbem-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1796965729,
-        "narHash": "sha256-z6F6kmTd8fFiGux5eZH3Ab8J9i1J8gFONBjjC/FsPgY=",
+        "lastModified": 1797103176,
+        "narHash": "sha256-p7VlOIKDo6Jb66D/0YZ5PUTPYwCdQ4okusPdcpeplk0=",
         "owner": "kleinbem",
         "repo": "skills",
-        "rev": "e25d059c4d35b8719eafd7f92237ff44d07cea62",
+        "rev": "8ecec2894565921926884f222f8a0cffe4082b42",
         "type": "github"
       },
       "original": {
