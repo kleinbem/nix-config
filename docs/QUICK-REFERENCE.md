@@ -184,11 +184,11 @@ ssh core-pi "machinectl list"
 # Check secrets repo (lives in sibling ../kleinbem-secrets)
 ls ../kleinbem-secrets/nix/per-host/
 
-# Test decryption (with YubiKey)
-sops -d ../kleinbem-secrets/nix/per-host/core-pi.yaml | head
+# Test decryption without printing it (with YubiKey)
+sops -d ../kleinbem-secrets/nix/per-host/core-pi.yaml >/dev/null && echo ok
 
-# Re-encrypt if needed
-sops updatekeys ../kleinbem-secrets/nix/per-host/*.yaml
+# Re-encrypt if needed: from kleinbem-secrets, where .sops.yaml lives
+(cd ../kleinbem-secrets && sops updatekeys nix/per-host/*.yaml)
 ```
 
 ---
