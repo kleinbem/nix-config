@@ -308,6 +308,8 @@
       ./pr-shepherd.nix
       # Offloads HF_HOME to /mnt/data and reaps stale Cargo target caches weekly.
       ./disk-hygiene.nix
+      # Nightly nix flake check (VM tests) of repos GitHub CI cannot run them for.
+      ./nightly-vm-checks.nix
     ];
   };
   home-manager.users.dhirujaan = import "${self}/users/dhirujaan/home.nix";
