@@ -31,6 +31,10 @@
     orin_frigate_crypt /dev/disk/by-partlabel/disk-second-frigate /nix/persist/etc/crypt/frigate.key luks,discard,nofail,x-systemd.requires=nix.mount,x-systemd.after=nix.mount
   '';
 
+  # Hindsight's fact-extraction prompt alone is ~5k tokens; mesh-llm's default
+  # left the Orin with a smaller window and every retain was rejected.
+  services.mesh-llm.settings.defaults.model_fit.ctx_size = 8192;
+
   services.nix-gantry.updater = {
     enable = true;
     manifestUrl = "https://github.com/kleinbem/nix-config/releases/download/container-manifest/manifest.json";
