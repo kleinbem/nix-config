@@ -160,6 +160,8 @@ inputs.nix-presets.nixosModules.syncthing       # File sync (if data node)
 **Optional:**
 ```nix
 "${self}/modules/nixos/ai-hardening.nix"       # For AI nodes (orin-nano)
+inputs.nix-gantry.nixosModules.host            # If hosting containers,
+inputs.nix-gantry.nixosModules.updater         #   see CONTAINER-HOST-SETUP.md
 ```
 
 **Key Configuration:**

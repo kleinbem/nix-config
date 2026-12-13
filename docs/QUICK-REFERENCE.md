@@ -187,8 +187,8 @@ ls ../kleinbem-secrets/nix/per-host/
 # Test decryption without printing it (with YubiKey)
 sops -d ../kleinbem-secrets/nix/per-host/core-pi.yaml >/dev/null && echo ok
 
-# Re-encrypt if needed: from kleinbem-secrets, where .sops.yaml lives
-(cd ../kleinbem-secrets && sops updatekeys nix/per-host/*.yaml)
+# Re-encrypt every secrets file after a key change: from kleinbem-secrets, where .sops.yaml lives
+(cd ../kleinbem-secrets && for f in nix/*.yaml nix/per-host/*.yaml nix/per-container/*.yaml; do sops updatekeys -y "$f"; done)
 ```
 
 ---

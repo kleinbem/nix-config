@@ -342,6 +342,9 @@ Build all device configs
 Push to Attic cache (core-pi)
     ↓
 Devices pull from cache (faster than rebuilding)
+    ↓
+promote-production publishes the container manifest;
+container hosts' nix-gantry `update-containers` timer pulls it nightly
 ```
 
 ### Fallback Chain
