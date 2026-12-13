@@ -68,7 +68,10 @@ in
       # its ACP adapter: same subscription, no API key, goose's extensions
       # reach Claude as MCP servers. "current" is goose's sentinel for the
       # agent's own model; without a model goose refuses to start a session.
-      installAgents = [ "goose" ];
+      installAgents = [
+        "goose"
+        "gemini"
+      ];
       goose = {
         extraPackages = [ pkgs.claude-agent-acp ];
         settings = {
