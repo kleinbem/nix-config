@@ -70,14 +70,9 @@ in
       };
     };
 
-    # The Orin's builds and the MeshLLM node don't fit into 8 GB together: on
-    # the GPU the node's model is pinned unified memory (5.7 GB with
-    # Qwen3-4B), and the CUDA build was OOM-killed on 2026-10-31. So a build
-    # job opens a window: its first step writes `start` (the node stops), its
-    # last step `done` (the node starts again). Jobs open it themselves
-    # because GitHub starts the nightly schedule hours late and manual runs
-    # come at any time. A fallback at 23:30 UTC starts the node if a job died
-    # without writing `done`, unless a job is still running. Only a node the
+    # Builds and the 5.7 GB pinned GPU model don't fit into 8 GB together, so
+    # jobs open a window (`start` stops the node, `done` restarts it) and a
+    # 23:30 UTC fallback recovers if a job died mid-window. Only a node the
     # window stopped is started again: one stopped by hand stays off.
     users = {
       groups.mesh-llm-build-window = { };
@@ -113,17 +108,18 @@ in
         };
       };
       services = {
-        # A deploy (comin switch) must not start the stopped node in the
-        # middle of a build: it did twice on 2026-10-31, and the build was
-        # OOM-killed. So a switch leaves the node alone; it picks up a changed
-        # unit when the window closes (or on a manual restart).
+        # Don't let a deploy restart a stopped node mid-build; it picks up unit
+        # changes when the window closes.
         mesh-llm.restartIfChanged = false;
         mesh-llm-build-window-start = {
           description = "Stop the MeshLLM node for a GPU runner build";
           serviceConfig.Type = "oneshot";
+          path = [ pkgs.util-linux ];
           script = ''
+            exec 7>${buildWindowState}/window.lock
+            flock -x 7
             rm -f ${buildWindowDir}/start ${buildWindowDir}/done
-            touch ${buildWindowState}/open
+            touch ${buildWindowState}/open ${buildWindowState}/opened-since-fallback
             if systemctl is-active --quiet mesh-llm.service; then
               touch ${buildWindowState}/stopped
               systemctl stop mesh-llm.service
@@ -133,21 +129,22 @@ in
         mesh-llm-build-window-end = {
           description = "Start the MeshLLM node again after a GPU runner build";
           serviceConfig.Type = "oneshot";
-          path = [ pkgs.util-linux ];
+          path = [
+            pkgs.procps
+            pkgs.util-linux
+          ];
           script = ''
+            exec 7>${buildWindowState}/window.lock
+            flock -x 7
             had_done=0
             if [ -e ${buildWindowDir}/done ]; then
               had_done=1
               rm -f ${buildWindowDir}/done
             fi
-            # Set only by the fallback, and only for this run: a window that
-            # opened after its check belongs to a new build.
-            reopened=0
-            if [ -e ${buildWindowState}/fallback-check ]; then
-              if [ ${buildWindowState}/open -nt ${buildWindowState}/fallback-check ]; then
-                reopened=1
-              fi
-              rm -f ${buildWindowState}/fallback-check
+            from_fallback=0
+            if [ -e ${buildWindowState}/from-fallback ]; then
+              from_fallback=1
+              rm -f ${buildWindowState}/from-fallback
             fi
             # A manual build (.just/lib/mesh-build-window.sh) holds this lock
             # and restarts the node itself when it ends. Held through the
@@ -157,19 +154,21 @@ in
               echo "manual build still running; it restarts mesh-llm"
               exit 0
             fi
-            # Manual builds started before the lock moved hold the old path.
-            if [ -e ${buildWindowDir}/manual.lock ]; then
-              exec 8>${buildWindowDir}/manual.lock
-              if ! flock -n -x 8; then
-                echo "manual build still running; it restarts mesh-llm"
+            if [ "$had_done" -eq 0 ] && [ "$from_fallback" -eq 0 ]; then
+              exit 0
+            fi
+            if [ -e ${buildWindowDir}/start ]; then
+              echo "new build window start pending; leaving mesh-llm stopped"
+              exit 0
+            fi
+            if [ "$had_done" -eq 0 ] && [ "$from_fallback" -eq 1 ]; then
+              if [ -e ${buildWindowState}/opened-since-fallback ] \
+                || pgrep -x Runner.Worker >/dev/null; then
+                echo "new build window opened after fallback check; leaving mesh-llm stopped"
                 exit 0
               fi
             fi
-            if [ "$had_done" -eq 0 ] && [ "$reopened" -eq 1 ]; then
-              echo "new build window opened after fallback check; leaving mesh-llm stopped"
-              exit 0
-            fi
-            rm -f ${buildWindowState}/open
+            rm -f ${buildWindowState}/open ${buildWindowState}/opened-since-fallback
             if [ -e ${buildWindowState}/stopped ]; then
               systemctl restart mesh-llm.service
               rm -f ${buildWindowState}/stopped
@@ -179,11 +178,21 @@ in
         mesh-llm-build-window-fallback = {
           description = "Start the MeshLLM node if a GPU runner build died in its window";
           serviceConfig.Type = "oneshot";
-          path = [ pkgs.procps ];
+          path = [
+            pkgs.procps
+            pkgs.util-linux
+          ];
           # Not while a job still runs: it needs the window open.
           script = ''
-            if ! pgrep -x Runner.Worker >/dev/null; then
-              touch ${buildWindowState}/fallback-check
+            (
+              exec 7>${buildWindowState}/window.lock
+              flock -x 7
+              rm -f ${buildWindowState}/opened-since-fallback ${buildWindowState}/from-fallback
+              if ! pgrep -x Runner.Worker >/dev/null && [ ! -e ${buildWindowDir}/start ]; then
+                touch ${buildWindowState}/from-fallback
+              fi
+            )
+            if [ -e ${buildWindowState}/from-fallback ]; then
               systemctl start mesh-llm-build-window-end.service
             fi
           '';
