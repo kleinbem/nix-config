@@ -187,8 +187,8 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 
 ### `my.containers.forgejo`
 
-- **Declared:** `nix-presets/containers/forgejo.nix:27`
-- **Sub-options:** `actions.enable`, `admin.email`, `admin.name`, `admin.passwordFile`, `domain`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `port`, `ssh.enable`, `ssh.port`
+- **Declared:** `nix-presets/containers/forgejo.nix:29`
+- **Sub-options:** `actions.enable`, `admin.email`, `admin.name`, `admin.passwordFile`, `domain`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `mirrors.github.allowLocalNetworks`, `mirrors.github.apiUrl`, `mirrors.github.cloneBase`, `mirrors.github.includeForks`, `mirrors.github.interval`, `mirrors.github.owners`, `port`, `ssh.enable`, `ssh.port`
 - **Configured in:** `host:nasbook`, `preset:nix-presets/checks/forgejo.nix`
 
 ### `my.containers.frigate`
