@@ -68,7 +68,6 @@ workstation works with the same package plus the module's PYTHONPATH
 
 ## Open items
 
-- `my.backup.enable` on hass-pi needs the per-host backup secrets first (see core-pi); until then the HA data dir is not backed up by the fleet engine.
 - Metrics: HA exposes `/api/prometheus`, nothing scrapes it yet (needs a long-lived token for the monitoring container).
 - One Shelly plug still points at the old HAOS subnet (10.0.10.x).
 - SkyConnect dongle is still in the old Pi.
