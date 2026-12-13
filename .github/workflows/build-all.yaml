@@ -605,16 +605,25 @@ jobs:
             ".#nixosConfigurations.$FACTORY.config.system.build.toplevel.drvPath" \
             $NIX_OVERRIDES
 
+      # Runs after a red factory eval too, so the PR still shows other breakage.
       - name: Run nix-fast-build
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           SYSTEM="${{ matrix.system }}"
           TARGET="${{ matrix.target }}"
+          # mac-mini and core-pi exceed nix-eval-jobs' 4096 MiB default, and one
+          # toplevel gains nothing from a second worker (same as build-all).
+          if [ "$TARGET" = "checks" ]; then
+            EVAL_WORKERS=2 EVAL_MEM=5120
+          else
+            EVAL_WORKERS=1 EVAL_MEM=8192
+          fi
           COMMON=(
             "--no-nom"
             "--skip-cached"
-            "--eval-workers" "2"
-            "--eval-max-memory-size" "5120"
+            "--eval-workers" "$EVAL_WORKERS"
+            "--eval-max-memory-size" "$EVAL_MEM"
             "--systems" "$SYSTEM"
             "--retries" "2"
           )
