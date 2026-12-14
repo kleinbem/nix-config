@@ -169,18 +169,18 @@ in
 
       # Obsidian Excalidraw Plugin
       "Documents/Notes/.obsidian/plugins/obsidian-excalidraw-plugin/main.js".source = pkgs.fetchurl {
-        url = "https://github.com/zsviczian/obsidian-excalidraw-plugin/releases/download/2.29.4/main.js";
-        sha256 = "1m8dm8zsfhl824ighk0rkz40ch472b08ghw7w84b8f6hhzckrh6w";
+        url = "https://github.com/zsviczian/obsidian-excalidraw-plugin/releases/download/2.30.1/main.js";
+        sha256 = "0khlyrfxvi62vm49l5amvw2760j1z44wify5xp00g6pky6na83dz";
       };
       "Documents/Notes/.obsidian/plugins/obsidian-excalidraw-plugin/manifest.json".source =
         pkgs.fetchurl
           {
-            url = "https://github.com/zsviczian/obsidian-excalidraw-plugin/releases/download/2.29.4/manifest.json";
-            sha256 = "0qa1wliklbvm72x60c5hrw3hplaz6r3sj2hnw4q6c814lrqm4dga";
+            url = "https://github.com/zsviczian/obsidian-excalidraw-plugin/releases/download/2.30.1/manifest.json";
+            sha256 = "1knhfh89cyihvnrnwh0lxr8rgd75yx97nz7jhwd6565nil7fwig6";
           };
       "Documents/Notes/.obsidian/plugins/obsidian-excalidraw-plugin/styles.css".source = pkgs.fetchurl {
-        url = "https://github.com/zsviczian/obsidian-excalidraw-plugin/releases/download/2.29.4/styles.css";
-        sha256 = "06k2pzvxk9yigccbv7y9rrrqmwlnbqrz2rajcc3kdh0c6m2ys4sh";
+        url = "https://github.com/zsviczian/obsidian-excalidraw-plugin/releases/download/2.30.1/styles.css";
+        sha256 = "15lnadwa1si23yyk5azy9q3ix4jjkggrzxs568f3pb5nwk67bim4";
       };
     };
   };
