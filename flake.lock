@@ -1776,11 +1776,11 @@
     "kleinbem-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1797103176,
-        "narHash": "sha256-p7VlOIKDo6Jb66D/0YZ5PUTPYwCdQ4okusPdcpeplk0=",
+        "lastModified": 1797254629,
+        "narHash": "sha256-BxYZYWMbEzfq5WYJwWHH39GavBhq2A/Pgzzn3WG3vmg=",
         "owner": "kleinbem",
         "repo": "skills",
-        "rev": "8ecec2894565921926884f222f8a0cffe4082b42",
+        "rev": "d57b9ec30b14f7ab60059ff856485dd7382c2ef9",
         "type": "github"
       },
       "original": {
@@ -2321,11 +2321,11 @@
         "treefmt-nix": "treefmt-nix_5"
       },
       "locked": {
-        "lastModified": 1797198075,
-        "narHash": "sha256-Lf8LB2QQhA+yjIefAZ+0PFUOL71AE+gw9mXO+ig6xFE=",
+        "lastModified": 1797255204,
+        "narHash": "sha256-GOA4x97mfGKfgBosdkieEvf7Zznk62+yTzWAW8EIlFs=",
         "owner": "kleinbem",
         "repo": "nix-packages",
-        "rev": "7f4d4a8c5b8da0c9bb9d4c9c0ef5c0895c9c982c",
+        "rev": "468cc4554334c9638117d0e23b5ff5e5e4781910",
         "type": "github"
       },
       "original": {
