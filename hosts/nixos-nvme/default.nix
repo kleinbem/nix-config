@@ -272,8 +272,8 @@
             {
               name = "home-assistant-best-practices";
               paths = [
-                "*hass*"
-                "*home-assistant*"
+                "**/*hass*"
+                "**/*home-assistant*"
               ];
             }
           ];
