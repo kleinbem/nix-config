@@ -26,23 +26,20 @@ let
     ''
       crt="${pkiDir}/certs/${name}.crt"
       key="${pkiDir}/certs/${name}.key"
-      # A run interrupted between the two renames leaves a new key beside the
-      # old certificate: regenerate any pair whose public keys differ.
-      if [ ! -f "$crt" ] || [ ! -f "$key" ] \
-        || [ "$(${lib.getExe pkgs.openssl} x509 -in "$crt" -noout -pubkey 2>/dev/null)" \
-          != "$(${lib.getExe pkgs.openssl} pkey -in "$key" -pubout 2>/dev/null)" ]; then
+      # Regenerate missing, corrupt or mismatched pairs, or when the CA changed.
+      if [ "$ca_regenerated" -eq 1 ] || ! valid_pair "$crt" "$key"; then
         echo "  Generating certificate for: ${name} (${ip})"
         tmp_key="${pkiDir}/certs/${name}.key.new"
         tmp_crt="${pkiDir}/certs/${name}.crt.new"
         tmp_csr="/tmp/pki-${name}.csr"
         rm -f "$tmp_key" "$tmp_crt" "$tmp_csr"
-        ${lib.getExe pkgs.openssl} req -new -nodes \
+        openssl req -new -nodes \
           -keyout "$tmp_key" \
           -out "$tmp_csr" \
           -subj "/CN=${name}/O=kleinbem" \
           -addext "subjectAltName=DNS:${name},DNS:${name}.local,IP:${ip}"
 
-        ${lib.getExe pkgs.openssl} x509 -req \
+        openssl x509 -req \
           -in "$tmp_csr" \
           -CA "${pkiDir}/ca.crt" \
           -CAkey "${pkiDir}/ca.key" \
@@ -51,11 +48,11 @@ let
           -days ${certDays} \
           -extfile <(echo "subjectAltName=DNS:${name},DNS:${name}.local,IP:${ip}")
 
-        ${lib.getExe pkgs.openssl} x509 -in "$tmp_crt" -noout >/dev/null
+        valid_pair "$tmp_crt" "$tmp_key"
         chmod 600 "$tmp_key"
         chmod 644 "$tmp_crt"
-        mv -f "$tmp_key" "${pkiDir}/certs/${name}.key"
-        mv -f "$tmp_crt" "${pkiDir}/certs/${name}.crt"
+        mv -f "$tmp_key" "$key"
+        mv -f "$tmp_crt" "$crt"
         rm -f "$tmp_csr"
       fi
     '';
@@ -144,19 +141,35 @@ in
       script = ''
         set -euo pipefail
 
+        valid_pair() {
+          local crt="$1" key="$2" crt_pub key_pub
+          [ -s "$crt" ] && [ -s "$key" ] || return 1
+          crt_pub=$(openssl x509 -in "$crt" -noout -pubkey 2>/dev/null) || return 1
+          key_pub=$(openssl pkey -in "$key" -pubout 2>/dev/null) || return 1
+          [ -n "$crt_pub" ] && [ "$crt_pub" = "$key_pub" ]
+        }
+
         echo "🔐 Internal PKI: Checking certificate state..."
 
-        # --- Generate CA if missing ---
-        if [ ! -f "${pkiDir}/ca.crt" ]; then
+        # --- Generate CA if missing or damaged ---
+        ca_regenerated=0
+        if ! valid_pair "${pkiDir}/ca.crt" "${pkiDir}/ca.key"; then
           echo "  Generating Internal CA..."
+          tmp_ca_key="${pkiDir}/ca.key.new"
+          tmp_ca_crt="${pkiDir}/ca.crt.new"
+          rm -f "$tmp_ca_key" "$tmp_ca_crt"
           openssl req -new -x509 -nodes \
-            -keyout "${pkiDir}/ca.key" \
-            -out "${pkiDir}/ca.crt" \
+            -keyout "$tmp_ca_key" \
+            -out "$tmp_ca_crt" \
             -days ${certDays} \
             -subj "${caSubject}"
 
-          chmod 600 "${pkiDir}/ca.key"
-          chmod 644 "${pkiDir}/ca.crt"
+          valid_pair "$tmp_ca_crt" "$tmp_ca_key"
+          chmod 600 "$tmp_ca_key"
+          chmod 644 "$tmp_ca_crt"
+          mv -f "$tmp_ca_key" "${pkiDir}/ca.key"
+          mv -f "$tmp_ca_crt" "${pkiDir}/ca.crt"
+          ca_regenerated=1
         fi
 
         # --- Generate per-container server certificates ---
