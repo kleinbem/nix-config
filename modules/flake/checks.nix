@@ -196,11 +196,9 @@
             inputs.nixpkgs.legacyPackages.${system}.runCommand "foyer-config-check"
               {
                 nativeBuildInputs = [ inputs.nix-presets.inputs.foyer.packages.${system}.foyer-check-config ];
-                json = self.nixosConfigurations.core-pi.config.system.build.foyerConfigJson;
-                passAsFile = [ "json" ];
               }
               ''
-                foyer-check-config "$jsonPath" > $out
+                foyer-check-config ${self.nixosConfigurations.core-pi.config.system.build.foyerConfig} > $out
               '';
 
           container-parity-known =
