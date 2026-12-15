@@ -534,13 +534,15 @@ in
         if [ -s "$settingsPath" ] && ${pkgs.yq-go}/bin/yq -e 'type == "!!map"' "$settingsPath" >/dev/null 2>&1; then
           tmp=$(mktemp)
           # Declared keys win, except an extension's `enabled`: goose's own
-          # toggle is kept.
+          # toggle is kept. has(), not `//`, which reads `false` as unset.
           ${pkgs.yq-go}/bin/yq eval-all '
             select(fi == 0) as $old
             | select(fi == 1) as $new
             | ($old * $new)
             | with(select(.extensions != null);
-                .extensions |= with_entries(.key as $k | .value.enabled = ($old.extensions[$k].enabled // .value.enabled)))
+                .extensions |= with_entries(.key as $k
+                  | with(select($old.extensions[$k] | has("enabled"));
+                      .value.enabled = $old.extensions[$k].enabled)))
           ' "$settingsPath" "$declared" > "$tmp"
           # A symlinked config was read above; now replace the link itself.
           if [ -L "$settingsPath" ]; then
