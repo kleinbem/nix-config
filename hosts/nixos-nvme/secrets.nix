@@ -24,7 +24,10 @@ let
   hasLoginPin = config.my.security.loginNeedsPasswordAndKey && hasKey "martin_login_pin_hash";
   hasRevueWebhookSecret = config.services.revue.enable && hasKey "revue_webhook_secret";
   hasRevueApiKey = config.services.revue.enable && hasKey "revue_api_key";
-  hasRevueSecrets = hasRevueWebhookSecret || hasRevueApiKey;
+  # `claude setup-token` output: the daemon's Claude provider then no longer
+  # depends on the interactive login, which expires.
+  hasRevueClaudeToken = config.services.revue.enable && hasKey "revue_claude_oauth_token";
+  hasRevueSecrets = hasRevueWebhookSecret || hasRevueApiKey || hasRevueClaudeToken;
   # Plus the opencode module that reads it.
   opencodeGemini =
     config.home-manager.users.martin.modules.opencode.enable && hasKey "gemini_api_key";
@@ -86,6 +89,11 @@ in
         mode = "0400";
       };
       revue_api_key = lib.mkIf hasRevueApiKey {
+        sopsFile = hostSops;
+        owner = "martin";
+        mode = "0400";
+      };
+      revue_claude_oauth_token = lib.mkIf hasRevueClaudeToken {
         sopsFile = hostSops;
         owner = "martin";
         mode = "0400";
@@ -382,6 +390,9 @@ in
             ''
             + lib.optionalString hasRevueApiKey ''
               REVUE_API_KEY=${config.sops.placeholder.revue_api_key}
+            ''
+            + lib.optionalString hasRevueClaudeToken ''
+              CLAUDE_CODE_OAUTH_TOKEN=${config.sops.placeholder.revue_claude_oauth_token}
             ''
             + ''
               GITHUB_APP_ID=${config.sops.placeholder.github_app_id}

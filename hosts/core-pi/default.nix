@@ -187,7 +187,7 @@ let
       conditions = up;
     }
     (direct "cadre" "/health" up)
-    (direct "revue" "/" up)
+    (direct "revue" "/health" up)
     (direct "coderabbit-steward" "/health" up)
     (direct "code-server" "/healthz" up)
     (direct "forgejo" "/api/healthz" [
