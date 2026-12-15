@@ -2406,11 +2406,11 @@
         "treefmt-nix": "treefmt-nix_7"
       },
       "locked": {
-        "lastModified": 1797094252,
-        "narHash": "sha256-jIHZGZBqcTA3+S5VtRca+u8+Hbm1+EAI5fw4sWUMq44=",
+        "lastModified": 1797370539,
+        "narHash": "sha256-S8XCyaE0mnEl+gJ2os5sxnQtmSCb3kE++0EVp1Q9QhU=",
         "owner": "kleinbem",
         "repo": "nix-templates",
-        "rev": "c0176e3091ead76c68f23102f3a5cbfbd3eb9394",
+        "rev": "d3dd5ab5b1fabed062ff88e25b04cf4ae8a76883",
         "type": "github"
       },
       "original": {
