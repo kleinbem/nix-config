@@ -330,7 +330,7 @@ in
 
 ## Deployment Strategy
 
-Every NixOS host deploys itself from the `production` branch (comin; autoUpgrade on nixos-nvme). `just deployment::deploy <host>` is the SSH emergency path. See [DEPLOYMENT-STRATEGY.md](DEPLOYMENT-STRATEGY.md).
+Every NixOS host deploys itself from the `production` branch (comin). `just deployment::deploy <host>` is the SSH emergency path. See [DEPLOYMENT-STRATEGY.md](DEPLOYMENT-STRATEGY.md).
 
 ### Bootstrap (new device)
 1. Create `hosts/<device-name>/` with `default.nix`, a disko layout and `secrets.nix`, and add it to `inventory.nix` and `modules/flake/hosts.nix`.

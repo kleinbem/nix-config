@@ -250,9 +250,9 @@ promote-production moves `production` once the closures are cached
 
 ### Device Deployment
 
-- **comin** hosts poll `production`, check the signature and switch.
-- **nixos-nvme** upgrades nightly (autoUpgrade), or by hand with `just dev::apply`.
-- **Canary (comin hosts):** a signed `testing-<host>` branch on top of `production` deploys to that host only (comin rejects unsigned heads). nixos-nvme has none: test there with `just dev::apply`.
+- Every host runs **comin**: it polls `production`, checks the signature and switches.
+- **nixos-nvme** holds the switch until its nightly `deployAt` window (from 04:00), or switches by hand with `just dev::apply`.
+- **Canary:** a signed `testing-<host>` branch on top of `production` deploys to that host only (comin rejects unsigned heads). On nixos-nvme test with `just dev::apply`.
 - **Rollback:** revert in a PR, or pick the previous generation on the host.
 
 core-gateway and the APs run OpenWrt and deploy through openwrt-config. Details: DEPLOYMENT-STRATEGY.md.
