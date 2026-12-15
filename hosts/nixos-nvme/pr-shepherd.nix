@@ -8,7 +8,12 @@
 # (forks start off). Steward unreachable means the run is skipped.
 # Host-specific: needs the live ~/Develop/github.com/kleinbem checkouts, gh
 # auth, the steward token and YubiKey no-touch signing, like steward-findings.nix.
-{ config, pkgs, ... }:
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}:
 let
   workspace = "${config.home.homeDirectory}/Develop/github.com/kleinbem";
   maxPrs = 5;
@@ -44,8 +49,12 @@ let
     "runner has received a shutdown signal"
   ];
 
-  stewardApi = "https://steward.kleinbem.dev/api/v1";
+  stewardUrl = "https://steward.kleinbem.dev";
   tokenFile = "/run/secrets/cr_steward_cli_token";
+  # The same package the steward container runs (nix-presets' input).
+  crSteward =
+    pkgs.lib.getExe
+      inputs.nix-presets.inputs.coderabbit-steward.packages.${pkgs.stdenv.hostPlatform.system}.default;
   owners = [
     "kleinbem"
     "kleinbem-dev"
@@ -54,7 +63,6 @@ let
   path = pkgs.lib.makeBinPath [
     pkgs.gh
     pkgs.jq
-    pkgs.curl
     pkgs.coreutils
     pkgs.gnugrep
     pkgs.gawk
@@ -65,10 +73,8 @@ let
   listPrs = pkgs.writeShellScript "pr-shepherd-list-prs" ''
     set -euo pipefail
     export PATH=${path}:$PATH
-    # Token via curl's stdin config so it never shows in process arguments.
-    enabled=$(printf 'header = "Authorization: Bearer %s"\n' "$(cat ${tokenFile})" |
-      curl -fsS --max-time 30 -K - "${stewardApi}/budget" |
-      jq -r '.[] | select(.shepherd_enabled == true) | .repo')
+    enabled=$(CR_STEWARD_URL=${stewardUrl} CR_STEWARD_API_TOKEN_FILE=${tokenFile} \
+      ${crSteward} repos --shepherd)
     for owner in ${builtins.concatStringsSep " " owners}; do
       gh search prs --owner "$owner" --state open --draft=false --limit 200 \
         --json repository,number,author \

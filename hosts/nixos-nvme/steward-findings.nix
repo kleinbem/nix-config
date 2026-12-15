@@ -4,10 +4,19 @@
 # cr-review + --auto --squash by default; --draft for high-blast-radius repos).
 # Host-specific: requires the live ~/Develop/github.com/kleinbem checkouts,
 # YubiKey no-touch signing, and /run/secrets/cr_steward_cli_token.
-{ config, pkgs, ... }:
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}:
 let
   workspace = "${config.home.homeDirectory}/Develop/github.com/kleinbem";
   tokenFile = "/run/secrets/cr_steward_cli_token";
+  # The same package the steward container runs (nix-presets' input).
+  crSteward =
+    pkgs.lib.getExe
+      inputs.nix-presets.inputs.coderabbit-steward.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   runScript = pkgs.writeShellScript "steward-findings-nightly" ''
     set -euo pipefail
@@ -17,21 +26,15 @@ let
       exit 0
     fi
 
-    API="https://steward.kleinbem.dev/api/v1"
-    CURL="${pkgs.curl}/bin/curl"
-    JQ="${pkgs.jq}/bin/jq"
+    export CR_STEWARD_URL="https://steward.kleinbem.dev"
+    export CR_STEWARD_API_TOKEN_FILE="${tokenFile}"
     GH="${pkgs.gh}/bin/gh"
 
-    # Pass the bearer token via curl stdin config (-K -) so it never appears in
-    # process arguments. Fail loudly on API/jq/gh errors instead of exiting 0.
+    # Fail loudly on steward or gh errors instead of exiting 0.
     target_repo=""
     target_status=""
     for status in real new; do
-      findings_json=$(
-        printf 'header = "Authorization: Bearer %s"\n' "$(cat "${tokenFile}")" \
-          | "$CURL" -fsS -K - "$API/findings?status=$status"
-      )
-      repos=$(printf '%s' "$findings_json" | "$JQ" -r '[.[].repo] | unique | .[]')
+      repos=$(${crSteward} repos --with-findings "$status")
 
       for repo in $repos; do
         name="''${repo#*/}"
