@@ -44,26 +44,18 @@ let
 
   defaultExe = agents.${cfg.defaultAgent}.exe;
 
-  # nix-presets' modules.mcp servers as goose stdio extensions, so goose gets
-  # the same tools as the other clients. goose.settings wins on conflicts.
-  # They start disabled (CLIs first); one switched on in goose stays on, see
-  # gooseSettings below.
+  # nix-presets' modules.mcp servers as goose extensions (services.cadre merges
+  # them into goose's config.yaml), so goose gets the same tools as the other
+  # clients. They start disabled (CLIs first); one switched on in goose stays on.
   mcpServers = lib.optionalAttrs (lib.attrByPath [ "modules" "mcp" "enable" ] false config) (
     lib.attrByPath [ "modules" "mcp" "servers" ] { } config
   );
-  gooseMcpExtensions = lib.mapAttrs (name: server: {
-    type = "stdio";
-    inherit name;
-    enabled = false;
+  gooseMcpExtensions = lib.mapAttrs (_: server: {
+    enabled = lib.mkDefault false;
     cmd = server.command;
     inherit (server) args;
     envs = server.env;
-    env_keys = [ ];
-    timeout = 300;
   }) mcpServers;
-  gooseFinalSettings = lib.recursiveUpdate (lib.optionalAttrs cfg.goose.mcpExtensions {
-    extensions = gooseMcpExtensions;
-  }) cfg.goose.settings;
 
   # Every agent we must put on PATH: the default plus any explicit extras.
   wantedAgents = lib.unique ([ cfg.defaultAgent ] ++ cfg.installAgents);
@@ -356,51 +348,15 @@ in
     };
 
     goose = {
-      settings = lib.mkOption {
-        type = lib.types.attrsOf lib.types.anything;
-        default = { };
-        example = lib.literalExpression ''
-          {
-            active_provider = "claude-acp";
-            providers.claude-acp = {
-              enabled = true;
-              configured = true;
-              model = "current";
-            };
-            extensions.buzz = {
-              type = "stdio";
-              name = "buzz";
-              enabled = true;
-              cmd = lib.getExe pkgs.buzz-dev-mcp;
-              args = [ ];
-              timeout = 300;
-            };
-          }
-        '';
-        description = ''
-          Keys to enforce in ~/.config/goose/config.yaml (provider, extensions,
-          GOOSE_* settings). goose writes that file itself (`goose configure`,
-          provider migrations), so it stays a real file: on every activation
-          these keys are deep-merged over it (lists are replaced, not appended)
-          and every key not declared here is left alone. API keys never belong
-          here; goose ignores them in config.yaml (keyring or env instead).
-        '';
-      };
-
       mcpExtensions = lib.mkOption {
         type = lib.types.bool;
         default = true;
         description = ''
           Register every server of `modules.mcp` (nix-presets) as a goose stdio
           extension, keyed by its name, so goose has the same tools as the other
-          clients. Override single ones in `goose.settings.extensions.<name>`.
+          clients. Override single ones in `services.cadre.goose.extensions.<name>`;
+          every other config.yaml key goes in `services.cadre.goose.settings`.
         '';
-      };
-
-      finalSettings = lib.mkOption {
-        type = lib.types.attrsOf lib.types.anything;
-        readOnly = true;
-        description = "What the activation merges into goose's config.yaml: the MCP extensions plus `goose.settings`.";
       };
 
       extraPackages = lib.mkOption {
@@ -409,7 +365,7 @@ in
         example = lib.literalExpression "[ pkgs.claude-agent-acp ]";
         description = ''
           Packages goose needs on PATH next to itself, such as the ACP adapter
-          of the provider in `goose.settings` (goose resolves `claude-agent-acp`
+          of the provider in `services.cadre.goose.settings` (goose resolves `claude-agent-acp`
           and friends from PATH). Only installed when goose is a selected agent.
         '';
       };
@@ -524,45 +480,10 @@ in
       ];
     };
 
-    # Same merge for goose's config.yaml (YAML, so yq instead of jq).
-    modules.ai-agents.goose.finalSettings = gooseFinalSettings;
-
-    home.activation.gooseSettings = lib.mkIf (wantsGoose && gooseFinalSettings != { }) (
-      lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        settingsPath="${config.home.homeDirectory}/.config/goose/config.yaml"
-        declared=${pkgs.writeText "goose-config.yaml" (builtins.toJSON gooseFinalSettings)}
-        if [ -s "$settingsPath" ] && ${pkgs.yq-go}/bin/yq -e 'type == "!!map"' "$settingsPath" >/dev/null 2>&1; then
-          tmp=$(mktemp)
-          # Declared keys win, except an extension's `enabled`: goose's own
-          # toggle is kept. has(), not `//`, which reads `false` as unset.
-          ${pkgs.yq-go}/bin/yq eval-all '
-            select(fi == 0) as $old
-            | select(fi == 1) as $new
-            | ($old * $new)
-            | with(select(.extensions != null);
-                .extensions |= with_entries(.key as $k
-                  | with(select($old.extensions[$k] | has("enabled"));
-                      .value.enabled = $old.extensions[$k].enabled)))
-          ' "$settingsPath" "$declared" > "$tmp"
-          # A symlinked config was read above; now replace the link itself.
-          if [ -L "$settingsPath" ]; then
-            run rm -f "$settingsPath"
-          fi
-          run install -m644 "$tmp" "$settingsPath"
-          rm -f "$tmp"
-        else
-          if [ -L "$settingsPath" ] && [ ! -e "$settingsPath" ]; then
-            run rm -f "$settingsPath"
-          elif [ -e "$settingsPath" ]; then
-            run mv "$settingsPath" "$settingsPath.invalid"
-          fi
-          tmp=$(mktemp)
-          ${pkgs.yq-go}/bin/yq -P '.' "$declared" > "$tmp"
-          run install -Dm644 "$tmp" "$settingsPath"
-          rm -f "$tmp"
-        fi
-      ''
-    );
+    # goose's config.yaml gets the same kind of merge from services.cadre.
+    services.cadre.goose.extensions = lib.mkIf (
+      wantsGoose && cfg.goose.mcpExtensions
+    ) gooseMcpExtensions;
 
     # Follow the system journal for coredumps and nudge toward crash-to-agent.
     # No privilege needed: martin is in `wheel`, which can read the journal.

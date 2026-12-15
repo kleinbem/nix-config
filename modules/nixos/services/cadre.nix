@@ -137,12 +137,7 @@ in
 
     # /var is tmpfs: persist DynamicUser state (node identity + model cache).
     environment.persistence = lib.mkIf (options.environment ? persistence) {
-      "/nix/persist".directories =
-        lib.optional (cfg.backend == "mesh") "/var/lib/private/mesh-llm"
-        ++ lib.optional (cfg.backend == "ollama") "/var/lib/private/ollama"
-        ++ map (name: "/var/lib/private/cadre-buzz-${name}") (
-          lib.attrNames config.services.cadre.buzz.agents
-        );
+      "/nix/persist".directories = config.services.cadre.stateDirectories;
     };
   };
 }
