@@ -9,22 +9,15 @@
   ...
 }:
 let
-  inherit (inputs.nix-detour-fleet.inputs.nix-detour.lib) watch;
   hosts = lib.filterAttrs (
     name: _: !(lib.hasPrefix "container-factory" name)
   ) self.nixosConfigurations;
-  systems = [
-    "x86_64-linux"
-    "aarch64-linux"
-  ];
-  hostsOf = system: lib.filterAttrs (_: host: host.pkgs.stdenv.hostPlatform.system == system) hosts;
 in
 {
-  flake.nixDetourWatch = lib.genAttrs systems (
-    system:
-    lib.foldl' (watched: host: watched // watch.nixos host) { } (lib.attrValues (hostsOf system))
-  );
-  flake.nixDetourTargets = lib.genAttrs systems (
-    system: lib.mapAttrs (_: watch.target) (hostsOf system)
-  );
+  flake = {
+    inherit (inputs.nix-detour-fleet.inputs.nix-detour.lib.watch.hosts hosts)
+      nixDetourWatch
+      nixDetourTargets
+      ;
+  };
 }

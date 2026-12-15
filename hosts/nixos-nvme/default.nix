@@ -125,14 +125,6 @@
       snapper.enable = true;
       tang.enable = true;
       threeDPrinting.enable = true; # Bambu Lab A1 mini: slicers + LAN discovery
-      # detour.kleinbem.dev: edits the holds and PRs in the primary checkouts.
-      nixDetourWeb = {
-        enable = true;
-        inherit (myInventory.network.nodes.nix-detour) port;
-        allowedHosts = [ myInventory.network.nodes.nix-detour.domain ];
-        holdsFile = "/home/martin/Develop/github.com/kleinbem/nix-detour-fleet/held-packages.json";
-        prsFile = "/home/martin/Develop/github.com/kleinbem/nix-packages/nixpkgs-prs.json";
-      };
     };
     # Fleet backups (modules/nixos/backup.nix); tang, buzz, caido and dev-db
     # register their own items. /home and per-app state still go through the
@@ -181,6 +173,17 @@
   };
 
   services = {
+    # detour.kleinbem.dev: edits the holds and PRs in the primary checkouts.
+    # All interfaces; network.nix opens the port on the mesh and Wi-Fi only.
+    nix-detour-web = {
+      enable = true;
+      user = "martin";
+      listenAddress = "0.0.0.0";
+      inherit (myInventory.network.nodes.nix-detour) port;
+      allowedHosts = [ myInventory.network.nodes.nix-detour.domain ];
+      holdsFile = "/home/martin/Develop/github.com/kleinbem/nix-detour-fleet/held-packages.json";
+      prsFile = "/home/martin/Develop/github.com/kleinbem/nix-packages/nixpkgs-prs.json";
+    };
     # SystemMaxUse restates core.nix's 4G (mkForce resolves the attrset merge
     # in the settings branch); the other keys are host-only. See core.nix for
     # why both branches exist.

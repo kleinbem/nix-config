@@ -1915,11 +1915,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796694404,
-        "narHash": "sha256-vq9C4XM6IBhhq+FmPc0o62ZehhxSJC64AG78Dr/5sQE=",
+        "lastModified": 1797368727,
+        "narHash": "sha256-Iwsm+BsonKce2eiXD/vLfbOU5s3Y83JPPQXFwP7nKUM=",
         "owner": "kleinbem-dev",
         "repo": "nix-detour",
-        "rev": "268bdfc823815931666dfbc3e1db5d3bfcec8847",
+        "rev": "47cd7bb18db5cd9c3c250f1bb583571d71b155ca",
         "type": "github"
       },
       "original": {
@@ -1942,11 +1942,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796723683,
-        "narHash": "sha256-cE9baggRGfxLnMQlxq01QtZDAuz4teUBtupD+TnBVb0=",
+        "lastModified": 1797385863,
+        "narHash": "sha256-KlzTQ1RPCrmN4lcOTHB0vTWBPBtQnFw7iP0XdQf7jzo=",
         "owner": "kleinbem",
         "repo": "nix-detour-fleet",
-        "rev": "8bcba0cdf0459857d7cd8fb481e436393f9ba4d8",
+        "rev": "0b179e4e731a1e8162864dca7e92c6e4d2b6d647",
         "type": "github"
       },
       "original": {
