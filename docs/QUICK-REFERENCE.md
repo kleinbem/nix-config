@@ -101,7 +101,7 @@ just jj::push-all            # Push all to GitHub
 
 ## Device Deployment
 
-Hosts deploy themselves: a merge to `main` builds, Promote moves `production`, and comin (or autoUpgrade on nixos-nvme) switches. See [DEPLOYMENT-STRATEGY.md](DEPLOYMENT-STRATEGY.md).
+Hosts deploy themselves: a merge to `main` builds, Promote moves `production`, and comin switches (nixos-nvme only overnight, from 04:00). See [DEPLOYMENT-STRATEGY.md](DEPLOYMENT-STRATEGY.md).
 
 ```bash
 just apply                          # this machine: pull, verify, switch
@@ -280,14 +280,11 @@ machinectl shell caddy /bin/bash
 
 ## Health Checks
 
-### Quick Fleet Audit
+### Does Everything Still Evaluate
 
 ```bash
-# Run health check script
-./tools/fleet-health-check.sh
-
-# Check one device
-./tools/fleet-health-check.sh core-pi
+just dev::check-hosts        # nix flake check over every host
+just dev::check core-pi      # evaluate one host
 ```
 
 ### Manual Checks
@@ -373,7 +370,7 @@ alias rebuild-rollback='sudo nixos-rebuild switch --rollback'
 
 If something is broken and you're stuck:
 1. Check `docs/TROUBLESHOOTING.md` (symptom → diagnosis)
-2. Run `./tools/fleet-health-check.sh` (system state)
+2. Run `ssh <device> "systemctl list-failed; comin status"` (system state)
 3. Check `journalctl` on affected device
 4. Review recent commits (`jj log -n 5`)
 5. Roll back if needed (`jj revert -r <bad> -o @`, landed as a PR)
