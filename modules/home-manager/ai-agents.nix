@@ -16,6 +16,9 @@ let
       exe = "claude";
       package = pkgs.claude-code;
       skillDir = ".claude/skills";
+      # A personal skill replaces Claude Code's bundled skill of the same
+      # name. Keep the bundled /code-review; the other agents get upstream's.
+      skipSkills = [ "code-review" ];
     };
     opencode = {
       exe = "opencode";
@@ -179,20 +182,51 @@ let
           || { echo "${skill}: no SKILL.md frontmatter to patch" >&2; exit 1; }
       ''
     ) (lib.filterAttrs (_: type: type == "directory") (builtins.readDir "${repo}/skills"));
-  skills =
-    lib.concatMapAttrs (
-      plugin: _:
-      let
-        dir = "${skillsRepo}/plugins/${plugin}/skills";
-      in
-      # A plugin may ship only hooks or commands, without skills/.
-      lib.optionalAttrs (builtins.pathExists dir) (
-        lib.mapAttrs (skill: _: "${dir}/${skill}") (
-          lib.filterAttrs (_: type: type == "directory") (builtins.readDir dir)
-        )
+  fleetSkillSets = lib.mapAttrsToList (
+    plugin: _:
+    let
+      dir = "${skillsRepo}/plugins/${plugin}/skills";
+    in
+    # A plugin may ship only hooks or commands, without skills/.
+    lib.optionalAttrs (builtins.pathExists dir) (
+      lib.mapAttrs (skill: _: "${dir}/${skill}") (
+        lib.filterAttrs (_: type: type == "directory") (builtins.readDir dir)
       )
-    ) (builtins.readDir "${skillsRepo}/plugins")
-    // manualRootSkills inputs.home-assistant-skills;
+    )
+  ) (builtins.readDir "${skillsRepo}/plugins");
+  # Plus mattpocock/skills, unmodified: its skills call each other by bare
+  # name. The set is upstream's own plugin manifest, so its in-progress/ and
+  # misc/ drafts stay out and newly promoted skills arrive with the lock.
+  pocockSkills =
+    let
+      repo = inputs.mattpocock-skills;
+      manifest = lib.importJSON "${repo}/.claude-plugin/plugin.json";
+    in
+    lib.listToAttrs (
+      map (
+        path: lib.nameValuePair (baseNameOf path) "${repo}/${lib.removePrefix "./" path}"
+      ) manifest.skills
+    );
+  # The skill dirs are flat, so a name used twice would let one source
+  # silently replace another's skill. Upstream names stay; rename the fleet one.
+  skills =
+    lib.zipAttrsWith
+      (
+        skill: sources:
+        if lib.length sources == 1 then
+          lib.head sources
+        else
+          throw "ai-agents: skill '${skill}' comes from ${toString (lib.length sources)} sources: ${
+            lib.concatMapStringsSep ", " toString sources
+          }"
+      )
+      (
+        fleetSkillSets
+        ++ [
+          (manualRootSkills inputs.home-assistant-skills)
+          pocockSkills
+        ]
+      );
 
   # Deep-merges declared keys into a JSON settings file (lists are replaced).
   # Reads comments, as Gemini CLI does (strip-json-comments). Exit 3 = nothing
@@ -336,7 +370,7 @@ in
     skills.enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Link every skill from the kleinbem/skills repo into every agent's skills dir.";
+      description = "Link every skill from kleinbem/skills and the upstream skill inputs into every agent's skills dir.";
     };
 
     claude.settings = lib.mkOption {
@@ -483,15 +517,21 @@ in
       file = lib.mkMerge [
         (lib.mkIf cfg.skills.enable (
           lib.mkMerge (
-            lib.concatMap (
-              skillDir:
-              lib.mapAttrsToList (skill: source: {
-                "${skillDir}/${skill}" = {
-                  inherit source;
-                  recursive = true;
-                };
-              }) skills
-            ) (lib.filter (d: d != null) (lib.mapAttrsToList (_: a: a.skillDir) agents) ++ [ ".agents/skills" ])
+            lib.concatMap
+              (
+                {
+                  skillDir,
+                  skipSkills ? [ ],
+                  ...
+                }:
+                lib.mapAttrsToList (skill: source: {
+                  "${skillDir}/${skill}" = {
+                    inherit source;
+                    recursive = true;
+                  };
+                }) (removeAttrs skills skipSkills)
+              )
+              (lib.filter (a: a.skillDir != null) (lib.attrValues agents) ++ [ { skillDir = ".agents/skills"; } ])
           )
         ))
         (lib.mkIf gooseNtfyEnabled {

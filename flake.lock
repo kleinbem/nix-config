@@ -1812,6 +1812,22 @@
         "type": "github"
       }
     },
+    "mattpocock-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797326484,
+        "narHash": "sha256-/aJNh5rrVPbC1J7c5/dGA9aVjj67GqoTtAAJBsYvIYE=",
+        "owner": "mattpocock",
+        "repo": "skills",
+        "rev": "295a2de07ad67c3a37665d2784377a030dcffac4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mattpocock",
+        "repo": "skills",
+        "type": "github"
+      }
+    },
     "mk-shell-bin": {
       "locked": {
         "lastModified": 1677004959,
@@ -3478,6 +3494,7 @@
         "kleinbem-secrets": "kleinbem-secrets",
         "kleinbem-skills": "kleinbem-skills",
         "lanzaboote": "lanzaboote",
+        "mattpocock-skills": "mattpocock-skills",
         "nix-app-center": "nix-app-center",
         "nix-detour-fleet": "nix-detour-fleet",
         "nix-devshells": "nix-devshells",
