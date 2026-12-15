@@ -169,7 +169,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 
 ### `my.containers.dashboard`
 
-- **Declared:** `nix-presets/containers/dashboard/foyer/default.nix:27`
+- **Declared:** `nix-presets/containers/dashboard/foyer/default.nix:23`
 - **Sub-options:** `configFile`, `feedDir`, `gatusUrl`
 - **Configured in:** `host:core-pi`, `preset:nix-presets/checks/dashboard-foyer.nix`
 
