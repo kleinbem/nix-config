@@ -80,57 +80,9 @@
         inherit (prev.stdenv.hostPlatform) system;
         config.allowUnfree = true;
       };
-
-      # -----------------------------------------------------------------------
-      # Fixes for nixos-unstable regressions that need a change to the package.
-      # A package that only needs another nixpkgs (stable, or the last commit
-      # where it worked) goes to kleinbem/nix-detour-fleet instead.
-      # -----------------------------------------------------------------------
-
-      # flashrom 1.8.0's cmocka test suite fails on aarch64
-      # (`write_chip_bad_status_test`), which breaks raspberrypi-eeprom →
-      # rpi-eeprom-update.service → the whole core-pi/hass-pi toplevel.
-      # Upstream-flaky, not our bug; skip the check until nixpkgs fixes it.
-      flashrom = prev.flashrom.overrideAttrs (_: {
-        doCheck = false;
-        doInstallCheck = false;
-      });
-
-      # nodejs 26.10.0 fails on aarch64 under GCC 16: V8's memcopy.h uses
-      # CHAR_BIT without <climits> (NixOS/nixpkgs#568974). aarch64 only so
-      # x86_64 keeps Hydra's cache. Self-retiring once the version moves or
-      # upstream adds <climits>; delete it then.
-      nodejs-slim_26 =
-        if
-          !prev.stdenv.hostPlatform.isAarch64
-          || prev.nodejs-slim_26.version != "26.10.0"
-          || lib.hasInfix "climits" (prev.nodejs-slim_26.postPatch or "")
-        then
-          prev.nodejs-slim_26
-        else
-          prev.nodejs-slim_26.overrideAttrs (old: {
-            postPatch = (old.postPatch or "") + ''
-              substituteInPlace deps/v8/src/base/memcopy.h \
-                --replace-fail '#include <stdlib.h>' '#include <climits>
-              #include <stdlib.h>'
-            '';
-            # test-tls-hello-parser-failure depends on RST-vs-FIN timing and
-            # fails on the GH arm runner; skipped like nixpkgs' other
-            # environment-dependent TLS tests.
-            checkFlags = map (
-              f: if lib.hasPrefix "CI_SKIP_TESTS=" f then f + ",test-tls-hello-parser-failure" else f
-            ) old.checkFlags;
-          });
-
-      # Fix pygount build failure in nix-hardware (strict chardet bound)
-      pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
-        (_python-final: python-prev: {
-          pygount = python-prev.pygount.overrideAttrs (old: {
-            nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ python-prev.pythonRelaxDepsHook ];
-            pythonRelaxDeps = [ "chardet" ];
-          });
-        })
-      ];
+      # No package fixes here: a nixos-unstable regression goes to
+      # kleinbem/nix-detour-fleet (a hold, or a fix with a patch or override),
+      # where it ends by itself once nixpkgs builds again.
     })
   ];
 
