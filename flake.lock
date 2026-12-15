@@ -2337,11 +2337,11 @@
         "treefmt-nix": "treefmt-nix_5"
       },
       "locked": {
-        "lastModified": 1797292126,
-        "narHash": "sha256-EpsRRzSN1A5wF1phTQlP17yrI4d/pikkbN1XX2gQ7PY=",
+        "lastModified": 1797350705,
+        "narHash": "sha256-mbCIn/HnucpK80jyeE2VUGPdgcXyYTVJbJlZfE9GpV4=",
         "owner": "kleinbem",
         "repo": "nix-packages",
-        "rev": "f13a1a91a746da11c14509c4234860c8841ab45b",
+        "rev": "ffe00571ec1256ee611a5a0ecedc02073f429327",
         "type": "github"
       },
       "original": {
@@ -2380,11 +2380,11 @@
         "treefmt-nix": "treefmt-nix_6"
       },
       "locked": {
-        "lastModified": 1797270835,
-        "narHash": "sha256-A4Lx3SK9RysQLAQEOA8D64FCh0/mL9vFxL/FY7MI+js=",
+        "lastModified": 1797367917,
+        "narHash": "sha256-4JVjCu6rLxJsSZ5jkskHZWFoIuUlJhsPEf21uWHYOGs=",
         "owner": "kleinbem",
         "repo": "nix-presets",
-        "rev": "7d60bd1155a58c3c5cc213da4235d95161042542",
+        "rev": "b7ba74f67e62ac6d8dbb3cb50174d5e18143f688",
         "type": "github"
       },
       "original": {
