@@ -222,9 +222,8 @@ let
     endpoints = map withAlerts gatusEndpoints;
   };
 
-  foyerConfigFile = pkgs.writeText "foyer-config.json" (
-    builtins.toJSON (import ./foyer.nix { inherit lib myInventory gatusEndpoints; })
-  );
+  foyerConfigJson = builtins.toJSON (import ./foyer.nix { inherit lib myInventory gatusEndpoints; });
+  foyerConfigFile = pkgs.writeText "foyer-config.json" foyerConfigJson;
 
   # attic-ui ships neutral upstream defaults; layer fleet settings via /config.json.
   atticUiRoot = pkgs.symlinkJoin {
@@ -290,6 +289,9 @@ in
 
   # Adds to rpi5-node.nix's keys; only this host runs Caddy. keys.nix
   # explains why it's a plain unattended key, not FIDO2.
+  # Read by the foyer-config flake check (modules/flake/checks.nix).
+  system.build.foyerConfigJson = foyerConfigJson;
+
   users.users.martin.openssh.authorizedKeys.keys = [
     (import "${self}/modules/nixos/keys.nix").ssh.caddy-ca-refresh
   ];
