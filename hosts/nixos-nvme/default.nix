@@ -368,6 +368,8 @@
       # Nightly agy worker that triages coderabbit-steward findings and opens
       # at most one tested Draft PR per night.
       ./steward-findings.nix
+      # Monthly agent refresh of the kleinbem/skills contribution skills.
+      ./skills-refresh.nix
       # Re-runs infra-failed PR jobs and answers open review threads nightly.
       ./pr-shepherd.nix
       # Offloads HF_HOME to /mnt/data and reaps stale Cargo target caches weekly.
