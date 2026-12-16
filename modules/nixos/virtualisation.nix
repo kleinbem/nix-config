@@ -197,11 +197,11 @@ in
             RemainAfterExit = true;
           };
           script = ''
-            # Recreate only when the subnet or bridge changed, and without -f:
+            # Recreate only when subnet, gateway or bridge changed, and without -f:
             # `rm -f` also removes every container attached to the network.
-            want="${config.my.network.subnet} ${config.my.network.bridge}"
+            want="${config.my.network.subnet} ${config.my.network.hostAddress} ${config.my.network.bridge}"
             have=$(${pkgs.podman}/bin/podman network inspect cbr0 \
-              --format '{{range .Subnets}}{{.Subnet}}{{end}} {{.NetworkInterface}}' 2>/dev/null || true)
+              --format '{{range .Subnets}}{{.Subnet}} {{.Gateway}}{{end}} {{.NetworkInterface}}' 2>/dev/null || true)
             if [ "$have" != "$want" ]; then
               if [ -n "$have" ]; then
                 ${pkgs.podman}/bin/podman network rm cbr0
