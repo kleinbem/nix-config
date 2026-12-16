@@ -51,6 +51,20 @@ in
     hostName = "hass-pi";
     # nftables must be on, or nftables.tables.* below silently does nothing.
     nftables.enable = true;
+    # The airlock lets photo-frame reach its own /24, which includes this host's
+    # 10.85.49.1 (Matter websocket, OTBR REST); it needs nothing from the host.
+    # tracking: kleinbem-dev/nix-gantry#72
+    nftables.tables.zt-photo-frame-host = {
+      family = "inet";
+      content = ''
+        chain input {
+          type filter hook input priority filter; policy accept;
+          ip saddr ${myInventory.network.nodes.photo-frame.ip} ct state { established, related } accept
+          ip saddr ${myInventory.network.nodes.photo-frame.ip} limit rate 6/minute log prefix "zt-photo-frame-host drop: "
+          ip saddr ${myInventory.network.nodes.photo-frame.ip} drop
+        }
+      '';
+    };
     nftables.tables.hass-dnat = {
       family = "ip";
       content = ''
