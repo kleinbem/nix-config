@@ -97,8 +97,7 @@ let
       credentialsFile = "/run/secrets/factory-dummy";
       noTLSVerify = true;
       egress.restrictLan = false; # host-side tables, see hermes
-      # The routes are baked into the closure: same source as core-pi's
-      # host tunnel (modules/nixos/services/cloudflare-tunnel.nix).
+      # The routes are baked into the closure, so core-pi uses the same source.
       inherit
         (import ../../lib/cloudflare-ingress.nix {
           inherit lib myInventory;
