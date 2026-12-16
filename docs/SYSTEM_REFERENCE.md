@@ -51,6 +51,7 @@
 - 🏠 **Home Assistant** (`home-assistant`) `10.85.49.10:8123` → `hass.kleinbem.dev` — Smart Home Automation. _[src: nix-presets/containers/home-assistant.nix:14]_
 - 🎵 **Music Assistant** (`music-assistant`) `10.85.49.11` — Music library and multiroom players. _[src: nix-presets/containers/music-assistant.nix:14]_
 - 🐾 **OpenClaw** (`openclaw`) `10.85.49.112` — Dedicated agent framework. _[src: nix-presets/containers/openclaw.nix:14]_
+- 📦 **photo-frame** (`photo-frame`) `10.85.49.14` _[src: nix-presets/containers/photo-frame.nix:16]_
 
 ### mac-mini
 
@@ -113,7 +114,6 @@
 - `node-red` — Node-RED _[src: nix-presets/containers/node-red.nix:19]_
 - `ollama` — Ollama _[src: nix-presets/containers/ollama.nix:13]_
 - `ollama-orin` — Ollama Orin Nano
-- `photo-frame` _[src: nix-presets/containers/photo-frame.nix:16]_
 - `playground` — Playground _[src: nix-presets/containers/playground.nix:14]_
 - `revue` — Revue AI Reviewer _[src: nix-presets/containers/revue.nix:28]_
 - `standalone` _[src: nix-presets/containers/common.nix:3]_

@@ -351,7 +351,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 
 - **Declared:** `nix-presets/containers/photo-frame.nix:16`
 - **Sub-options:** `allowedClients`, `enable`, `ip`, `memoryLimit`, `photoDir`, `port`, `tls.airlock`
-- **Configured in:** `preset:nix-presets/checks/photo-frame.nix`
+- **Configured in:** `host:hass-pi`, `preset:nix-presets/checks/photo-frame.nix`
 
 ### `my.containers.playground`
 
@@ -545,7 +545,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 
 - **Declared:** `nix-presets/nixosModules/photo-frame/default.nix:19`
 - **Sub-options:** `backup`, `enable`, `openFirewallOn`, `photoDir`, `port`, `supplementaryGroups`
-- **Configured in:** `host:hass-pi`, `preset:nix-presets/containers/photo-frame.nix`
+- **Configured in:** `preset:nix-presets/containers/photo-frame.nix`
 
 ### `my.services.printing`
 
