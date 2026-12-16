@@ -2134,6 +2134,20 @@ services:
     upstream_preset: nix-presets/containers/paperless.nix
     persistence_path: /var/lib/machines/paperless
     description: Document management system with OCR.
+  photo-frame:
+    name: photo-frame
+    category: General
+    host: hass-pi
+    ip: 10.85.49.14
+    port: null
+    external_port: null
+    domain: null
+    public: false
+    auth: Default
+    mtls: false
+    upstream_preset: nix-presets/containers/photo-frame.nix
+    persistence_path: /var/lib/machines/photo-frame
+    description: ''
   playground:
     name: Playground
     category: Dev
