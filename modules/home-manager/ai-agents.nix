@@ -413,6 +413,13 @@ in
         message = "modules.ai-agents: opencode is selected but modules.opencode.enable is false — nothing puts `opencode` on PATH.";
       }
       {
+        # services.cadre does the config.yaml merge, and only while it is enabled.
+        assertion =
+          !(wantsGoose && cfg.goose.mcpExtensions && mcpServers != { })
+          || (config.services.cadre.enable or false);
+        message = "modules.ai-agents.goose.mcpExtensions needs services.cadre.enable: cadre merges the extensions into goose's config.yaml. Enable it (node.enable = false for no local node) or set mcpExtensions = false.";
+      }
+      {
         assertion =
           !gooseNtfyEnabled || gooseNtfy.tokenFile == null || lib.hasPrefix "https://" gooseNtfy.url;
         message = "modules.ai-agents.goose.ntfy.tokenFile is set, but ntfy.url is not https://: the bearer token would go out in clear text.";
