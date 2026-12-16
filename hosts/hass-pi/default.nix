@@ -78,7 +78,7 @@ in
               iifname "end0" tcp dport { 8095, 8097, 8927 } dnat to 10.85.49.11
               # Photo frame: the panels keep http://10.0.0.21:8099. No masquerade,
               # so its allowedClients see their real addresses.
-              iifname "end0" tcp dport 8099 dnat to 10.85.49.14
+              iifname "end0" tcp dport 8099 dnat to ${myInventory.network.nodes.photo-frame.ip}
               # The same from the containers to the host's LAN address, so one URL
               # works everywhere: Music Assistant's "Login with Home Assistant"
               # sends the browser to the HA URL it uses itself.
