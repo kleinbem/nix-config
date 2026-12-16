@@ -14,7 +14,7 @@
 - **devenv**: `8df36949`
 - **nix-packages**: `0a1dedc2`
 - **nix-hardware**: `c82949de`
-- **nix-presets**: `0771f916`
+- **nix-presets**: `d81fbc7a`
 - **nix-devshells**: `f32c0e88`
 - **nix-gantry**: `ee44ac96`
 
@@ -116,5 +116,6 @@
 - `revue` — Revue AI Reviewer _[src: nix-presets/containers/revue.nix:28]_
 - `standalone` _[src: nix-presets/containers/common.nix:3]_
 - `syncthing-orin` — Syncthing (Orin)
+- `wyoming` _[src: nix-presets/containers/wyoming.nix:14]_
 
 ## 🤖 AI Capabilities (MCP Tools)

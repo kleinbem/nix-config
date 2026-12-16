@@ -2231,6 +2231,20 @@ services:
     upstream_preset: nix-presets/containers/vaultwarden.nix
     persistence_path: /var/lib/machines/vaultwarden
     description: Self-hosted password manager (people + personas).
+  wyoming:
+    name: wyoming
+    category: General
+    host: hass-pi
+    ip: 10.85.49.12
+    port: null
+    external_port: null
+    domain: null
+    public: false
+    auth: Default
+    mtls: false
+    upstream_preset: nix-presets/containers/wyoming.nix
+    persistence_path: /var/lib/machines/wyoming
+    description: ''
 modules_system:
   ai-hardening.nix:
     file: nix-config/modules/nixos/ai-hardening.nix
