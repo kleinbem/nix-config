@@ -49,46 +49,50 @@ in
 
   networking = {
     hostName = "hass-pi";
-    # nftables must be on, or nftables.tables.* below silently does nothing.
-    nftables.enable = true;
-    # The airlock lets photo-frame reach its own /24, which includes this host's
-    # 10.85.49.1 (Matter websocket, OTBR REST); it needs nothing from the host.
-    # tracking: kleinbem-dev/nix-gantry#72
-    nftables.tables.zt-photo-frame-host = {
-      family = "inet";
-      content = ''
-        chain input {
-          type filter hook input priority filter; policy accept;
-          ip saddr ${myInventory.network.nodes.photo-frame.ip} ct state { established, related } accept
-          ip saddr ${myInventory.network.nodes.photo-frame.ip} limit rate 6/minute log prefix "zt-photo-frame-host drop: "
-          ip saddr ${myInventory.network.nodes.photo-frame.ip} drop
-        }
-      '';
-    };
-    nftables.tables.hass-dnat = {
-      family = "ip";
-      content = ''
-        chain prerouting {
-          type nat hook prerouting priority dstnat; policy accept;
-          iifname "end0" tcp dport 8123 dnat to 10.85.49.10:8123
-          # Music Assistant: web UI, stream port (players fetch audio from
-          # it) and Sendspin.
-          iifname "end0" tcp dport { 8095, 8097, 8927 } dnat to 10.85.49.11
-          # Photo frame: the panels keep http://10.0.0.21:8099. No masquerade,
-          # so its allowedClients see their real addresses.
-          iifname "end0" tcp dport 8099 dnat to 10.85.49.14
-          # The same from the containers to the host's LAN address, so one URL
-          # works everywhere: Music Assistant's "Login with Home Assistant"
-          # sends the browser to the HA URL it uses itself.
-          iifname "cbr0" ip daddr 10.0.0.21 tcp dport 8123 dnat to 10.85.49.10:8123
-          iifname "cbr0" ip daddr 10.0.0.21 tcp dport { 8095, 8097, 8927 } dnat to 10.85.49.11
-        }
-        chain postrouting {
-          type nat hook postrouting priority srcnat; policy accept;
-          ip daddr 10.85.49.10 tcp dport 8123 masquerade
-          ip daddr 10.85.49.11 tcp dport { 8095, 8097, 8927 } masquerade
-        }
-      '';
+    # nftables must be on, or the tables below silently do nothing.
+    nftables = {
+      enable = true;
+      tables = {
+        # The airlock lets photo-frame reach its own /24, which includes this host's
+        # 10.85.49.1 (Matter websocket, OTBR REST); it needs nothing from the host.
+        # tracking: kleinbem-dev/nix-gantry#72
+        zt-photo-frame-host = {
+          family = "inet";
+          content = ''
+            chain input {
+              type filter hook input priority filter; policy accept;
+              ip saddr ${myInventory.network.nodes.photo-frame.ip} ct state { established, related } accept
+              ip saddr ${myInventory.network.nodes.photo-frame.ip} limit rate 6/minute log prefix "zt-photo-frame-host drop: "
+              ip saddr ${myInventory.network.nodes.photo-frame.ip} drop
+            }
+          '';
+        };
+        hass-dnat = {
+          family = "ip";
+          content = ''
+            chain prerouting {
+              type nat hook prerouting priority dstnat; policy accept;
+              iifname "end0" tcp dport 8123 dnat to 10.85.49.10:8123
+              # Music Assistant: web UI, stream port (players fetch audio from
+              # it) and Sendspin.
+              iifname "end0" tcp dport { 8095, 8097, 8927 } dnat to 10.85.49.11
+              # Photo frame: the panels keep http://10.0.0.21:8099. No masquerade,
+              # so its allowedClients see their real addresses.
+              iifname "end0" tcp dport 8099 dnat to 10.85.49.14
+              # The same from the containers to the host's LAN address, so one URL
+              # works everywhere: Music Assistant's "Login with Home Assistant"
+              # sends the browser to the HA URL it uses itself.
+              iifname "cbr0" ip daddr 10.0.0.21 tcp dport 8123 dnat to 10.85.49.10:8123
+              iifname "cbr0" ip daddr 10.0.0.21 tcp dport { 8095, 8097, 8927 } dnat to 10.85.49.11
+            }
+            chain postrouting {
+              type nat hook postrouting priority srcnat; policy accept;
+              ip daddr 10.85.49.10 tcp dport 8123 masquerade
+              ip daddr 10.85.49.11 tcp dport { 8095, 8097, 8927 } masquerade
+            }
+          '';
+        };
+      };
     };
     firewall = {
       allowedTCPPorts = [
