@@ -14,7 +14,7 @@
 - **devenv**: `8df36949`
 - **nix-packages**: `e4d6cbad`
 - **nix-hardware**: `c82949de`
-- **nix-presets**: `2667ac16`
+- **nix-presets**: `fbb25941`
 - **nix-devshells**: `f32c0e88`
 - **nix-gantry**: `d3c5ab9f`
 
@@ -113,6 +113,7 @@
 - `node-red` — Node-RED _[src: nix-presets/containers/node-red.nix:19]_
 - `ollama` — Ollama _[src: nix-presets/containers/ollama.nix:13]_
 - `ollama-orin` — Ollama Orin Nano
+- `photo-frame` _[src: nix-presets/containers/photo-frame.nix:16]_
 - `playground` — Playground _[src: nix-presets/containers/playground.nix:14]_
 - `revue` — Revue AI Reviewer _[src: nix-presets/containers/revue.nix:28]_
 - `standalone` _[src: nix-presets/containers/common.nix:3]_
