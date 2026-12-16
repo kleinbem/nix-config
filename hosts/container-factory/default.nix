@@ -113,6 +113,13 @@ let
       # Baked into the container's firewall, so it must match hass-pi.
       allowedClients = [ myInventory.network.nodes.home-assistant.ip ];
     };
+    node-red = {
+      ip = "${myInventory.network.nodes.node-red.ip}/24"; # hass-pi
+      hostDataDir = dataDir "node-red";
+      # Baked into the container's settings, so it must match hass-pi.
+      adminUser = "martin";
+      adminPasswordHashFile = "/run/secrets/factory-dummy";
+    };
     music-assistant = {
       ip = "${myInventory.network.nodes.music-assistant.ip}/24"; # hass-pi
       hostDataDir = dataDir "music-assistant";
@@ -390,6 +397,7 @@ in
     inputs.nix-presets.nixosModules.music-assistant
     inputs.nix-presets.nixosModules.wyoming
     inputs.nix-presets.nixosModules.cloudflared
+    inputs.nix-presets.nixosModules.node-red
     inputs.nix-presets.nixosModules.anythingllm
     inputs.nix-presets.nixosModules.hindsight
     inputs.nix-presets.nixosModules.dashboard-foyer
