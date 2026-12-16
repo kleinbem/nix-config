@@ -103,6 +103,8 @@
       # GNOME Connections hides errors; freerdp prints them, remmina is the GUI.
       freerdp
       remmina
+
+      inputs.strata.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
 

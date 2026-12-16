@@ -236,6 +236,12 @@
       };
     };
 
+    # Strata: keyboard-first GPU-accelerated Linux file manager (not in nixpkgs)
+    strata = {
+      url = "github:lgse/strata";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
   outputs =
