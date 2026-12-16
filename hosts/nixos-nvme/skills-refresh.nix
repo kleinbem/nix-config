@@ -2,19 +2,24 @@
 # own scripts/refresh-skills.sh (prompt, scoped token, throwaway clone, one
 # auto-merging PR). Replaces the Claude cloud routine (tracking: kleinbem/skills#30).
 # Host-specific: needs /run/secrets/skills_refresh_token and Martin's claude login.
-{ config, pkgs, ... }:
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}:
 let
-  skillsRepo = "${config.home.homeDirectory}/Develop/github.com/kleinbem/skills";
   tokenFile = "/run/secrets/skills_refresh_token";
 
+  # Run the script from the locked flake input, not the working checkout: what runs
+  # unattended with the write token changes only through a reviewed lock bump.
   runScript = pkgs.writeShellScript "skills-refresh-monthly" ''
     set -euo pipefail
     if [ ! -r "${tokenFile}" ]; then
       echo "skills-refresh: ${tokenFile} not readable; skipping" >&2
       exit 0
     fi
-    # The primary checkout only supplies the script; the run itself clones main.
-    exec ${pkgs.bash}/bin/bash "${skillsRepo}/scripts/refresh-skills.sh"
+    exec ${pkgs.bash}/bin/bash "${inputs.kleinbem-skills}/scripts/refresh-skills.sh"
   '';
 in
 {
@@ -22,7 +27,6 @@ in
     Unit.Description = "Monthly refresh of the kleinbem/skills contribution skills";
     Service = {
       Type = "oneshot";
-      WorkingDirectory = skillsRepo;
       ExecStart = "${runScript}";
       # About 70 skills, each rereading upstream sources and PR history.
       TimeoutStartSec = "3h";
