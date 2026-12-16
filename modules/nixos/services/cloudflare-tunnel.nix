@@ -7,12 +7,18 @@
 
 let
   cfg = config.my.services.cloudflareTunnel;
-  caddy = "https://${myInventory.network.nodes.caddy.ip}:443";
 
-  # Every `public = true` inventory node gets its `domain` routed to Caddy.
   # Mesh-only services leave `public` unset and are reached over NetBird
   # (nix/infra/netbird/dns.tf); anything else hits the 404 default.
-  publicNodes = lib.filterAttrs (_: n: n.public or false) myInventory.network.nodes;
+  inherit
+    (import ../../../lib/cloudflare-ingress.nix {
+      inherit lib myInventory;
+      # Caddy's staticSites (the MTA-STS policy) aren't inventory nodes.
+      staticSites = config.my.containers.caddy.staticSites or { };
+    })
+    publicNodes
+    ingress
+    ;
 in
 {
   options.my.services.cloudflareTunnel = {
@@ -33,11 +39,7 @@ in
           originRequest = {
             noTLSVerify = true;
           };
-          # Caddy's staticSites (the MTA-STS policy) aren't
-          # inventory nodes, so route them here too.
-          ingress =
-            lib.mapAttrs (_: _: caddy) (config.my.containers.caddy.staticSites or { })
-            // lib.mapAttrs' (_: n: lib.nameValuePair n.domain caddy) publicNodes;
+          inherit ingress;
           default = "http_status:404";
         };
       };

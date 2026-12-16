@@ -423,6 +423,8 @@ in
           description = "Music library and multiroom players.";
         };
       };
+      # core-pi's Cloudflare tunnel connector. No meta: nothing to open.
+      cloudflared.ip = "10.85.48.144";
       # Piper and faster-whisper for Home Assistant's voice pipeline (hass-pi).
       # No meta: nothing to open in a browser.
       wyoming.ip = "10.85.49.12";
