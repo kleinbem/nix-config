@@ -198,6 +198,8 @@ in
         '';
       };
       "cloudflare-tunnel-credentials.json" = lib.mkIf hasCloudflared {
+        # The container's bind mount keeps the old file after a rotation.
+        restartUnits = lib.optional config.my.containers.cloudflared.enable "container@cloudflared.service";
         content = ''
           {
             "AccountTag": "${config.sops.placeholder.cloudflare_account_id}",
