@@ -2036,6 +2036,20 @@ services:
     upstream_preset: null
     persistence_path: /var/lib/machines/nix-detour
     description: Nixpkgs PR holds and patch detour tracker.
+  node-red:
+    name: Node-RED
+    category: Apps
+    host: hass-pi
+    ip: 10.85.49.13
+    port: null
+    external_port: null
+    domain: null
+    public: false
+    auth: Default
+    mtls: false
+    upstream_preset: nix-presets/containers/node-red.nix
+    persistence_path: /var/lib/machines/node-red
+    description: Flow-based automations.
   ntfy:
     name: ntfy Push
     category: Infrastructure
