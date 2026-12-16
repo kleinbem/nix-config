@@ -110,7 +110,7 @@
 - `n8n` — n8n Automation _[src: nix-presets/containers/n8n.nix:15]_
 - `nextcloud` _[src: nix-presets/containers/nextcloud.nix:14]_
 - `nix-detour` — Nix Detour
-- `node-red` _[src: nix-presets/containers/node-red.nix:19]_
+- `node-red` — Node-RED _[src: nix-presets/containers/node-red.nix:19]_
 - `ollama` — Ollama _[src: nix-presets/containers/ollama.nix:13]_
 - `ollama-orin` — Ollama Orin Nano
 - `playground` — Playground _[src: nix-presets/containers/playground.nix:14]_

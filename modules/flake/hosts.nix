@@ -79,6 +79,7 @@ let
     aarch64-linux = [
       "wyoming"
       "cloudflared"
+      "node-red"
     ];
   };
 in
