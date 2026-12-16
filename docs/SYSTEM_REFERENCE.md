@@ -14,7 +14,7 @@
 - **devenv**: `8df36949`
 - **nix-packages**: `0a1dedc2`
 - **nix-hardware**: `c82949de`
-- **nix-presets**: `0771f916`
+- **nix-presets**: `2667ac16`
 - **nix-devshells**: `f32c0e88`
 - **nix-gantry**: `d3c5ab9f`
 
@@ -95,6 +95,7 @@
 - `alertmanager` — Alertmanager
 - `anythingllm` — AnythingLLM _[src: nix-presets/containers/anythingllm.nix:12]_
 - `cadre` — Cadre
+- `cloudflared` _[src: nix-presets/containers/cloudflared.nix:16]_
 - `comfyui` — ComfyUI _[src: nix-presets/containers/comfyui.nix:13]_
 - `common` _[src: nix-presets/containers/common.nix:1]_
 - `ente-web` — Ente Auth Web
@@ -116,5 +117,6 @@
 - `revue` — Revue AI Reviewer _[src: nix-presets/containers/revue.nix:28]_
 - `standalone` _[src: nix-presets/containers/common.nix:3]_
 - `syncthing-orin` — Syncthing (Orin)
+- `wyoming` _[src: nix-presets/containers/wyoming.nix:14]_
 
 ## 🤖 AI Capabilities (MCP Tools)
