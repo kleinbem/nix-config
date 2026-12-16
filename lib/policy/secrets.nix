@@ -72,7 +72,10 @@ let
       )
     );
 
-  enabledOn = cfg: name: lib.any (g: ((g.${name} or { }).enable or false) == true) (groupsOf cfg);
+  # A flake's own NixOS module (services.revue) counts as the feature too.
+  enabledOn =
+    cfg: name:
+    lib.any (g: ((g.${name} or { }).enable or false) == true) (groupsOf cfg ++ [ cfg.services ]);
 
   # Longest feature name the secret name starts with.
   ownerOf =
