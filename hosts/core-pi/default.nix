@@ -565,8 +565,8 @@ in
 
     # attic activates last by default (Phase 3); auto-rollback guards both via HTTP healthchecks.
     nix-gantry.updater.healthchecks = {
-      attic = "curl -fsS http://${myInventory.network.nodes.attic.ip}:${toString myInventory.network.nodes.attic.port}/ >/dev/null";
-      crowdsec = "curl -fsS http://${myInventory.network.nodes.crowdsec.ip}:8080/health >/dev/null";
+      attic = "${pkgs.curl}/bin/curl -fsS http://${myInventory.network.nodes.attic.ip}:${toString myInventory.network.nodes.attic.port}/ >/dev/null";
+      crowdsec = "${pkgs.curl}/bin/curl -fsS http://${myInventory.network.nodes.crowdsec.ip}:8080/health >/dev/null";
     };
 
     crowdsec-firewall-bouncer = {
