@@ -120,6 +120,17 @@ let
       adminUser = "martin";
       adminPasswordHashFile = "/run/secrets/factory-dummy";
     };
+    photo-frame = {
+      ip = "${myInventory.network.nodes.photo-frame.ip}/24"; # hass-pi
+      photoDir = dataDir "photos";
+      # Baked into the container's firewall, so it must match hass-pi: the
+      # infra and trusted VLANs, the only ones that reach hass-pi (openwrt-config
+      # group_vars/all.yml `vlans`). hass-pi DNATs the panels' port without masquerade.
+      allowedClients = [
+        "10.0.0.0/24"
+        "10.0.10.0/24"
+      ];
+    };
     music-assistant = {
       ip = "${myInventory.network.nodes.music-assistant.ip}/24"; # hass-pi
       hostDataDir = dataDir "music-assistant";
@@ -398,6 +409,7 @@ in
     inputs.nix-presets.nixosModules.wyoming
     inputs.nix-presets.nixosModules.cloudflared
     inputs.nix-presets.nixosModules.node-red
+    inputs.nix-presets.nixosModules.photo-frame-container
     inputs.nix-presets.nixosModules.anythingllm
     inputs.nix-presets.nixosModules.hindsight
     inputs.nix-presets.nixosModules.dashboard-foyer

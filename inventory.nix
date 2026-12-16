@@ -437,6 +437,9 @@ in
           description = "Flow-based automations.";
         };
       };
+      # Random photos for the ESPHome wall panels (hass-pi). No meta: an image
+      # endpoint, nothing to open in a browser.
+      photo-frame.ip = "10.85.49.14";
       openclaw = {
         # Hass-Pi (kept here: pnpm-deps hash mismatch against its pinned upstream
         # flake blocks a fresh build elsewhere, see hosts/hass-pi/default.nix).
