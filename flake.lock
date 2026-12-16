@@ -3494,6 +3494,7 @@
         "nur": "nur",
         "revue": "revue_2",
         "sops-nix": "sops-nix",
+        "strata": "strata",
         "treefmt-nix": "treefmt-nix_8"
       }
     },
@@ -3647,6 +3648,26 @@
         "owner": "nixos",
         "ref": "release-26.11",
         "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "strata": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797376244,
+        "narHash": "sha256-NhEFthNr9YEKiPcVUIwxY0DIXivEyl6reXXAqTUM9LM=",
+        "owner": "lgse",
+        "repo": "strata",
+        "rev": "a65ac2e51f4b2664af874acd6e39548864c915a8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lgse",
+        "repo": "strata",
         "type": "github"
       }
     },
