@@ -193,12 +193,15 @@
           # Foyer drops what it can't parse without a word; its own checker
           # fails here instead.
           foyer-config =
-            inputs.nixpkgs.legacyPackages.${system}.runCommand "foyer-config-check"
-              {
-                nativeBuildInputs = [ inputs.nix-presets.inputs.foyer.packages.${system}.foyer-check-config ];
-              }
+            let
+              pkgs = inputs.nixpkgs.legacyPackages.${system};
+              # The text, not core-pi's file: that is an aarch64 derivation.
+              json = pkgs.writeText "foyer-config.json" self.nixosConfigurations.core-pi.config.system.build.foyerConfig.text;
+            in
+            pkgs.runCommand "foyer-config-check"
+              { nativeBuildInputs = [ inputs.nix-presets.inputs.foyer.packages.${system}.foyer-check-config ]; }
               ''
-                foyer-check-config ${self.nixosConfigurations.core-pi.config.system.build.foyerConfig} > $out
+                foyer-check-config ${json} > $out
               '';
 
           container-parity-known =
