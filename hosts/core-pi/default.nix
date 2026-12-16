@@ -559,12 +559,14 @@ in
       excludeFromStandalone = [
         "caddy"
       ];
-      excludeFromUpdater = [
-        "attic"
-        "crowdsec"
-      ];
       # caddy logs every request: 256M held about a day of it.
       journal.maxUseFor.caddy = "1G";
+    };
+
+    # attic activates last by default (Phase 3); auto-rollback guards both via HTTP healthchecks.
+    nix-gantry.updater.healthchecks = {
+      attic = "curl -fsS http://${myInventory.network.nodes.attic.ip}:${toString myInventory.network.nodes.attic.port}/ >/dev/null";
+      crowdsec = "curl -fsS http://${myInventory.network.nodes.crowdsec.ip}:8080/health >/dev/null";
     };
 
     crowdsec-firewall-bouncer = {
