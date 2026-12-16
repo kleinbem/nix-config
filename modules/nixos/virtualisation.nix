@@ -197,23 +197,28 @@ in
             RemainAfterExit = true;
           };
           script = ''
-            # 1. Clear any dangling podman network to avoid "subnet already exists"
-            ${pkgs.podman}/bin/podman network rm -f cbr0 || true
+            # Recreate only when the subnet or bridge changed, and without -f:
+            # `rm -f` also removes every container attached to the network.
+            want="${config.my.network.subnet} ${config.my.network.bridge}"
+            have=$(${pkgs.podman}/bin/podman network inspect cbr0 \
+              --format '{{range .Subnets}}{{.Subnet}}{{end}} {{.NetworkInterface}}' 2>/dev/null || true)
+            if [ "$have" != "$want" ]; then
+              if [ -n "$have" ]; then
+                ${pkgs.podman}/bin/podman network rm cbr0
+              fi
+              # mode=unmanaged: the bridge is ours. No DNS: port 53 on the gateway is taken.
+              ${pkgs.podman}/bin/podman network create \
+                --driver bridge \
+                --interface-name ${config.my.network.bridge} \
+                --subnet ${config.my.network.subnet} \
+                --gateway ${config.my.network.hostAddress} \
+                --disable-dns \
+                --opt mode=unmanaged \
+                --opt "com.docker.network.bridge.name=${config.my.network.bridge}" \
+                cbr0
+            fi
 
-            # 2. Re-create the network with the EXISTING physical bridge.
-            # We use mode=unmanaged to tell Podman we already handle the bridge.
-            # We explicitly DISABLE DNS to avoid port 53 conflicts on the host gateway IP.
-            ${pkgs.podman}/bin/podman network create \
-              --driver bridge \
-              --interface-name ${config.my.network.bridge} \
-              --subnet ${config.my.network.subnet} \
-              --gateway ${config.my.network.hostAddress} \
-              --disable-dns \
-              --opt mode=unmanaged \
-              --opt "com.docker.network.bridge.name=${config.my.network.bridge}" \
-              cbr0
-
-            # 3. Force the interface UP (redundant but safe)
+            # Force the interface UP (redundant but safe)
             ${pkgs.iproute2}/bin/ip link set ${config.my.network.bridge} up || true
           '';
         };
