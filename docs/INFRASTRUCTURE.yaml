@@ -1615,6 +1615,20 @@ services:
     upstream_preset: nix-presets/containers/caido.nix
     persistence_path: /var/lib/machines/caido
     description: Headless web security proxy & auditing daemon.
+  cloudflared:
+    name: cloudflared
+    category: General
+    host: core-pi
+    ip: 10.85.48.144
+    port: null
+    external_port: null
+    domain: null
+    public: false
+    auth: Default
+    mtls: false
+    upstream_preset: nix-presets/containers/cloudflared.nix
+    persistence_path: /var/lib/machines/cloudflared
+    description: ''
   code-server:
     name: Code Server
     category: Dev

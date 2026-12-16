@@ -6,8 +6,8 @@
 
 Use this index to find (1) where an option is declared and (2) which hosts / users / presets set it (any value, `enable = false` included). Before editing a module, grep this file for the namespace to see the blast radius.
 
-**Declarations indexed:** 89  
-**Consumer files scanned:** 48
+**Declarations indexed:** 90  
+**Consumer files scanned:** 49
 
 ---
 
@@ -130,6 +130,12 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 - **Declared:** `nix-presets/containers/caido.nix:16`
 - **Sub-options:** `enable`, `hostDataDir`, `ip`, `memoryLimit`, `port`
 - **Configured in:** `host:nixos-nvme`
+
+### `my.containers.cloudflared`
+
+- **Declared:** `nix-presets/containers/cloudflared.nix:16`
+- **Sub-options:** `credentialsFile`, `default`, `enable`, `ingress`, `ip`, `memoryLimit`, `noTLSVerify`, `tunnel`
+- **Configured in:** `preset:nix-presets/checks/cloudflared.nix`
 
 ### `my.containers.code-server`
 
@@ -513,7 +519,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 
 ### `my.services.cloudflareTunnel`
 
-- **Declared:** `nix-config/modules/nixos/services/cloudflare-tunnel.nix:18`
+- **Declared:** `nix-config/modules/nixos/services/cloudflare-tunnel.nix:24`
 - **Sub-options:** `enable`
 - **Configured in:** `host:core-pi`
 
