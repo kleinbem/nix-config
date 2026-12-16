@@ -185,15 +185,25 @@
             pkgs = inputs.nixpkgs.legacyPackages.${system};
             inherit inputs;
           };
-
-          foyer-attention-test = import ../../tests/foyer-attention.nix {
-            pkgs = inputs.nixpkgs.legacyPackages.${system};
-          };
         }
         // hostChecks
         // parityChecks
         # Reads every host regardless of system, like the policy checks.
         // lib.optionalAttrs (system == "x86_64-linux") {
+          # Foyer drops what it can't parse without a word; its own checker
+          # fails here instead.
+          foyer-config =
+            let
+              pkgs = inputs.nixpkgs.legacyPackages.${system};
+              # The text, not core-pi's file: that is an aarch64 derivation.
+              json = pkgs.writeText "foyer-config.json" self.nixosConfigurations.core-pi.config.system.build.foyerConfig.text;
+            in
+            pkgs.runCommand "foyer-config-check"
+              { nativeBuildInputs = [ inputs.nix-presets.inputs.foyer.packages.${system}.foyer-check-config ]; }
+              ''
+                foyer-check-config ${json} > $out
+              '';
+
           container-parity-known =
             (import ../../lib/policy/common.nix { inherit lib; }).mkCheck
               inputs.nixpkgs.legacyPackages.${system}

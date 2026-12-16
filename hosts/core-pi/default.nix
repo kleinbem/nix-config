@@ -288,6 +288,9 @@ in
 
   _module.args.luksName = luksVolumeName;
 
+  # Read by the foyer-config flake check (modules/flake/checks.nix).
+  system.build.foyerConfig = foyerConfigFile;
+
   # Adds to rpi5-node.nix's keys; only this host runs Caddy. keys.nix
   # explains why it's a plain unattended key, not FIDO2.
   users.users.martin.openssh.authorizedKeys.keys = [

@@ -80,6 +80,8 @@ in
   gatusUrl = "/";
   # Written by foyer-attention.nix, served from the dashboard's feed directory.
   attentionUrl = "/feed/attention.json";
+  # The generator runs every 10 minutes; an hour allows for a few rate-limited runs.
+  attentionMaxAgeMinutes = 60;
   typeToSearch = true;
   weather = {
     latitude = 53.35;
