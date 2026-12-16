@@ -64,41 +64,13 @@ in
           padding = 0;
         };
       };
-      # goose (Block's agent) next to Claude Code, driving Claude Code through
-      # its ACP adapter: same subscription, no API key, goose's extensions
-      # reach Claude as MCP servers. "current" is goose's sentinel for the
-      # agent's own model; without a model goose refuses to start a session.
+      # goose (Block's agent) next to Claude Code; its provider setup is in
+      # services.cadre.goose.settings below.
       installAgents = [
         "goose"
         "gemini"
       ];
-      goose = {
-        extraPackages = [ pkgs.claude-agent-acp ];
-        settings = {
-          active_provider = "claude-acp";
-          providers = {
-            claude-acp = {
-              enabled = true;
-              configured = true;
-              model = "current";
-            };
-            # The fleet mesh (my.services.cadre, hosts/nixos-nvme/ai.nix):
-            # custom provider `cadre` comes from services.cadre below; `openai`
-            # stays configured against the same local node at :9337.
-            cadre = {
-              enabled = true;
-              configured = true;
-              model = "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M";
-            };
-            openai = {
-              enabled = true;
-              configured = true;
-              model = "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M";
-            };
-          };
-          OPENAI_HOST = "http://127.0.0.1:9337";
-        };
-      };
+      goose.extraPackages = [ pkgs.claude-agent-acp ];
     };
     gnome.enable = true;
     syncthing.enable = false; # Migrated to system container fleet
@@ -405,6 +377,36 @@ in
     package = lib.mkIf (osConfig.my.services.cadre.enable or false) osConfig.my.services.cadre.package;
     models = [ "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M" ];
     autoStart = false;
+    # Where the system runs the node (my.services.cadre), goose and Berd use
+    # that one instead of a second user-level node on the same port.
+    node.enable = !(osConfig.my.services.cadre.enable or false);
+    # goose drives Claude Code through its ACP adapter: same subscription, no
+    # API key, goose's extensions reach Claude as MCP servers. "current" is
+    # goose's sentinel for the agent's own model; without a model goose
+    # refuses to start a session.
+    goose.settings = {
+      active_provider = "claude-acp";
+      providers = {
+        claude-acp = {
+          enabled = true;
+          configured = true;
+          model = "current";
+        };
+        # The fleet mesh: the custom provider `cadre` comes from this module;
+        # `openai` stays configured against the same local node at :9337.
+        cadre = {
+          enabled = true;
+          configured = true;
+          model = "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M";
+        };
+        openai = {
+          enabled = true;
+          configured = true;
+          model = "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M";
+        };
+      };
+      OPENAI_HOST = "http://127.0.0.1:9337";
+    };
   };
 
   # Silencing evaluation warnings from newer Home Manager
