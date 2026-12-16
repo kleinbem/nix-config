@@ -262,14 +262,6 @@
               paths = [ "**/*.py" ];
             }
             {
-              name = "svelte-core-bestpractices";
-              paths = [
-                "**/*.svelte"
-                "**/*.svelte.ts"
-                "**/*.svelte.js"
-              ];
-            }
-            {
               name = "home-assistant-best-practices";
               paths = [
                 "**/*hass*"
