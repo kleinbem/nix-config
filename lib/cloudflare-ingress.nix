@@ -1,6 +1,6 @@
 # Cloudflare tunnel ingress: every `public = true` inventory node's domain, and
-# Caddy's static sites, go to Caddy. Shared by the host module and the
-# container factory, which must build the same routes.
+# Caddy's static sites, go to Caddy. Shared by core-pi and the container
+# factory, which must build the same routes.
 {
   lib,
   myInventory,

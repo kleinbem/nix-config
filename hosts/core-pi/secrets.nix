@@ -37,7 +37,7 @@ let
 
   hasVaultwarden = config.my.containers.vaultwarden.enable;
   hasAttic = config.my.containers.attic.enable;
-  hasCloudflared = config.services.cloudflared.enable || config.my.containers.cloudflared.enable;
+  hasCloudflared = config.my.containers.cloudflared.enable;
 
   # Caddy's Cloudflare DNS-01 token for inventory nodes with
   # `publicCert = true` (minted + synced by nix/infra/r2-tokens); asserted
@@ -174,7 +174,8 @@ in
       };
 
     # Default mode 0400: ntfy, caddy and atticd read their env file as root via
-    # EnvironmentFile=; cloudflared gets its credentials through LoadCredential.
+    # EnvironmentFile=; the cloudflared container gets its credentials through
+    # LoadCredential.
     templates = {
       # Bind-mounted into the ntfy container as /run/secrets/ntfy.env and
       # loaded as its EnvironmentFile (my.containers.ntfy.secretsFile).
@@ -199,7 +200,7 @@ in
       };
       "cloudflare-tunnel-credentials.json" = lib.mkIf hasCloudflared {
         # The container's bind mount keeps the old file after a rotation.
-        restartUnits = lib.optional config.my.containers.cloudflared.enable "container@cloudflared.service";
+        restartUnits = [ "container@cloudflared.service" ];
         content = ''
           {
             "AccountTag": "${config.sops.placeholder.cloudflare_account_id}",

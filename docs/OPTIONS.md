@@ -6,7 +6,7 @@
 
 Use this index to find (1) where an option is declared and (2) which hosts / users / presets set it (any value, `enable = false` included). Before editing a module, grep this file for the namespace to see the blast radius.
 
-**Declarations indexed:** 91  
+**Declarations indexed:** 90  
 **Consumer files scanned:** 51
 
 ---
@@ -522,12 +522,6 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 - **Declared:** `nix-config/modules/nixos/services/cadre.nix:20`
 - **Sub-options:** `autoStart`, `backend`, `enable`, `extraArgs`, `goose.enable`, `joinTokenSecret`, `meshPort`, `models`, `package`, `web.enable`, `web.listenAddress`, `web.port`
 - **Configured in:** `host:nixos-nvme`, `host:orin-nano`
-
-### `my.services.cloudflareTunnel`
-
-- **Declared:** `nix-config/modules/nixos/services/cloudflare-tunnel.nix:24`
-- **Sub-options:** `enable`
-- **Configured in:** `host:core-pi`
 
 ### `my.services.githubNotify`
 

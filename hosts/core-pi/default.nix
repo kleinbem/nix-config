@@ -262,6 +262,11 @@ let
       ))
     ];
   };
+
+  cloudflareIngress = import ../../lib/cloudflare-ingress.nix {
+    inherit lib myInventory;
+    inherit (config.my.containers.caddy) staticSites;
+  };
 in
 {
   imports = [
@@ -284,10 +289,15 @@ in
     inputs.nix-presets.nixosModules.crowdsec
     inputs.nix-presets.nixosModules.cloudflared
     inputs.nix-presets.nixosModules.herdr-remote-client
-    "${self}/modules/nixos/services/cloudflare-tunnel.nix"
   ];
 
   _module.args.luksName = luksVolumeName;
+
+  # A public node without a Caddy vhost would get a tunnel route that dead-ends.
+  assertions = lib.mapAttrsToList (name: n: {
+    assertion = n ? domain && n ? externalPort;
+    message = "inventory node `${name}` is public = true but lacks `domain` or `externalPort`: Caddy would have no vhost for its tunnel route.";
+  }) cloudflareIngress.publicNodes;
 
   # Read by the foyer-config flake check (modules/flake/checks.nix).
   system.build.foyerConfig = foyerConfigFile;
@@ -357,7 +367,6 @@ in
 
     services = {
       tang.enable = true;
-      cloudflareTunnel.enable = true;
 
       # Inert until the keys exist in nix/per-host/core-pi.yaml (secrets.nix).
       githubNotify = lib.mkIf (config.sops.secrets ? github_notifications_token) {
@@ -439,21 +448,14 @@ in
         hostDataDir = "/var/lib/images/crowdsec";
       };
 
-      # A second connector on the host tunnel's credentials; the host one
-      # goes once this one is connected. Settings match the factory's entry.
+      # The public path's tunnel connector. Settings match the factory's entry.
       cloudflared = {
         enable = true;
         ip = "${myInventory.network.nodes.cloudflared.ip}/24";
         tunnel = "core-pi";
         credentialsFile = config.sops.templates."cloudflare-tunnel-credentials.json".path;
         noTLSVerify = true;
-        inherit
-          (import ../../lib/cloudflare-ingress.nix {
-            inherit lib myInventory;
-            inherit (config.my.containers.caddy) staticSites;
-          })
-          ingress
-          ;
+        inherit (cloudflareIngress) ingress;
       };
 
       # Fleet-deploy signal (promote-production → nixos-upgrade-listener).
