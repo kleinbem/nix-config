@@ -335,6 +335,12 @@ hosts:
       - caddy.memoryLimit
       - caddy.proxyTargets
       - caddy.secretsFile
+      - cloudflared
+      - cloudflared.credentialsFile
+      - cloudflared.enable
+      - cloudflared.ip
+      - cloudflared.noTLSVerify
+      - cloudflared.tunnel
       - crowdsec
       - crowdsec.enable
       - crowdsec.hostDataDir
@@ -402,6 +408,7 @@ hosts:
     - attic
     - authentik
     - caddy
+    - cloudflared
     - crowdsec
     - cups
     - dashboard

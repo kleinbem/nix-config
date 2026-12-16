@@ -135,7 +135,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 
 - **Declared:** `nix-presets/containers/cloudflared.nix:16`
 - **Sub-options:** `credentialsFile`, `default`, `enable`, `ingress`, `ip`, `memoryLimit`, `noTLSVerify`, `tunnel`
-- **Configured in:** `preset:nix-presets/checks/cloudflared.nix`
+- **Configured in:** `host:core-pi`, `preset:nix-presets/checks/cloudflared.nix`
 
 ### `my.containers.code-server`
 
