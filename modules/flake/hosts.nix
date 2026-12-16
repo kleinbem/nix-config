@@ -75,7 +75,8 @@ let
   # hatch for "I want to try X on some host this weekend" pre-warming.
   preWarm = {
     x86_64-linux = [ "revue" ];
-    aarch64-linux = [ ];
+    # In the manifest before hass-pi switches from its host services.
+    aarch64-linux = [ "wyoming" ];
   };
 in
 {

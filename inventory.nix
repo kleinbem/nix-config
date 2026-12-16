@@ -423,6 +423,9 @@ in
           description = "Music library and multiroom players.";
         };
       };
+      # Piper and faster-whisper for Home Assistant's voice pipeline (hass-pi).
+      # No meta: nothing to open in a browser.
+      wyoming.ip = "10.85.49.12";
       openclaw = {
         # Hass-Pi (kept here: pnpm-deps hash mismatch against its pinned upstream
         # flake blocks a fresh build elsewhere, see hosts/hass-pi/default.nix).
