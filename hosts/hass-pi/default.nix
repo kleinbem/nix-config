@@ -29,7 +29,7 @@ in
     ./esphome-secrets.nix
     inputs.nix-presets.nixosModules.home-assistant
     inputs.nix-presets.nixosModules.music-assistant
-    inputs.nix-presets.nixosModules.photo-frame
+    inputs.nix-presets.nixosModules.photo-frame-container
     # openclaw stays here rather than on mac-mini: its pnpm-deps hash in
     # nix-openclaw mismatches on a from-scratch build, and this host runs an
     # already-cached build.
@@ -60,6 +60,9 @@ in
           # Music Assistant: web UI, stream port (players fetch audio from
           # it) and Sendspin.
           iifname "end0" tcp dport { 8095, 8097, 8927 } dnat to 10.85.49.11
+          # Photo frame: the panels keep http://10.0.0.21:8099. No masquerade,
+          # so its allowedClients see their real addresses.
+          iifname "end0" tcp dport 8099 dnat to 10.85.49.14
           # The same from the containers to the host's LAN address, so one URL
           # works everywhere: Music Assistant's "Login with Home Assistant"
           # sends the browser to the HA URL it uses itself.
@@ -130,11 +133,6 @@ in
     };
 
     services.tang.enable = true;
-    # Random photos for the ESPHome panels' slideshow.
-    services.photo-frame = {
-      enable = true;
-      openFirewallOn = [ "end0" ];
-    };
     # Backups: nix-presets' backup-engine, fleet wiring in
     # modules/nixos/backup.nix. home-assistant, music-assistant, photo-frame
     # and tang register their own items. Secrets: backup_r2_rclone_config
@@ -177,6 +175,18 @@ in
         enableUSB = true; # For Zigbee/Z-Wave sticks
         enableBluetooth = true; # For BLE sensors
         memoryLimit = "4G";
+      };
+
+      # Random photos for the ESPHome panels' slideshow, reached through
+      # hass-dnat. allowedClients must match the factory's entry.
+      photo-frame = {
+        enable = true;
+        ip = "${myInventory.network.nodes.photo-frame.ip}/24";
+        photoDir = "/var/lib/photos";
+        allowedClients = [
+          "10.0.0.0/24"
+          "10.0.10.0/24"
+        ];
       };
 
       openclaw = {
@@ -228,7 +238,7 @@ in
         group = "users";
         mode = "0755";
       }
-      # Photos for the panels' slideshow (my.services.photo-frame).
+      # Photos for the panels' slideshow, mounted read-only into my.containers.photo-frame.
       {
         directory = "/var/lib/photos";
         user = config.my.username;
