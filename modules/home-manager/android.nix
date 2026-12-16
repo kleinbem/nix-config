@@ -46,9 +46,9 @@ let
       fi
       
       echo -e "\n[Shizuku Daemon]"
-      if $ADB shell ps -ef | grep -q "shizuku_server"; then
+      if [ -n "$(shizuku_pid)" ]; then
         local pid
-        pid=$($ADB shell ps -ef | grep "shizuku_server" | awk '{print $2}' | head -n 1)
+        pid=$(shizuku_pid)
         echo "  Running (PID: ''${pid})"
       else
         echo "  Stopped (Run 'matepad shizuku' or 'just android::start-shizuku' to start)"
@@ -80,9 +80,15 @@ let
       $ADB forward --list | sed 's/^/  /'
     }
 
+    # Not `ps | grep -q`: grep exits on the first match, ps dies of SIGPIPE, and
+    # pipefail turns a running server into "stopped".
+    shizuku_pid() {
+      ($ADB shell ps -ef 2>/dev/null || true) | awk '/[s]hizuku_server/ { print $2; exit }'
+    }
+
     cmd_shizuku() {
       check_device
-      if $ADB shell ps -ef | grep -q "shizuku_server"; then
+      if [ -n "$(shizuku_pid)" ]; then
         echo "Shizuku server is already running."
       else
         echo "Starting Shizuku server..."
@@ -96,7 +102,7 @@ let
           fi
         '
         sleep 1
-        if $ADB shell ps -ef | grep -q "shizuku_server"; then
+        if [ -n "$(shizuku_pid)" ]; then
           echo "Shizuku server successfully started."
         else
           echo "Failed to start Shizuku server." >&2
