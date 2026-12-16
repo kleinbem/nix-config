@@ -399,7 +399,6 @@ hosts:
       - enable
       - serverIp
       services:
-      - cloudflareTunnel.enable
       - githubNotify
       - tang.enable
       zeroTrust:
