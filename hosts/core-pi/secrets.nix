@@ -37,7 +37,7 @@ let
 
   hasVaultwarden = config.my.containers.vaultwarden.enable;
   hasAttic = config.my.containers.attic.enable;
-  hasCloudflared = config.services.cloudflared.enable;
+  hasCloudflared = config.services.cloudflared.enable || config.my.containers.cloudflared.enable;
 
   # Caddy's Cloudflare DNS-01 token for inventory nodes with
   # `publicCert = true` (minted + synced by nix/infra/r2-tokens); asserted
