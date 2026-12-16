@@ -6,8 +6,8 @@
 
 Use this index to find (1) where an option is declared and (2) which hosts / users / presets set it (any value, `enable = false` included). Before editing a module, grep this file for the namespace to see the blast radius.
 
-**Declarations indexed:** 88  
-**Consumer files scanned:** 48
+**Declarations indexed:** 90  
+**Consumer files scanned:** 49
 
 ---
 
@@ -130,6 +130,12 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 - **Declared:** `nix-presets/containers/caido.nix:16`
 - **Sub-options:** `enable`, `hostDataDir`, `ip`, `memoryLimit`, `port`
 - **Configured in:** `host:nixos-nvme`
+
+### `my.containers.cloudflared`
+
+- **Declared:** `nix-presets/containers/cloudflared.nix:16`
+- **Sub-options:** `credentialsFile`, `default`, `enable`, `ingress`, `ip`, `memoryLimit`, `noTLSVerify`, `tunnel`
+- **Configured in:** `preset:nix-presets/checks/cloudflared.nix`
 
 ### `my.containers.code-server`
 
@@ -388,6 +394,12 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 - **Declared:** `nix-presets/containers/vaultwarden.nix:23`
 - **Sub-options:** `adminTokenFile`, `domain`, `enable`, `hostDataDir`, `invitationsAllowed`, `ip`, `memoryLimit`, `port`, `signupsAllowed`, `smtp`
 - **Configured in:** `host:core-pi`
+
+### `my.containers.wyoming`
+
+- **Declared:** `nix-presets/containers/wyoming.nix:14`
+- **Sub-options:** `allowedClients`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `piper.enable`, `piper.port`, `piper.voice`, `whisper.enable`, `whisper.language`, `whisper.model`, `whisper.port`
+- **Configured in:** _(not set anywhere)_
 
 ## `my.dataDisk`
 
