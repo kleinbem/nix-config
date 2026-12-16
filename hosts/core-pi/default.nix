@@ -282,6 +282,7 @@ in
     inputs.nix-presets.nixosModules.ntfy
     inputs.nix-presets.nixosModules.caddy
     inputs.nix-presets.nixosModules.crowdsec
+    inputs.nix-presets.nixosModules.cloudflared
     inputs.nix-presets.nixosModules.herdr-remote-client
     "${self}/modules/nixos/services/cloudflare-tunnel.nix"
   ];
@@ -436,6 +437,23 @@ in
         enable = true;
         ip = "${myInventory.network.nodes.crowdsec.ip}/24";
         hostDataDir = "/var/lib/images/crowdsec";
+      };
+
+      # A second connector on the host tunnel's credentials; the host one
+      # goes once this one is connected. Settings match the factory's entry.
+      cloudflared = {
+        enable = true;
+        ip = "${myInventory.network.nodes.cloudflared.ip}/24";
+        tunnel = "core-pi";
+        credentialsFile = config.sops.templates."cloudflare-tunnel-credentials.json".path;
+        noTLSVerify = true;
+        inherit
+          (import ../../lib/cloudflare-ingress.nix {
+            inherit lib myInventory;
+            inherit (config.my.containers.caddy) staticSites;
+          })
+          ingress
+          ;
       };
 
       # Fleet-deploy signal (promote-production → nixos-upgrade-listener).

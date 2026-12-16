@@ -38,6 +38,7 @@
 - 📦 **Attic UI** (`attic`) `10.85.48.120:8080` → `cache.kleinbem.dev` — Nix binary cache server & explorer. _[src: nix-presets/containers/attic.nix:14]_
 - 🪪 **Authentik** (`authentik`) `10.85.48.142:9000` → `auth.kleinbem.dev` — Shared identity provider (SSO, social login, persona OIDC). _[src: nix-presets/containers/authentik.nix:28]_
 - 🔄 **Caddy Proxy** (`caddy`) `10.85.48.107` — Reverse Proxy & SSL Termination. _[src: nix-presets/containers/caddy/default.nix:20]_
+- 📦 **cloudflared** (`cloudflared`) `10.85.48.144` _[src: nix-presets/containers/cloudflared.nix:16]_
 - 🛡️ **CrowdSec LAPI** (`crowdsec`) `10.85.48.119:8080` — Intrusion detection & IP reputation engine. _[src: nix-presets/containers/crowdsec.nix:13]_
 - 🖨️ **CUPS Printing** (`cups`) `10.85.48.123:631` — Print server management (Containerized). _[src: nix-presets/containers/cups.nix:12]_
 - 🏠 **Dashboard** (`dashboard`) `10.85.48.103:8082` → `home.kleinbem.dev` — Homelab Landing Page (Foyer). _[src: nix-presets/containers/dashboard/options.nix:6]_
@@ -96,7 +97,6 @@
 - `alertmanager` — Alertmanager
 - `anythingllm` — AnythingLLM _[src: nix-presets/containers/anythingllm.nix:12]_
 - `cadre` — Cadre
-- `cloudflared` _[src: nix-presets/containers/cloudflared.nix:16]_
 - `comfyui` — ComfyUI _[src: nix-presets/containers/comfyui.nix:13]_
 - `common` _[src: nix-presets/containers/common.nix:1]_
 - `ente-web` — Ente Auth Web

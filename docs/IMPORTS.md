@@ -21,7 +21,7 @@ Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md
 ### `core-pi`
 
 - **Modules:** `modules/nixos/rpi5-disko.nix`, `modules/nixos/rpi5-node.nix`, `modules/nixos/services/cloudflare-tunnel.nix`
-- **Presets:** `nix-presets:attic`, `nix-presets:authentik`, `nix-presets:caddy`, `nix-presets:crowdsec`, `nix-presets:cups`, `nix-presets:dashboard-foyer`, `nix-presets:ente`, `nix-presets:gatus`, `nix-presets:herdr-remote-client`, `nix-presets:ntfy`, `nix-presets:vaultwarden`
+- **Presets:** `nix-presets:attic`, `nix-presets:authentik`, `nix-presets:caddy`, `nix-presets:cloudflared`, `nix-presets:crowdsec`, `nix-presets:cups`, `nix-presets:dashboard-foyer`, `nix-presets:ente`, `nix-presets:gatus`, `nix-presets:herdr-remote-client`, `nix-presets:ntfy`, `nix-presets:vaultwarden`
 - **Other inputs:** `nix-gantry:host`, `nix-gantry:host-persistence`, `nix-gantry:updater`
 - **Local:** `./foyer-attention.nix`, `./secrets.nix`
 
@@ -139,7 +139,7 @@ Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md
 - `nix-presets:buzz` ← container-factory
 - `nix-presets:caddy` ← container-factory, core-pi
 - `nix-presets:caido` ← container-factory
-- `nix-presets:cloudflared` ← container-factory
+- `nix-presets:cloudflared` ← container-factory, core-pi
 - `nix-presets:code-server` ← container-factory
 - `nix-presets:coderabbit-steward` ← container-factory, nasbook
 - `nix-presets:comfyui` ← container-factory
