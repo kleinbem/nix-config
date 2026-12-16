@@ -80,6 +80,7 @@ let
       "wyoming"
       "cloudflared"
       "node-red"
+      "photo-frame"
     ];
   };
 in
