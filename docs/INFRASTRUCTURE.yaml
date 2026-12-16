@@ -1220,6 +1220,7 @@ hosts:
     - restic_password
     - restic_system_password
     - revue_api_key
+    - revue_claude_oauth_token
     - revue_webhook_secret
     - skills_refresh_token
     - u2f_keys
