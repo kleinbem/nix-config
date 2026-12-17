@@ -200,7 +200,7 @@ in
       };
 
       # Piper + faster-whisper for HA's voice pipeline. No openWakeWord: its
-      # TFLite runtime is broken on aarch64 (upstream: NixOS/nixpkgs#518379).
+      # TFLite runtime is broken on aarch64 (upstream: NixOS/nixpkgs#603213).
       wyoming = {
         enable = true;
         ip = "${myInventory.network.nodes.wyoming.ip}/24";
