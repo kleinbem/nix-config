@@ -141,62 +141,10 @@ in
                   }
                 );
               };
-          # buildLinux always applies randstruct-provide-seed-5.19.patch now
-          # (nixpkgs #575125), which edits scripts/gen-randstruct-seed.sh, a
-          # file the L4T 5.15 kernel lacks. Also, nixpkgs removed
-          # kernelPatches.tools_128bit_types (tracking: kleinbem/nix-hardware#122),
-          # and L4T 6.8's tools/include/uapi/linux/types.h lacks __u128/__s128,
-          # which glibc 2.44's arm64 sigcontext.h/ptrace.h UAPI headers use
-          # when building tools/bpf/resolve_btfids.
-          withRandstructSeedScript =
-            jp:
-            if !(jp ? overrideScope && jp ? kernel) then
-              jp
-            else
-              jp.overrideScope (
-                _: sprev: {
-                  kernel = sprev.kernel.override (o: {
-                    buildLinux =
-                      args:
-                      o.buildLinux (
-                        args
-                        // {
-                          src = final.applyPatches {
-                            name = "linux-${args.version}-source";
-                            inherit (args) src;
-                            postPatch = ''
-                              if [ ! -e tools/include/uapi/asm-generic/int-ll64.h ] || ! grep -q '__u128' tools/include/uapi/asm-generic/int-ll64.h; then
-                                for f in tools/include/uapi/linux/types.h tools/include/linux/types.h; do
-                                  if [ -e "$f" ] && ! grep -q '__u128' "$f"; then
-                                    awk '/#endif/{last=NR} {lines[NR]=$0} END{for(i=1;i<=NR;i++){if(i==last){print "#if !defined(__ASSEMBLY__) && defined(__SIZEOF_INT128__) && !defined(__TOOLS_HAVE_U128)"; print "#define __TOOLS_HAVE_U128 1"; print "typedef __signed__ __int128 __s128 __attribute__((aligned(16)));"; print "typedef unsigned __int128 __u128 __attribute__((aligned(16)));"; print "#endif"} print lines[i]}}' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
-                                  fi
-                                done
-                              fi
-                            ''
-                            + lib.optionalString (lib.versionOlder args.version "5.19") ''
-                              if [ ! -e scripts/gen-randstruct-seed.sh ]; then
-                                cat > scripts/gen-randstruct-seed.sh <<'EOF'
-                              #!/bin/sh
-                              # SPDX-License-Identifier: GPL-2.0
-
-                              SEED=$(od -A n -t x8 -N 32 /dev/urandom | tr -d ' \n')
-                              echo "$SEED" > "$1"
-                              HASH=$(echo -n "$SEED" | sha256sum | cut -d" " -f1)
-                              echo "#define RANDSTRUCT_HASHED_SEED \"$HASH\"" > "$2"
-                              EOF
-                                chmod +x scripts/gen-randstruct-seed.sh
-                              fi
-                            '';
-                          };
-                        }
-                      );
-                  });
-                }
-              );
         in
         jetpackOverrides
         // {
-          nvidia-jetpack = withoutOotDepmod (withRandstructSeedScript prev.nvidia-jetpack);
+          nvidia-jetpack = withoutOotDepmod prev.nvidia-jetpack;
         }
         // {
           # CUDA 13 has no cuda_compat for Tegra (driver 595 is the base); the stub
