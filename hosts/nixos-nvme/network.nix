@@ -22,6 +22,9 @@ in
     linkConfig.Name = lan;
   };
 
+  # NAT, ai-airlock and container routes leave through the wired NIC.
+  my.network.externalInterface = lan;
+
   networking = {
     hostName = "nixos-nvme";
     # Needed besides firewall.backend: with nftables.enable = false,
