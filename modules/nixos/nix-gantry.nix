@@ -1,0 +1,25 @@
+# What nix-gantry leaves to its consumer: the fleet's my.* view of a container
+# host. Inert on hosts without nixosModules.host.
+{
+  config,
+  lib,
+  options,
+  ...
+}:
+let
+  gantryHost = config.services.nix-gantry.host or { };
+in
+{
+  config = lib.mkMerge [
+    (lib.mkIf (gantryHost.enable or false) {
+      my.network = {
+        inherit (gantryHost) subnet hostAddress;
+      };
+    })
+    # The presets declare their options under my.containers. Guarded until
+    # every host's nix-gantry has the option (v0.5.0).
+    (lib.optionalAttrs (options.services.nix-gantry.host or { } ? containerOptions) {
+      services.nix-gantry.host.containerOptions = config.my.containers;
+    })
+  ];
+}

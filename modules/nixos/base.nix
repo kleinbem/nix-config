@@ -41,6 +41,7 @@
     ./networking.nix
     ./network-routing.nix # inter-host routes generated from inventory
     ./attic-pull.nix # authenticated + NetBird-routed reads of the private Attic cache (gated on attic_pull_token)
+    ./nix-gantry.nix # my.* view of a nix-gantry container host
     ./pki.nix
     ./virtualisation.nix
     ./zero-trust.nix
