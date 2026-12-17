@@ -30,6 +30,7 @@ in
     inputs.nix-presets.nixosModules.home-assistant
     inputs.nix-presets.nixosModules.music-assistant
     inputs.nix-presets.nixosModules.photo-frame-container
+    inputs.nix-presets.nixosModules.wyoming
     # openclaw stays here rather than on mac-mini: its pnpm-deps hash in
     # nix-openclaw mismatches on a from-scratch build, and this host runs an
     # already-cached build.
@@ -89,13 +90,11 @@ in
       ];
       interfaces."end0".allowedTCPPorts = [ 7654 ]; # Tang
       # Only the container bridge may reach the host-side Matter server
-      # websocket, the OTBR REST API and the Wyoming voice servers; Home
-      # Assistant talks to them at ${hostAddress} from inside its container.
+      # websocket and the OTBR REST API; Home Assistant talks to them at
+      # ${hostAddress} from inside its container.
       interfaces."cbr0".allowedTCPPorts = [
         5580 # matterjs-server
         8081 # openthread-border-router REST
-        10200 # wyoming-piper
-        10300 # wyoming-faster-whisper
       ];
       # Hairpin DNAT from containers to 10.0.0.21 (hass-dnat above) stays on cbr0;
       # openthread-border-router forwards Thread IPv6 between wpan0 and end0.
@@ -200,6 +199,14 @@ in
         memoryLimit = "1G";
       };
 
+      # Piper + faster-whisper for HA's voice pipeline. No openWakeWord: its
+      # TFLite runtime is broken on aarch64 (upstream: NixOS/nixpkgs#603213).
+      wyoming = {
+        enable = true;
+        ip = "${myInventory.network.nodes.wyoming.ip}/24";
+        allowedClients = [ myInventory.network.nodes.home-assistant.ip ];
+      };
+
       music-assistant = {
         enable = true;
         ip = "${myInventory.network.nodes.music-assistant.ip}/24";
@@ -229,8 +236,6 @@ in
       # Static `esphome` user (not DynamicUser), so the plain path.
       "/var/lib/esphome"
       "/var/lib/private/matterjs-server"
-      # piper and faster-whisper are DynamicUser (voices and models).
-      "/var/lib/private/wyoming"
       # otbr-agent: the Thread network's dataset and keys.
       "/var/lib/thread"
       # Own music files for Music Assistant (mediaDir above), copied in by
@@ -314,25 +319,6 @@ in
         device = "/dev/serial/by-id/usb-Nabu_Casa_SkyConnect_v1.0_3e82cd21b5d8ed11b11a796162c613ac-if00-port0";
         baudRate = 460800; # SkyConnect / Connect ZBT-1 firmware default
         flowControl = true;
-      };
-    };
-
-    # Voice Pipeline
-    wyoming = {
-      # pyopen-wakeword's vendored libtensorflowlite segfaults on aarch64.
-      # upstream: NixOS/nixpkgs#518379 (marked broken on aarch64-linux; no segfault report upstream yet)
-      openwakeword.enable = false;
-      piper.servers."piper" = {
-        enable = true;
-        uri = "tcp://0.0.0.0:10200";
-        voice = "en_US-lessac-medium";
-      };
-      faster-whisper.servers."whisper" = {
-        enable = true;
-        uri = "tcp://0.0.0.0:10300";
-        # tiny is the least accurate model; base is still fast enough on the Pi 5.
-        model = "base-int8";
-        language = "en";
       };
     };
 

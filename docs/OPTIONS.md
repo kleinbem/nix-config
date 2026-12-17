@@ -405,7 +405,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 
 - **Declared:** `nix-presets/containers/wyoming.nix:14`
 - **Sub-options:** `allowedClients`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `piper.enable`, `piper.port`, `piper.voice`, `whisper.enable`, `whisper.language`, `whisper.model`, `whisper.port`
-- **Configured in:** _(not set anywhere)_
+- **Configured in:** `host:hass-pi`
 
 ## `my.dataDisk`
 

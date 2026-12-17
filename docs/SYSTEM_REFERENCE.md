@@ -53,6 +53,7 @@
 - 🎵 **Music Assistant** (`music-assistant`) `10.85.49.11` — Music library and multiroom players. _[src: nix-presets/containers/music-assistant.nix:14]_
 - 🐾 **OpenClaw** (`openclaw`) `10.85.49.112` — Dedicated agent framework. _[src: nix-presets/containers/openclaw.nix:14]_
 - 📦 **photo-frame** (`photo-frame`) `10.85.49.14` _[src: nix-presets/containers/photo-frame.nix:16]_
+- 📦 **wyoming** (`wyoming`) `10.85.49.12` _[src: nix-presets/containers/wyoming.nix:14]_
 
 ### mac-mini
 
@@ -118,6 +119,5 @@
 - `revue` — Revue AI Reviewer _[src: nix-presets/containers/revue.nix:28]_
 - `standalone` _[src: nix-presets/containers/common.nix:3]_
 - `syncthing-orin` — Syncthing (Orin)
-- `wyoming` _[src: nix-presets/containers/wyoming.nix:14]_
 
 ## 🤖 AI Capabilities (MCP Tools)
