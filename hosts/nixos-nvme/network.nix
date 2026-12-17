@@ -4,7 +4,26 @@
   ...
 }:
 
+let
+  # The DeskMini X600's Realtek 2.5G NIC, pinned to one name so the firewall,
+  # NAT and routes don't depend on its PCI slot. The ZBOX's CNVi Wi-Fi (wlo1)
+  # doesn't exist on AMD boards.
+  lan = "lan0";
+  inherit (myInventory.hosts.nixos-nvme) physicalIp;
+  lanPorts = [
+    7654
+    8384
+    8385
+  ];
+in
 {
+  systemd.network.links."10-${lan}" = {
+    matchConfig.Driver = "r8169";
+    linkConfig.Name = lan;
+  };
+
+  # Static, so the Tang anchor stays on its address whatever MAC the router sees.
+  my.network.externalInterface = lan;
 
   networking = {
     hostName = "nixos-nvme";
@@ -31,14 +50,21 @@
           "ethernet.cloned-mac-address" = "permanent";
         };
       };
+      ensureProfiles.profiles.${lan} = {
+        connection = {
+          id = lan;
+          type = "ethernet";
+          interface-name = lan;
+          autoconnect-priority = 100;
+        };
+        ipv4 = {
+          method = "manual";
+          address1 = "${physicalIp}/16,10.0.0.1";
+          dns = "10.0.0.1;";
+        };
+        ipv6.method = "auto";
+      };
     };
-    # Fix Routing for the Ricoh Printer subnet (10.0.x.x)
-    interfaces.wlo1.ipv4.routes = [
-      {
-        address = "10.0.0.0";
-        prefixLength = 16;
-      }
-    ];
     firewall = {
       enable = true;
 
@@ -58,17 +84,16 @@
 
       # Zero Trust: NetBird is NOT blanket-trusted.
       # Only specific ports are open over the tunnel.
-      interfaces."wt0".allowedTCPPorts = [
-        22 # SSH
-        8384 # cadre web surface over mesh
-        8385 # nix-detour web dashboard over mesh
-      ];
-      # Tang, cadre, nix-detour on the LAN/Wi-Fi interface
-      interfaces."wlo1".allowedTCPPorts = [
-        7654
-        8384
-        8385
-      ];
+      interfaces = {
+        wt0.allowedTCPPorts = [
+          22 # SSH
+          8384 # cadre web surface over mesh
+          8385 # nix-detour web dashboard over mesh
+        ];
+        # Tang, cadre, nix-detour on the LAN (Ethernet, or Wi-Fi on the ZBOX)
+        ${lan}.allowedTCPPorts = lanPorts;
+        wlo1.allowedTCPPorts = lanPorts;
+      };
       allowedTCPPortRanges = [
         {
           from = 1714;

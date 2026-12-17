@@ -12,7 +12,6 @@
 {
   imports = [
     inputs.nix-hardware.nixosModules.nixos-nvme
-    inputs.nix-hardware.nixosModules.intel-compute
     "${self}/modules/nixos/workstation.nix"
     "${self}/modules/nixos/hosts.nix"
     "${self}/modules/nixos/default.nix"
@@ -176,7 +175,7 @@
 
   services = {
     # detour.kleinbem.dev: edits the holds and PRs in the primary checkouts.
-    # All interfaces; network.nix opens the port on the mesh and Wi-Fi only.
+    # All interfaces; network.nix opens the port on the mesh and LAN only.
     nix-detour-web = {
       enable = true;
       user = "martin";

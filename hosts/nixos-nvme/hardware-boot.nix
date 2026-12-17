@@ -154,8 +154,11 @@ in
     cpu.intel.updateMicrocode = true;
     cpu.amd.updateMicrocode = true;
     enableRedistributableFirmware = true;
+    # Mesa covers the Ryzen iGPU (RADV, radeonsi VA-API); the Intel drivers
+    # only matter while the disk can still go back into the ZBOX.
     graphics = {
       enable = true;
+      enable32Bit = true;
       extraPackages = with pkgs; [
         intel-media-driver
         intel-compute-runtime
@@ -163,6 +166,13 @@ in
       ];
     };
   };
+
+  environment.systemPackages = [ pkgs.lm_sensors ];
+
+  # Off for the move to the DeskMini X600: its USB controllers, hubs and
+  # Bluetooth have IDs the allow-list doesn't know yet. Re-enable once
+  # `usbguard generate-policy` has the new devices in usbguard.nix.
+  services.usbguard.enable = lib.mkForce false;
 
   services = {
     udev.packages = [
@@ -193,8 +203,8 @@ in
     # --- High-Performance Scheduling (Official Nixpkgs) ---
     scx-loader = {
       enable = true;
-      # lavd understands hybrid P/E cores (rusty doesn't): interactive tasks
-      # stay on P-cores, builds ride the E-cores. A misbehaving BPF scheduler
+      # lavd understands hybrid cores (Intel P/E, Zen 4/Zen 4c; rusty doesn't):
+      # interactive tasks stay on the big cores, builds ride the small ones. A misbehaving BPF scheduler
       # is evicted by the kernel, falling back to EEVDF.
       config.default_sched = "scx_lavd";
     };

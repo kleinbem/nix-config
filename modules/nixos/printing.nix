@@ -45,7 +45,7 @@ in
 
       # Fix Routing: Ensure the PC talks directly to the 10.0.x.x subnet
       # This fixes the "Redirect Host" issue where traffic to the printer goes to the router first
-      interfaces.wlo1.ipv4.routes = [
+      interfaces.${config.my.network.externalInterface}.ipv4.routes = [
         {
           address = "10.0.0.0";
           prefixLength = 16;
