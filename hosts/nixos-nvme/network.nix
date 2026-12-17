@@ -22,9 +22,6 @@ in
     linkConfig.Name = lan;
   };
 
-  # Static, so the Tang anchor stays on its address whatever MAC the router sees.
-  my.network.externalInterface = lan;
-
   networking = {
     hostName = "nixos-nvme";
     # Needed besides firewall.backend: with nftables.enable = false,
@@ -50,6 +47,7 @@ in
           "ethernet.cloned-mac-address" = "permanent";
         };
       };
+      # Static, so the Tang anchor stays on its address whatever MAC the router sees.
       ensureProfiles.profiles.${lan} = {
         connection = {
           id = lan;

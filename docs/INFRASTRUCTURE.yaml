@@ -1162,8 +1162,6 @@ hosts:
       - enabled
       monitoring:
       - node.enable
-      network:
-      - externalInterface
       security:
       - ai-hardening.enable
       - loginNeedsPasswordAndKey

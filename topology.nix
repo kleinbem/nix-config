@@ -41,7 +41,7 @@ in
     # ─── Host: nixos-nvme ──────────────────────────────────────
     # The main workstation.
     nixos-nvme = {
-      interfaces.lan0 = {
+      interfaces.wlo1 = {
         network = "home";
         physicalConnections = [
           {
