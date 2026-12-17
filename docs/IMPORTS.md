@@ -7,7 +7,7 @@
 Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md` — that one shows opted-in `my.*` options, this one shows raw module imports (including modules with no `my.*` options).
 
 **Hosts indexed:** 10  
-**Distinct imports:** 106
+**Distinct imports:** 105
 
 ---
 
@@ -51,7 +51,7 @@ Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md
 
 - **Modules:** `modules/nixos/apps.nix`, `modules/nixos/containers/langgraph.nix`, `modules/nixos/data-disk.nix`, `modules/nixos/default.nix`, `modules/nixos/hosts.nix`, `modules/nixos/persistence.nix`, `modules/nixos/services/vault-anythingllm-sync.nix`, `modules/nixos/workstation.nix`
 - **Presets:** `nix-presets:all`
-- **Hardware:** `nix-hardware:intel-compute`, `nix-hardware:nixos-nvme`
+- **Hardware:** `nix-hardware:nixos-nvme`
 - **Users:** `user:dhirujaan`, `user:martin`
 - **Other inputs:** `disko:disko`, `nix-gantry:updater`, `revue:default`, `self.nixosModules.nix-app-center-kept`
 - **Local:** `./ai.nix`, `./containers.nix`, `./disko.nix`, `./garage.nix`, `./hardware-boot.nix`, `./herdr.nix`, `./monitors.nix`, `./network.nix`, `./secrets.nix`
@@ -124,7 +124,6 @@ Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md
 - `nix-gantry:host` ← core-pi, hass-pi, mac-mini, nasbook
 - `nix-gantry:host-persistence` ← core-pi, hass-pi, mac-mini, nasbook
 - `nix-gantry:updater` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
-- `nix-hardware:intel-compute` ← nixos-nvme
 - `nix-hardware:nixos-nvme` ← nixos-nvme
 - `nix-hardware:orin-nano` ← orin-nano, orin-nano-bootstrap
 - `nix-presets:agent-team` ← container-factory, nasbook

@@ -906,7 +906,6 @@ hosts:
       encryption: LUKS with Clevis initrd NBDE Tang unlock
     imports:
     - '[hardware] nix-hardware:nixos-nvme'
-    - '[hardware] nix-hardware:intel-compute'
     - '[module] modules/nixos/workstation.nix'
     - '[module] modules/nixos/hosts.nix'
     - '[module] modules/nixos/default.nix'
@@ -920,6 +919,7 @@ hosts:
     - '[local] ./disko.nix'
     - '[module] modules/nixos/data-disk.nix'
     - '[other] disko:disko'
+    - '[local] ./ai.nix'
     enabled_subsystems:
       android:
       - enable
@@ -1162,6 +1162,8 @@ hosts:
       - enabled
       monitoring:
       - node.enable
+      network:
+      - externalInterface
       security:
       - ai-hardening.enable
       - loginNeedsPasswordAndKey
