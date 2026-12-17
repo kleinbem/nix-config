@@ -464,6 +464,7 @@ hosts:
     - '[preset] nix-presets:home-assistant'
     - '[preset] nix-presets:music-assistant'
     - '[preset] nix-presets:photo-frame-container'
+    - '[preset] nix-presets:wyoming'
     - '[preset] nix-presets:openclaw'
     - '[preset] nix-presets:herdr-remote-client'
     enabled_subsystems:
@@ -513,6 +514,10 @@ hosts:
       - photo-frame.enable
       - photo-frame.ip
       - photo-frame.photoDir
+      - wyoming
+      - wyoming.allowedClients
+      - wyoming.enable
+      - wyoming.ip
       deploy:
       - autoUpgrade.enable
       - comin
@@ -531,6 +536,7 @@ hosts:
     - music-assistant
     - openclaw
     - photo-frame
+    - wyoming
     secrets_consumed:
     - attic_pull_token
     - github_read_all_token

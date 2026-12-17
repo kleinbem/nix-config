@@ -28,7 +28,7 @@ Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md
 ### `hass-pi`
 
 - **Modules:** `modules/nixos/rpi5-disko.nix`, `modules/nixos/rpi5-node.nix`
-- **Presets:** `nix-presets:herdr-remote-client`, `nix-presets:home-assistant`, `nix-presets:music-assistant`, `nix-presets:openclaw`, `nix-presets:photo-frame-container`
+- **Presets:** `nix-presets:herdr-remote-client`, `nix-presets:home-assistant`, `nix-presets:music-assistant`, `nix-presets:openclaw`, `nix-presets:photo-frame-container`, `nix-presets:wyoming`
 - **Other inputs:** `nix-gantry:host`, `nix-gantry:host-persistence`, `nix-gantry:updater`
 - **Local:** `./esphome-secrets.nix`, `./secrets.nix`
 
@@ -182,7 +182,7 @@ Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md
 - `nix-presets:stalwart` ← container-factory, nasbook
 - `nix-presets:syncthing` ← container-factory, nasbook, orin-nano
 - `nix-presets:vaultwarden` ← container-factory, core-pi
-- `nix-presets:wyoming` ← container-factory
+- `nix-presets:wyoming` ← container-factory, hass-pi
 - `revue:default` ← nixos-nvme
 - `self.nixosModules.nix-app-center-kept` ← nixos-nvme
 - `user:dhirujaan` ← nixos-nvme
