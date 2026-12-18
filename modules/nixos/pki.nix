@@ -13,6 +13,7 @@ let
   pkiDir = "/nix/persist/pki/internal";
   caSubject = "/CN=NixOS Internal CA/O=kleinbem";
   certDays = "3650"; # 10 years (internal only)
+  renewBeforeSec = 30 * 24 * 3600;
 
   # All container nodes from the inventory
   containerNodes = myInventory.network.nodes;
@@ -26,11 +27,15 @@ let
     ''
       crt="${pkiDir}/certs/${name}.crt"
       key="${pkiDir}/certs/${name}.key"
-      # A run interrupted between the two renames leaves a new key beside the
-      # old certificate: regenerate any pair whose public keys differ.
+      # Regenerate a pair whose keys differ (a run interrupted between the two
+      # renames), whose SAN lacks the node's current inventory IP, or that
+      # expires within 30 days.
       if [ ! -f "$crt" ] || [ ! -f "$key" ] \
         || [ "$(${lib.getExe pkgs.openssl} x509 -in "$crt" -noout -pubkey 2>/dev/null)" \
-          != "$(${lib.getExe pkgs.openssl} pkey -in "$key" -pubout 2>/dev/null)" ]; then
+          != "$(${lib.getExe pkgs.openssl} pkey -in "$key" -pubout 2>/dev/null)" ] \
+        || ! grep -qwF "IP Address:${ip}" \
+          <<<"$(${lib.getExe pkgs.openssl} x509 -in "$crt" -noout -ext subjectAltName 2>/dev/null)" \
+        || ! ${lib.getExe pkgs.openssl} x509 -in "$crt" -noout -checkend ${toString renewBeforeSec} >/dev/null 2>&1; then
         echo "  Generating certificate for: ${name} (${ip})"
         tmp_key="${pkiDir}/certs/${name}.key.new"
         tmp_crt="${pkiDir}/certs/${name}.crt.new"
