@@ -2226,11 +2226,11 @@
         "omarchy-src": "omarchy-src"
       },
       "locked": {
-        "lastModified": 1797595648,
-        "narHash": "sha256-vyWykskrpqQGqphTi0Y9Y9WTd78Jtrb3OGADplAUb2Y=",
+        "lastModified": 1797596739,
+        "narHash": "sha256-ZCW1KDK9hsPj50wvjtHRmlZESGbWSK03QLGUDf+TS6E=",
         "owner": "kleinbem",
         "repo": "nix-omarchy",
-        "rev": "bfe1d1bfbaa07ea0cc712f2e198005f53613ca88",
+        "rev": "a3d4a2773878c446bb35dee1fbc0f5e143736e99",
         "type": "github"
       },
       "original": {
@@ -3187,17 +3187,17 @@
     "omarchy-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1796403630,
-        "narHash": "sha256-zJhFt/a/eLdMyDadZZiudvQUjaZ+/7/V68avVDZFvbg=",
+        "lastModified": 1796853792,
+        "narHash": "sha256-pzkOoh8cVEwzK1EN12lvPpkQsEFWq4i+raV+8h9t79U=",
         "owner": "omacom",
         "repo": "omarchy",
-        "rev": "1b37ae97a9c2f52ed8ad156182f6b6505175d10e",
+        "rev": "9cf54d3968224fa84cb3e8e8c326b62a0f6f4a6c",
         "type": "github"
       },
       "original": {
         "owner": "omacom",
         "repo": "omarchy",
-        "rev": "1b37ae97a9c2f52ed8ad156182f6b6505175d10e",
+        "rev": "9cf54d3968224fa84cb3e8e8c326b62a0f6f4a6c",
         "type": "github"
       }
     },
