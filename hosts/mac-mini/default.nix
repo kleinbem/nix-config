@@ -593,20 +593,7 @@ in
     resolvconf.enable = lib.mkForce false;
 
     # nftables backend so extraForwardRules works (see nixos-nvme's network.nix).
-    nftables = {
-      enable = true;
-      # Inbound SMTP fallback: forwards any WAN:25 still hitting mac-mini
-      # to Stalwart on nasbook.
-      tables.mail-nat = {
-        family = "inet";
-        content = ''
-          chain prerouting {
-            type nat hook prerouting priority dstnat; policy accept;
-            iifname "enp2s0f0" tcp dport 25 dnat ip to ${myInventory.network.nodes.stalwart.ip}
-          }
-        '';
-      };
-    };
+    nftables.enable = true;
 
     # Alertmanager has no auth of its own, so only Caddy (behind Authentik
     # forward_auth) may reach its port. core-pi masquerades all cbr0 egress,
