@@ -80,7 +80,7 @@ in
 
       if [ -s "$settings" ]; then
         merged=$(mktemp)
-        if ${lib.getExe pkgs.jq} -se '.[0] * .[1] | objects' "$settings" ${antigravitySettingsJson} > "$merged"; then
+        if ${lib.getExe pkgs.jq} -se 'select(length == 2) | (.[0] | objects) * .[1]' "$settings" ${antigravitySettingsJson} > "$merged"; then
           run install -m 0644 "$merged" "$settings"
         else
           warnEcho "Antigravity: $settings is not plain JSON, left unchanged"
