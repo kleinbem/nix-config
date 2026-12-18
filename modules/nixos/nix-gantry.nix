@@ -12,14 +12,17 @@ in
 {
   config = lib.mkMerge [
     (lib.mkIf (gantryHost.enable or false) {
+      # A default, so a host can still set its own.
       my.network = {
-        inherit (gantryHost) subnet hostAddress;
+        subnet = lib.mkDefault gantryHost.subnet;
+        hostAddress = lib.mkDefault gantryHost.hostAddress;
       };
     })
     # The presets declare their options under my.containers. Guarded until
     # every host's nix-gantry has the option (v0.5.0).
+    # tracking: kleinbem-dev/nix-gantry#78
     (lib.optionalAttrs (options.services.nix-gantry.host or { } ? containerOptions) {
-      services.nix-gantry.host.containerOptions = config.my.containers;
+      services.nix-gantry.host.containerOptions = config.my.containers or { };
     })
   ];
 }
