@@ -8,10 +8,12 @@
   # nix-config has the only .semgrep/ rules; revue runs them from its own mirror.
   trustedRepos = [ "kleinbem/nix-config" ];
   # revue has no login: only Caddy may reach it, and Caddy puts Authentik in
-  # front. Same sources as forward-auth-guard.nix.
+  # front (same sources as forward-auth-guard.nix). nixos-nvme's bridge
+  # address keeps the local access the host service had over loopback.
   allowedClients = [
     myInventory.hosts.core-pi.ip
     myInventory.network.nodes.caddy.ip
+    myInventory.hosts.nixos-nvme.ip
   ];
   settings = {
     # Only what runs on this host: the default cascade also tries
