@@ -16,7 +16,6 @@ on:
     paths-ignore:
       - '**.md'
       - 'docs/**'
-      - 'terraform/**'
       - 'LICENSE'
   workflow_dispatch:
   schedule:
@@ -209,6 +208,7 @@ jobs:
         continue-on-error: true
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_ALERT_TOPIC }}
+          NTFY_TOKEN: ${{ secrets.NTFY_CI_TOKEN }}
           CAUSE: ${{ needs.build.outputs.cause }}
         run: |
           set -euo pipefail
@@ -217,6 +217,7 @@ jobs:
             exit 0
           fi
           curl -fsS --max-time 15 \
+            ${NTFY_TOKEN:+-H "Authorization: Bearer $NTFY_TOKEN"} \
             -H "Title: nixos-nvme package build failed (x86_64-linux)" \
             -H "Tags: warning" \
             -H "Priority: default" \
