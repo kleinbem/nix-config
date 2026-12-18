@@ -12,11 +12,11 @@
 - **home-manager**: `8eb1f6c4`
 - **sops-nix**: `c60841d5`
 - **devenv**: `8df36949`
-- **nix-packages**: `f13a1a91`
+- **nix-packages**: `5554a92f`
 - **nix-hardware**: `c82949de`
-- **nix-presets**: `7d60bd11`
-- **nix-devshells**: `f32c0e88`
-- **nix-gantry**: `ee44ac96`
+- **nix-presets**: `ed1d169c`
+- **nix-devshells**: `3d45b071`
+- **nix-gantry**: `292e660d`
 
 ## 🖥️ Managed Hosts
 
@@ -38,6 +38,7 @@
 - 📦 **Attic UI** (`attic`) `10.85.48.120:8080` → `cache.kleinbem.dev` — Nix binary cache server & explorer. _[src: nix-presets/containers/attic.nix:14]_
 - 🪪 **Authentik** (`authentik`) `10.85.48.142:9000` → `auth.kleinbem.dev` — Shared identity provider (SSO, social login, persona OIDC). _[src: nix-presets/containers/authentik.nix:28]_
 - 🔄 **Caddy Proxy** (`caddy`) `10.85.48.107` — Reverse Proxy & SSL Termination. _[src: nix-presets/containers/caddy/default.nix:20]_
+- 📦 **cloudflared** (`cloudflared`) `10.85.48.144` _[src: nix-presets/containers/cloudflared.nix:15]_
 - 🛡️ **CrowdSec LAPI** (`crowdsec`) `10.85.48.119:8080` — Intrusion detection & IP reputation engine. _[src: nix-presets/containers/crowdsec.nix:13]_
 - 🖨️ **CUPS Printing** (`cups`) `10.85.48.123:631` — Print server management (Containerized). _[src: nix-presets/containers/cups.nix:12]_
 - 🏠 **Dashboard** (`dashboard`) `10.85.48.103:8082` → `home.kleinbem.dev` — Homelab Landing Page (Foyer). _[src: nix-presets/containers/dashboard/options.nix:6]_
@@ -51,6 +52,8 @@
 - 🏠 **Home Assistant** (`home-assistant`) `10.85.49.10:8123` → `hass.kleinbem.dev` — Smart Home Automation. _[src: nix-presets/containers/home-assistant.nix:14]_
 - 🎵 **Music Assistant** (`music-assistant`) `10.85.49.11` — Music library and multiroom players. _[src: nix-presets/containers/music-assistant.nix:14]_
 - 🐾 **OpenClaw** (`openclaw`) `10.85.49.112` — Dedicated agent framework. _[src: nix-presets/containers/openclaw.nix:14]_
+- 📦 **photo-frame** (`photo-frame`) `10.85.49.14` _[src: nix-presets/containers/photo-frame.nix:16]_
+- 📦 **wyoming** (`wyoming`) `10.85.49.12` _[src: nix-presets/containers/wyoming.nix:14]_
 
 ### mac-mini
 
@@ -109,6 +112,7 @@
 - `n8n` — n8n Automation _[src: nix-presets/containers/n8n.nix:15]_
 - `nextcloud` _[src: nix-presets/containers/nextcloud.nix:14]_
 - `nix-detour` — Nix Detour
+- `node-red` — Node-RED _[src: nix-presets/containers/node-red.nix:19]_
 - `ollama` — Ollama _[src: nix-presets/containers/ollama.nix:13]_
 - `ollama-orin` — Ollama Orin Nano
 - `playground` — Playground _[src: nix-presets/containers/playground.nix:14]_

@@ -236,7 +236,7 @@ in
         domain = "home.kleinbem.dev";
         extraDomains = [ "foyer.kleinbem.dev" ];
         publicCert = true;
-        public = true; # tunnel ingress (modules/nixos/services/cloudflare-tunnel.nix)
+        public = true; # tunnel ingress (lib/cloudflare-ingress.nix)
         maintenance = false;
         auth = false; # Gated at the edge by Cloudflare Access (terraform/cloudflare-access.tf)
         meta = {
@@ -270,7 +270,7 @@ in
         port = 2586;
         externalPort = 443;
         domain = "ntfy.kleinbem.dev";
-        public = true; # tunnel ingress (modules/nixos/services/cloudflare-tunnel.nix)
+        public = true; # tunnel ingress (lib/cloudflare-ingress.nix)
         # No SSO: CI publishes the deploy signal with plain curl and devices
         # long-poll it; forward-auth would break both.
         auth = false;
@@ -302,7 +302,7 @@ in
         port = 5678;
         externalPort = 443;
         domain = "n8n.kleinbem.dev";
-        public = true; # tunnel ingress (modules/nixos/services/cloudflare-tunnel.nix)
+        public = true; # tunnel ingress (lib/cloudflare-ingress.nix)
         mtls = true;
         auth = true; # Authentik forward-auth for the UI
         # Webhooks come from services that can't log in, so they skip
@@ -340,7 +340,7 @@ in
         port = 8080;
         externalPort = 443;
         domain = "chat.kleinbem.dev";
-        public = true; # tunnel ingress (modules/nixos/services/cloudflare-tunnel.nix)
+        public = true; # tunnel ingress (lib/cloudflare-ingress.nix)
         meta = {
           name = "Open WebUI";
           category = "AI";
@@ -423,6 +423,23 @@ in
           description = "Music library and multiroom players.";
         };
       };
+      # core-pi's Cloudflare tunnel connector. No meta: nothing to open.
+      cloudflared.ip = "10.85.48.144";
+      # Piper and faster-whisper for Home Assistant's voice pipeline (hass-pi).
+      # No meta: nothing to open in a browser.
+      wyoming.ip = "10.85.49.12";
+      node-red = {
+        ip = "10.85.49.13"; # Hass-Pi
+        meta = {
+          name = "Node-RED";
+          category = "Apps";
+          icon = "🔀";
+          description = "Flow-based automations.";
+        };
+      };
+      # Random photos for the ESPHome wall panels (hass-pi). No meta: an image
+      # endpoint, nothing to open in a browser.
+      photo-frame.ip = "10.85.49.14";
       openclaw = {
         # Hass-Pi (kept here: pnpm-deps hash mismatch against its pinned upstream
         # flake blocks a fresh build elsewhere, see hosts/hass-pi/default.nix).
@@ -492,7 +509,7 @@ in
         port = 3000; # Grafana (server.http_port in nix-presets monitoring.nix)
         externalPort = 443;
         domain = "grafana.kleinbem.dev";
-        public = true; # tunnel ingress (modules/nixos/services/cloudflare-tunnel.nix)
+        public = true; # tunnel ingress (lib/cloudflare-ingress.nix)
         # Grafana logs users in itself via Authentik OIDC; forward-auth on top
         # would gate the same login twice.
         auth = false;
@@ -702,7 +719,7 @@ in
         port = 8080;
         externalPort = 443;
         domain = "2fa-api.kleinbem.dev";
-        public = true; # tunnel ingress (modules/nixos/services/cloudflare-tunnel.nix)
+        public = true; # tunnel ingress (lib/cloudflare-ingress.nix)
         auth = false;
         meta = {
           name = "Ente Auth API";
@@ -716,7 +733,7 @@ in
         port = 3003;
         externalPort = 443;
         domain = "2fa.kleinbem.dev";
-        public = true; # tunnel ingress (modules/nixos/services/cloudflare-tunnel.nix)
+        public = true; # tunnel ingress (lib/cloudflare-ingress.nix)
         auth = false;
         meta = {
           name = "Ente Auth Web";
@@ -733,7 +750,7 @@ in
         port = 8222;
         externalPort = 443;
         domain = "vault.kleinbem.dev";
-        public = true; # tunnel ingress (modules/nixos/services/cloudflare-tunnel.nix)
+        public = true; # tunnel ingress (lib/cloudflare-ingress.nix)
         auth = false;
         meta = {
           name = "Vaultwarden";
@@ -749,7 +766,7 @@ in
         port = 8080;
         externalPort = 443;
         domain = "status.kleinbem.dev";
-        public = true; # tunnel ingress (modules/nixos/services/cloudflare-tunnel.nix)
+        public = true; # tunnel ingress (lib/cloudflare-ingress.nix)
         auth = false;
         meta = {
           name = "Status";
@@ -765,7 +782,7 @@ in
         port = 9000;
         externalPort = 443;
         domain = "auth.kleinbem.dev";
-        public = true; # tunnel ingress (modules/nixos/services/cloudflare-tunnel.nix)
+        public = true; # tunnel ingress (lib/cloudflare-ingress.nix)
         auth = false;
         meta = {
           name = "Authentik";
@@ -831,7 +848,7 @@ in
         port = 8383;
         externalPort = 443;
         domain = "revue.kleinbem.dev";
-        public = true; # tunnel ingress (modules/nixos/services/cloudflare-tunnel.nix)
+        public = true; # tunnel ingress (lib/cloudflare-ingress.nix)
         publicCert = true;
         # The dashboard and read API have no login and show reviews of private
         # repos. Webhooks can't log in; revue checks their HMAC signature.
@@ -945,7 +962,7 @@ in
         port = 8484;
         externalPort = 443;
         domain = "steward.kleinbem.dev";
-        public = true; # tunnel ingress (modules/nixos/services/cloudflare-tunnel.nix)
+        public = true; # tunnel ingress (lib/cloudflare-ingress.nix)
         publicCert = true;
         # Dashboard stays behind Authentik; Bearer API callers bypass forward_auth
         # (with X-Authentik-* stripped) and authenticate against cr-steward directly.

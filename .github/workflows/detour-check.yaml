@@ -47,9 +47,11 @@ jobs:
       - name: Dummy secrets
         run: ./nix-config/.github/scripts/setup-dummy-secrets.sh
 
+      # comment: one comment per PR with the report, updated on each push and
+      # removed once the PR no longer moves nixpkgs.
       - name: What this PR breaks
         id: holds
-        uses: kleinbem-dev/nix-detour/update@92d9d15cdc8945903b261e69e2072acacc2108bd # v0.5.0
+        uses: kleinbem-dev/nix-detour/update@47cd7bb18db5cd9c3c250f1bb583571d71b155ca # v0.6.0
         with:
           token: ${{ github.token }}
           directory: nix-config
@@ -61,56 +63,13 @@ jobs:
           # Builds need the runner's system; aarch64 only evaluates.
           systems: x86_64-linux aarch64-linux
           build: true
+          comment: true
 
-      # The first token has expired by now: the builds take hours.
-      - name: Mint a token for the comment
-        id: comment-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ secrets.APP_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
-          permission-pull-requests: write
-
-      # One comment per PR, updated on each push; removed once the PR no
-      # longer moves nixpkgs.
-      - name: Comment the report
-        env:
-          GH_TOKEN: ${{ steps.comment-token.outputs.token }}
-          GH_REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-          MOVED: ${{ steps.holds.outputs.moved }}
-          REPORT: ${{ steps.holds.outputs.report }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          marker='<!-- nix-detour-check -->'
-          id=$(gh api "repos/$GH_REPO/issues/$PR/comments" --paginate \
-            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -1)
-          if [[ $MOVED != true ]]; then
-            [[ -z $id ]] || gh api -X DELETE "repos/$GH_REPO/issues/comments/$id"
-            exit 0
-          fi
-          body="$marker
-          This PR moves nixpkgs. nix-detour, checked against kleinbem/nix-detour-fleet:
-
-          $REPORT
-
-          Run: $RUN_URL"
-          if [[ -n $id ]]; then
-            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -f body="$body" >/dev/null
-          else
-            gh pr comment "$PR" --body "$body"
-          fi
-
+      # Not clean: something to hold or that fails, a hold that doesn't reach,
+      # a download that failed (so not checked), or a hold nix-detour-fleet
+      # has by now while this lock has an older revision of it.
       - name: Fail on what it breaks
-        # unavailable: a download failed, so those weren't checked. ahead: the
-        # fix is in nix-detour-fleet, but this lock has an older revision of it.
-        if: steps.holds.outputs.held != '' || steps.holds.outputs.failed != '' || steps.holds.outputs.unreached != '' || steps.holds.outputs.unavailable != '' || steps.holds.outputs.ahead != ''
-        env:
-          HELD: ${{ steps.holds.outputs.held }}
-          FAILED: ${{ steps.holds.outputs.failed }}
-          UNREACHED: ${{ steps.holds.outputs.unreached }}
-          UNAVAILABLE: ${{ steps.holds.outputs.unavailable }}
-          AHEAD: ${{ steps.holds.outputs.ahead }}
+        if: steps.holds.outputs.clean == 'false'
         run: |
-          echo "::error::This nixpkgs bump breaks: ${HELD} ${FAILED}; held in nix-detour-fleet already, update that input: ${AHEAD}; holds that don't reach: ${UNREACHED}; not checked (download failed): ${UNAVAILABLE}. See the PR comment."
+          echo "::error::This nixpkgs bump breaks something; see nix-detour's comment on the PR."
           exit 1

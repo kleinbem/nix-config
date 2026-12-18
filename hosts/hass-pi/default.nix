@@ -29,7 +29,8 @@ in
     ./esphome-secrets.nix
     inputs.nix-presets.nixosModules.home-assistant
     inputs.nix-presets.nixosModules.music-assistant
-    inputs.nix-presets.nixosModules.photo-frame
+    inputs.nix-presets.nixosModules.photo-frame-container
+    inputs.nix-presets.nixosModules.wyoming
     # openclaw stays here rather than on mac-mini: its pnpm-deps hash in
     # nix-openclaw mismatches on a from-scratch build, and this host runs an
     # already-cached build.
@@ -49,29 +50,36 @@ in
 
   networking = {
     hostName = "hass-pi";
-    # nftables must be on, or nftables.tables.* below silently does nothing.
-    nftables.enable = true;
-    nftables.tables.hass-dnat = {
-      family = "ip";
-      content = ''
-        chain prerouting {
-          type nat hook prerouting priority dstnat; policy accept;
-          iifname "end0" tcp dport 8123 dnat to 10.85.49.10:8123
-          # Music Assistant: web UI, stream port (players fetch audio from
-          # it) and Sendspin.
-          iifname "end0" tcp dport { 8095, 8097, 8927 } dnat to 10.85.49.11
-          # The same from the containers to the host's LAN address, so one URL
-          # works everywhere: Music Assistant's "Login with Home Assistant"
-          # sends the browser to the HA URL it uses itself.
-          iifname "cbr0" ip daddr 10.0.0.21 tcp dport 8123 dnat to 10.85.49.10:8123
-          iifname "cbr0" ip daddr 10.0.0.21 tcp dport { 8095, 8097, 8927 } dnat to 10.85.49.11
-        }
-        chain postrouting {
-          type nat hook postrouting priority srcnat; policy accept;
-          ip daddr 10.85.49.10 tcp dport 8123 masquerade
-          ip daddr 10.85.49.11 tcp dport { 8095, 8097, 8927 } masquerade
-        }
-      '';
+    # nftables must be on, or the tables below silently do nothing.
+    nftables = {
+      enable = true;
+      tables = {
+        hass-dnat = {
+          family = "ip";
+          content = ''
+            chain prerouting {
+              type nat hook prerouting priority dstnat; policy accept;
+              iifname "end0" tcp dport 8123 dnat to 10.85.49.10:8123
+              # Music Assistant: web UI, stream port (players fetch audio from
+              # it) and Sendspin.
+              iifname "end0" tcp dport { 8095, 8097, 8927 } dnat to 10.85.49.11
+              # Photo frame: the panels keep http://10.0.0.21:8099. No masquerade,
+              # so its allowedClients see their real addresses.
+              iifname "end0" tcp dport 8099 dnat to ${myInventory.network.nodes.photo-frame.ip}
+              # The same from the containers to the host's LAN address, so one URL
+              # works everywhere: Music Assistant's "Login with Home Assistant"
+              # sends the browser to the HA URL it uses itself.
+              iifname "cbr0" ip daddr 10.0.0.21 tcp dport 8123 dnat to 10.85.49.10:8123
+              iifname "cbr0" ip daddr 10.0.0.21 tcp dport { 8095, 8097, 8927 } dnat to 10.85.49.11
+            }
+            chain postrouting {
+              type nat hook postrouting priority srcnat; policy accept;
+              ip daddr 10.85.49.10 tcp dport 8123 masquerade
+              ip daddr 10.85.49.11 tcp dport { 8095, 8097, 8927 } masquerade
+            }
+          '';
+        };
+      };
     };
     firewall = {
       allowedTCPPorts = [
@@ -82,13 +90,11 @@ in
       ];
       interfaces."end0".allowedTCPPorts = [ 7654 ]; # Tang
       # Only the container bridge may reach the host-side Matter server
-      # websocket, the OTBR REST API and the Wyoming voice servers; Home
-      # Assistant talks to them at ${hostAddress} from inside its container.
+      # websocket and the OTBR REST API; Home Assistant talks to them at
+      # ${hostAddress} from inside its container.
       interfaces."cbr0".allowedTCPPorts = [
         5580 # matterjs-server
         8081 # openthread-border-router REST
-        10200 # wyoming-piper
-        10300 # wyoming-faster-whisper
       ];
       # Hairpin DNAT from containers to 10.0.0.21 (hass-dnat above) stays on cbr0;
       # openthread-border-router forwards Thread IPv6 between wpan0 and end0.
@@ -130,11 +136,6 @@ in
     };
 
     services.tang.enable = true;
-    # Random photos for the ESPHome panels' slideshow.
-    services.photo-frame = {
-      enable = true;
-      openFirewallOn = [ "end0" ];
-    };
     # Backups: nix-presets' backup-engine, fleet wiring in
     # modules/nixos/backup.nix. home-assistant, music-assistant, photo-frame
     # and tang register their own items. Secrets: backup_r2_rclone_config
@@ -179,11 +180,31 @@ in
         memoryLimit = "4G";
       };
 
+      # Random photos for the ESPHome panels' slideshow, reached through
+      # hass-dnat. allowedClients must match the factory's entry.
+      photo-frame = {
+        enable = true;
+        ip = "${myInventory.network.nodes.photo-frame.ip}/24";
+        photoDir = "/var/lib/photos";
+        allowedClients = [
+          "10.0.0.0/24"
+          "10.0.10.0/24"
+        ];
+      };
+
       openclaw = {
         enable = true;
         ip = "${myInventory.network.nodes.openclaw.ip}/24";
         hostDataDir = "/var/lib/openclaw";
         memoryLimit = "1G";
+      };
+
+      # Piper + faster-whisper for HA's voice pipeline. No openWakeWord: its
+      # TFLite runtime is broken on aarch64 (upstream: NixOS/nixpkgs#603213).
+      wyoming = {
+        enable = true;
+        ip = "${myInventory.network.nodes.wyoming.ip}/24";
+        allowedClients = [ myInventory.network.nodes.home-assistant.ip ];
       };
 
       music-assistant = {
@@ -215,8 +236,6 @@ in
       # Static `esphome` user (not DynamicUser), so the plain path.
       "/var/lib/esphome"
       "/var/lib/private/matterjs-server"
-      # piper and faster-whisper are DynamicUser (voices and models).
-      "/var/lib/private/wyoming"
       # otbr-agent: the Thread network's dataset and keys.
       "/var/lib/thread"
       # Own music files for Music Assistant (mediaDir above), copied in by
@@ -228,7 +247,7 @@ in
         group = "users";
         mode = "0755";
       }
-      # Photos for the panels' slideshow (my.services.photo-frame).
+      # Photos for the panels' slideshow, mounted read-only into my.containers.photo-frame.
       {
         directory = "/var/lib/photos";
         user = config.my.username;
@@ -300,25 +319,6 @@ in
         device = "/dev/serial/by-id/usb-Nabu_Casa_SkyConnect_v1.0_3e82cd21b5d8ed11b11a796162c613ac-if00-port0";
         baudRate = 460800; # SkyConnect / Connect ZBT-1 firmware default
         flowControl = true;
-      };
-    };
-
-    # Voice Pipeline
-    wyoming = {
-      # pyopen-wakeword's vendored libtensorflowlite segfaults on aarch64.
-      # upstream: NixOS/nixpkgs#518379 (marked broken on aarch64-linux; no segfault report upstream yet)
-      openwakeword.enable = false;
-      piper.servers."piper" = {
-        enable = true;
-        uri = "tcp://0.0.0.0:10200";
-        voice = "en_US-lessac-medium";
-      };
-      faster-whisper.servers."whisper" = {
-        enable = true;
-        uri = "tcp://0.0.0.0:10300";
-        # tiny is the least accurate model; base is still fast enough on the Pi 5.
-        model = "base-int8";
-        language = "en";
       };
     };
 

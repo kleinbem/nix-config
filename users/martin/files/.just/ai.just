@@ -1,17 +1,17 @@
-# `os ai::*` — manage the local AI service stack.
+# `os ai::*` — the local MeshLLM inference node and the Cadre dashboard.
 
-# Start the local AI stack (Ollama, LiteLLM, ComfyUI, Langflow, Langfuse, WebUI, n8n).
+# Start MeshLLM. It stays off at boot so its memory is free for builds.
 up:
-    sudo systemctl start ollama.service container@litellm.service podman-comfyui.service podman-langflow.service container@langfuse.service container@langfuse-db.service container@open-webui.service container@n8n.service
+    sudo systemctl start mesh-llm.service
 
-# Stop the local AI stack.
+# Stop MeshLLM.
 down:
-    sudo systemctl stop ollama.service container@litellm.service podman-comfyui.service podman-langflow.service container@langfuse.service container@langfuse-db.service container@open-webui.service container@n8n.service
+    sudo systemctl stop mesh-llm.service
 
-# Status snapshot of the local AI stack.
+# Status snapshot of MeshLLM and the Cadre dashboard.
 status:
-    systemctl status ollama.service container@litellm.service podman-comfyui.service podman-langflow.service container@langfuse.service container@langfuse-db.service container@open-webui.service container@n8n.service
+    systemctl status mesh-llm.service cadre-web.service
 
-# Follow logs from the local AI stack.
+# Follow logs from MeshLLM and the Cadre dashboard.
 logs:
-    journalctl -u ollama.service -u container@litellm.service -u podman-comfyui.service -u podman-langflow.service -u container@langfuse.service -u container@langfuse-db.service -u container@open-webui.service -u container@n8n.service -f
+    journalctl -u mesh-llm.service -u cadre-web.service -f

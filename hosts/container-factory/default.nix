@@ -91,6 +91,45 @@ let
       hostDataDir = dataDir "openclaw";
       egress.restrictLan = false; # host-side table, see hermes
     };
+    cloudflared = {
+      ip = "${myInventory.network.nodes.cloudflared.ip}/24"; # core-pi
+      tunnel = "core-pi";
+      credentialsFile = "/run/secrets/factory-dummy";
+      noTLSVerify = true;
+      egress.restrictLan = false; # host-side tables, see hermes
+      # The routes are baked into the closure, so core-pi uses the same source.
+      inherit
+        (import ../../lib/cloudflare-ingress.nix {
+          inherit lib myInventory;
+          inherit (catalogue.caddy) staticSites;
+        })
+        ingress
+        ;
+    };
+    wyoming = {
+      ip = "${myInventory.network.nodes.wyoming.ip}/24"; # hass-pi
+      hostDataDir = dataDir "wyoming";
+      # Baked into the container's firewall, so it must match hass-pi.
+      allowedClients = [ myInventory.network.nodes.home-assistant.ip ];
+    };
+    node-red = {
+      ip = "${myInventory.network.nodes.node-red.ip}/24"; # hass-pi
+      hostDataDir = dataDir "node-red";
+      # Baked into the container's settings, so it must match hass-pi.
+      adminUser = "martin";
+      adminPasswordHashFile = "/run/secrets/factory-dummy";
+    };
+    photo-frame = {
+      ip = "${myInventory.network.nodes.photo-frame.ip}/24"; # hass-pi
+      photoDir = dataDir "photos";
+      # Baked into the container's firewall, so it must match hass-pi: the
+      # infra and trusted VLANs, the only ones that reach hass-pi (openwrt-config
+      # group_vars/all.yml `vlans`). hass-pi DNATs the panels' port without masquerade.
+      allowedClients = [
+        "10.0.0.0/24"
+        "10.0.10.0/24"
+      ];
+    };
     music-assistant = {
       ip = "${myInventory.network.nodes.music-assistant.ip}/24"; # hass-pi
       hostDataDir = dataDir "music-assistant";
@@ -366,6 +405,10 @@ in
     inputs.nix-presets.nixosModules.frigate
     inputs.nix-presets.nixosModules.home-assistant
     inputs.nix-presets.nixosModules.music-assistant
+    inputs.nix-presets.nixosModules.wyoming
+    inputs.nix-presets.nixosModules.cloudflared
+    inputs.nix-presets.nixosModules.node-red
+    inputs.nix-presets.nixosModules.photo-frame-container
     inputs.nix-presets.nixosModules.anythingllm
     inputs.nix-presets.nixosModules.hindsight
     inputs.nix-presets.nixosModules.dashboard-foyer

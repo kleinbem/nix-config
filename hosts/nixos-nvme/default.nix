@@ -12,7 +12,6 @@
 {
   imports = [
     inputs.nix-hardware.nixosModules.nixos-nvme
-    inputs.nix-hardware.nixosModules.intel-compute
     "${self}/modules/nixos/workstation.nix"
     "${self}/modules/nixos/hosts.nix"
     "${self}/modules/nixos/default.nix"
@@ -103,6 +102,8 @@
       # GNOME Connections hides errors; freerdp prints them, remmina is the GUI.
       freerdp
       remmina
+
+      inputs.strata.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
 
@@ -125,14 +126,6 @@
       snapper.enable = true;
       tang.enable = true;
       threeDPrinting.enable = true; # Bambu Lab A1 mini: slicers + LAN discovery
-      # detour.kleinbem.dev: edits the holds and PRs in the primary checkouts.
-      nixDetourWeb = {
-        enable = true;
-        inherit (myInventory.network.nodes.nix-detour) port;
-        allowedHosts = [ myInventory.network.nodes.nix-detour.domain ];
-        holdsFile = "/home/martin/Develop/github.com/kleinbem/nix-detour-fleet/held-packages.json";
-        prsFile = "/home/martin/Develop/github.com/kleinbem/nix-packages/nixpkgs-prs.json";
-      };
     };
     # Fleet backups (modules/nixos/backup.nix); tang, buzz, caido and dev-db
     # register their own items. /home and per-app state still go through the
@@ -181,6 +174,17 @@
   };
 
   services = {
+    # detour.kleinbem.dev: edits the holds and PRs in the primary checkouts.
+    # All interfaces; network.nix opens the port on the mesh and LAN only.
+    nix-detour-web = {
+      enable = true;
+      user = "martin";
+      listenAddress = "0.0.0.0";
+      inherit (myInventory.network.nodes.nix-detour) port;
+      allowedHosts = [ myInventory.network.nodes.nix-detour.domain ];
+      holdsFile = "/home/martin/Develop/github.com/kleinbem/nix-detour-fleet/held-packages.json";
+      prsFile = "/home/martin/Develop/github.com/kleinbem/nix-packages/nixpkgs-prs.json";
+    };
     # SystemMaxUse restates core.nix's 4G (mkForce resolves the attrset merge
     # in the settings branch); the other keys are host-only. See core.nix for
     # why both branches exist.
@@ -210,6 +214,67 @@
       workspaceRoot = "/home/martin/Develop/github.com/kleinbem";
       # Pinned: unset follows the subscription's default model.
       claudeModel = "claude-opus-5-5";
+      # Explicit: revue would otherwise take the first skills directory it finds in $HOME.
+      skillsDir = "/home/martin/.agents/skills";
+      # .semgrep/ rules in the trusted checkouts only run with semgrep on PATH.
+      extraPackages = [ pkgs.semgrep ];
+      settings = {
+        # Only what runs on this host: the default cascade also tries
+        # mesh-llm and Ollama on localhost in both passes of every review.
+        providers.cascade = [
+          "antigravity"
+          "claude"
+        ];
+        review = {
+          # A review section without `ignore` reviews lockfiles too.
+          ignore = [
+            "**/flake.lock"
+            "**/Cargo.lock"
+            "**/package-lock.json"
+          ];
+          rules = [
+            {
+              path = "**";
+              instructions = "Every workaround or fix for someone else's bug needs an upstream issue link. Flag workarounds without one.";
+            }
+            {
+              path = "**/*.nix";
+              instructions = "Sops secrets are gated by their feature's enable option. Host /var is tmpfs: new state needs a persistence entry. No plaintext secrets.";
+            }
+            {
+              path = "**/*.sh";
+              instructions = "Scripts run under `set -euo pipefail`: flag unbound variables and unquoted expansions.";
+            }
+          ];
+          # ~/.agents/skills is mostly contribution workflows; name the review guides.
+          max_skills_chars = 24000;
+          skills = [
+            {
+              name = "kleinbem-fleet";
+              paths = [
+                "**/*.nix"
+                "**/justfile"
+                "**/*.just"
+              ];
+            }
+            {
+              name = "rust-review";
+              paths = [ "**/*.rs" ];
+            }
+            {
+              name = "python-best-practices";
+              paths = [ "**/*.py" ];
+            }
+            {
+              name = "home-assistant-best-practices";
+              paths = [
+                "**/*hass*"
+                "**/*home-assistant*"
+              ];
+            }
+          ];
+        };
+      };
     };
   };
 
@@ -304,6 +369,8 @@
       # Nightly agy worker that triages coderabbit-steward findings and opens
       # at most one tested Draft PR per night.
       ./steward-findings.nix
+      # Monthly agent refresh of the kleinbem/skills contribution skills.
+      ./skills-refresh.nix
       # Re-runs infra-failed PR jobs and answers open review threads nightly.
       ./pr-shepherd.nix
       # Offloads HF_HOME to /mnt/data and reaps stale Cargo target caches weekly.

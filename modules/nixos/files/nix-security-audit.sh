@@ -37,7 +37,8 @@ REPORT_SECRETS="$REPORT_DIR/security-report-secrets.json"
 REPORT_LYNIS="$REPORT_DIR/lynis-report.txt"
 # A failed scan leaves this line in its report; the alert checks match it.
 SCAN_FAILED="SCAN-FAILED"
-ALERT_PATTERN="Total: [1-9]|HIGH:|CRITICAL:|$SCAN_FAILED"
+# Counts must be non-zero: a clean scan still prints "Total: 0 (HIGH: 0, CRITICAL: 0)".
+ALERT_PATTERN="Total: [1-9]|HIGH: [1-9]|CRITICAL: [1-9]|$SCAN_FAILED"
 TRIVY_IGNORE="${TRIVY_IGNORE:-/etc/nixos/nix-config/modules/nixos/.trivyignore}"
 WORKSPACE_PATH="/home/martin/Develop/github.com/kleinbem/nix"
 

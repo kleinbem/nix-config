@@ -6,8 +6,8 @@
 
 Use this index to find (1) where an option is declared and (2) which hosts / users / presets set it (any value, `enable = false` included). Before editing a module, grep this file for the namespace to see the blast radius.
 
-**Declarations indexed:** 88  
-**Consumer files scanned:** 46
+**Declarations indexed:** 90  
+**Consumer files scanned:** 51
 
 ---
 
@@ -57,7 +57,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 
 - **Declared:** `nix-presets/nixosModules/backup-engine/default.nix:337`
 - **Sub-options:** `bulk.checkOpts`, `bulk.passwordFile`, `bulk.pruneOpts`, `bulk.schedule`, `destinations`, `enable`, `freshness.maxAgeHours`, `freshness.schedule`, `heartbeat.baseUrl`, `heartbeat.pingKeyFile`, `hostName`, `items`, `jobs`, `notify.command`, `secure.agePlugins`, `secure.recipients`, `secure.schedule`, `stateDir`, `warnIfDisabled`
-- **Configured in:** `host:container-factory`, `host:core-pi`, `host:hass-pi`, `host:mac-mini`, `host:nasbook`, `host:nixos-nvme`, `host:orin-nano`, `preset:nix-presets/checks/backup-engine.nix`, `preset:nix-presets/containers/authentik.nix`, `preset:nix-presets/containers/buzz.nix`, `preset:nix-presets/containers/caddy/default.nix`, `preset:nix-presets/containers/caido.nix`, `preset:nix-presets/containers/coderabbit-steward.nix`, `preset:nix-presets/containers/dev-db.nix`, `preset:nix-presets/containers/ente.nix`, `preset:nix-presets/containers/forgejo.nix`, `preset:nix-presets/containers/hindsight.nix`, `preset:nix-presets/containers/home-assistant.nix`, `preset:nix-presets/containers/miniflux.nix`, `preset:nix-presets/containers/music-assistant.nix`, `preset:nix-presets/containers/n8n.nix`, `preset:nix-presets/containers/open-webui.nix`, `preset:nix-presets/containers/paperless.nix`, `preset:nix-presets/containers/qbittorrent.nix`, `preset:nix-presets/containers/revue.nix`, `preset:nix-presets/containers/roundcube.nix`, `preset:nix-presets/containers/stalwart.nix`, `preset:nix-presets/containers/vaultwarden.nix`, `preset:nix-presets/nixosModules/backup-engine/default.nix`, `preset:nix-presets/nixosModules/photo-frame/default.nix`
+- **Configured in:** `host:container-factory`, `host:core-pi`, `host:hass-pi`, `host:mac-mini`, `host:nasbook`, `host:nixos-nvme`, `host:orin-nano`, `preset:nix-presets/checks/backup-engine.nix`, `preset:nix-presets/containers/authentik.nix`, `preset:nix-presets/containers/buzz.nix`, `preset:nix-presets/containers/caddy/default.nix`, `preset:nix-presets/containers/caido.nix`, `preset:nix-presets/containers/coderabbit-steward.nix`, `preset:nix-presets/containers/dev-db.nix`, `preset:nix-presets/containers/ente.nix`, `preset:nix-presets/containers/forgejo.nix`, `preset:nix-presets/containers/hindsight.nix`, `preset:nix-presets/containers/home-assistant.nix`, `preset:nix-presets/containers/miniflux.nix`, `preset:nix-presets/containers/music-assistant.nix`, `preset:nix-presets/containers/n8n.nix`, `preset:nix-presets/containers/node-red.nix`, `preset:nix-presets/containers/open-webui.nix`, `preset:nix-presets/containers/paperless.nix`, `preset:nix-presets/containers/photo-frame.nix`, `preset:nix-presets/containers/qbittorrent.nix`, `preset:nix-presets/containers/revue.nix`, `preset:nix-presets/containers/roundcube.nix`, `preset:nix-presets/containers/stalwart.nix`, `preset:nix-presets/containers/vaultwarden.nix`, `preset:nix-presets/nixosModules/backup-engine/default.nix`, `preset:nix-presets/nixosModules/photo-frame/default.nix`
 
 ## `my.boot`
 
@@ -131,6 +131,12 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 - **Sub-options:** `enable`, `hostDataDir`, `ip`, `memoryLimit`, `port`
 - **Configured in:** `host:nixos-nvme`
 
+### `my.containers.cloudflared`
+
+- **Declared:** `nix-presets/containers/cloudflared.nix:15`
+- **Sub-options:** `credentialsFile`, `default`, `enable`, `ingress`, `ip`, `memoryLimit`, `noTLSVerify`, `tunnel`
+- **Configured in:** `host:core-pi`, `preset:nix-presets/checks/cloudflared.nix`
+
 ### `my.containers.code-server`
 
 - **Declared:** `nix-presets/containers/code-server.nix:14`
@@ -169,7 +175,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 
 ### `my.containers.dashboard`
 
-- **Declared:** `nix-presets/containers/dashboard/foyer/default.nix:27`
+- **Declared:** `nix-presets/containers/dashboard/foyer/default.nix:23`
 - **Sub-options:** `configFile`, `feedDir`, `gatusUrl`
 - **Configured in:** `host:core-pi`, `preset:nix-presets/checks/dashboard-foyer.nix`
 
@@ -299,6 +305,12 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 - **Sub-options:** `adminPasswordFile`, `dbPasswordFile`, `domain`, `enable`, `enabledApps`, `hostDataDir`, `ip`, `memoryLimit`, `oidcUpstream`
 - **Configured in:** _(not set anywhere)_
 
+### `my.containers.node-red`
+
+- **Declared:** `nix-presets/containers/node-red.nix:19`
+- **Sub-options:** `adminPasswordHashFile`, `adminUser`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `port`, `withNpmAndGcc`
+- **Configured in:** `preset:nix-presets/checks/node-red.nix`
+
 ### `my.containers.ntfy`
 
 - **Declared:** `nix-presets/containers/ntfy.nix:13`
@@ -334,6 +346,12 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 - **Declared:** `nix-presets/containers/persona-runtime.nix:155`
 - **Sub-options:** `autoStart`, `egress.lanAllowlist`, `egress.restrictLan`, `enable`, `gitConfigFile`, `hostDataDir`, `ip`, `memoryLimit`, `personas`, `secretsEnvFile`, `signingKeyFile`
 - **Configured in:** `host:mac-mini`
+
+### `my.containers.photo-frame`
+
+- **Declared:** `nix-presets/containers/photo-frame.nix:16`
+- **Sub-options:** `allowedClients`, `enable`, `ip`, `memoryLimit`, `photoDir`, `port`, `tls.airlock`
+- **Configured in:** `host:hass-pi`, `preset:nix-presets/checks/photo-frame.nix`
 
 ### `my.containers.playground`
 
@@ -382,6 +400,12 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 - **Declared:** `nix-presets/containers/vaultwarden.nix:23`
 - **Sub-options:** `adminTokenFile`, `domain`, `enable`, `hostDataDir`, `invitationsAllowed`, `ip`, `memoryLimit`, `port`, `signupsAllowed`, `smtp`
 - **Configured in:** `host:core-pi`
+
+### `my.containers.wyoming`
+
+- **Declared:** `nix-presets/containers/wyoming.nix:14`
+- **Sub-options:** `allowedClients`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `piper.enable`, `piper.port`, `piper.voice`, `whisper.enable`, `whisper.language`, `whisper.model`, `whisper.port`
+- **Configured in:** `host:hass-pi`
 
 ## `my.dataDisk`
 
@@ -499,12 +523,6 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 - **Sub-options:** `autoStart`, `backend`, `enable`, `extraArgs`, `goose.enable`, `joinTokenSecret`, `meshPort`, `models`, `package`, `web.enable`, `web.listenAddress`, `web.port`
 - **Configured in:** `host:nixos-nvme`, `host:orin-nano`
 
-### `my.services.cloudflareTunnel`
-
-- **Declared:** `nix-config/modules/nixos/services/cloudflare-tunnel.nix:18`
-- **Sub-options:** `enable`
-- **Configured in:** `host:core-pi`
-
 ### `my.services.githubNotify`
 
 - **Declared:** `nix-config/modules/nixos/services/github-notify.nix:97`
@@ -517,17 +535,11 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 - **Sub-options:** `allowServerSsh`, `vnc.enable`, `vnc.requireApproval`, `vnc.sessionPackages`
 - **Configured in:** `host:mac-mini`
 
-### `my.services.nixDetourWeb`
-
-- **Declared:** `nix-config/modules/nixos/services/nix-detour-web.nix:13`
-- **Sub-options:** `allowedHosts`, `enable`, `holdsFile`, `listenAddress`, `port`, `prsFile`, `user`
-- **Configured in:** `host:nixos-nvme`
-
 ### `my.services.photo-frame`
 
 - **Declared:** `nix-presets/nixosModules/photo-frame/default.nix:19`
-- **Sub-options:** `enable`, `openFirewallOn`, `photoDir`, `port`, `supplementaryGroups`
-- **Configured in:** `host:hass-pi`
+- **Sub-options:** `backup`, `enable`, `openFirewallOn`, `photoDir`, `port`, `supplementaryGroups`
+- **Configured in:** `preset:nix-presets/containers/photo-frame.nix`
 
 ### `my.services.printing`
 

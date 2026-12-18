@@ -187,7 +187,7 @@ let
       conditions = up;
     }
     (direct "cadre" "/health" up)
-    (direct "revue" "/" up)
+    (direct "revue" "/health" up)
     (direct "coderabbit-steward" "/health" up)
     (direct "code-server" "/healthz" up)
     (direct "forgejo" "/api/healthz" [
@@ -262,6 +262,11 @@ let
       ))
     ];
   };
+
+  cloudflareIngress = import ../../lib/cloudflare-ingress.nix {
+    inherit lib myInventory;
+    inherit (config.my.containers.caddy) staticSites;
+  };
 in
 {
   imports = [
@@ -282,11 +287,20 @@ in
     inputs.nix-presets.nixosModules.ntfy
     inputs.nix-presets.nixosModules.caddy
     inputs.nix-presets.nixosModules.crowdsec
+    inputs.nix-presets.nixosModules.cloudflared
     inputs.nix-presets.nixosModules.herdr-remote-client
-    "${self}/modules/nixos/services/cloudflare-tunnel.nix"
   ];
 
   _module.args.luksName = luksVolumeName;
+
+  # A public node without a Caddy vhost would get a tunnel route that dead-ends.
+  assertions = lib.mapAttrsToList (name: n: {
+    assertion = n ? domain && n ? externalPort;
+    message = "inventory node `${name}` is public = true but lacks `domain` or `externalPort`: Caddy would have no vhost for its tunnel route.";
+  }) cloudflareIngress.publicNodes;
+
+  # Read by the foyer-config flake check (modules/flake/checks.nix).
+  system.build.foyerConfig = foyerConfigFile;
 
   # Adds to rpi5-node.nix's keys; only this host runs Caddy. keys.nix
   # explains why it's a plain unattended key, not FIDO2.
@@ -353,7 +367,6 @@ in
 
     services = {
       tang.enable = true;
-      cloudflareTunnel.enable = true;
 
       # Inert until the keys exist in nix/per-host/core-pi.yaml (secrets.nix).
       githubNotify = lib.mkIf (config.sops.secrets ? github_notifications_token) {
@@ -433,6 +446,16 @@ in
         enable = true;
         ip = "${myInventory.network.nodes.crowdsec.ip}/24";
         hostDataDir = "/var/lib/images/crowdsec";
+      };
+
+      # The public path's tunnel connector. Settings match the factory's entry.
+      cloudflared = {
+        enable = true;
+        ip = "${myInventory.network.nodes.cloudflared.ip}/24";
+        tunnel = "core-pi";
+        credentialsFile = config.sops.templates."cloudflare-tunnel-credentials.json".path;
+        noTLSVerify = true;
+        inherit (cloudflareIngress) ingress;
       };
 
       # Fleet-deploy signal (promote-production → nixos-upgrade-listener).
@@ -559,12 +582,14 @@ in
       excludeFromStandalone = [
         "caddy"
       ];
-      excludeFromUpdater = [
-        "attic"
-        "crowdsec"
-      ];
       # caddy logs every request: 256M held about a day of it.
       journal.maxUseFor.caddy = "1G";
+    };
+
+    # attic activates last by default (Phase 3); auto-rollback guards both via HTTP healthchecks.
+    nix-gantry.updater.healthchecks = {
+      attic = "${pkgs.curl}/bin/curl -fsS http://${myInventory.network.nodes.attic.ip}:${toString myInventory.network.nodes.attic.port}/ >/dev/null";
+      crowdsec = "${pkgs.curl}/bin/curl -fsS http://${myInventory.network.nodes.crowdsec.ip}:8080/health >/dev/null";
     };
 
     crowdsec-firewall-bouncer = {

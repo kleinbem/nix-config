@@ -7,7 +7,7 @@
 Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md` — that one shows opted-in `my.*` options, this one shows raw module imports (including modules with no `my.*` options).
 
 **Hosts indexed:** 10  
-**Distinct imports:** 104
+**Distinct imports:** 105
 
 ---
 
@@ -15,20 +15,20 @@ Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md
 
 ### `container-factory`
 
-- **Presets:** `nix-presets:agent-team`, `nix-presets:agent-zero`, `nix-presets:anythingllm`, `nix-presets:attic`, `nix-presets:authentik`, `nix-presets:backup`, `nix-presets:buzz`, `nix-presets:caddy`, `nix-presets:caido`, `nix-presets:code-server`, `nix-presets:coderabbit-steward`, `nix-presets:comfyui`, `nix-presets:crowdsec`, `nix-presets:cups`, `nix-presets:dashboard-foyer`, `nix-presets:dev-db`, `nix-presets:ente`, `nix-presets:forgejo`, `nix-presets:frigate`, `nix-presets:gatus`, `nix-presets:hermes`, `nix-presets:hindsight`, `nix-presets:home-assistant`, `nix-presets:langflow`, `nix-presets:langfuse`, `nix-presets:litellm`, `nix-presets:llama-cpp`, `nix-presets:loki`, `nix-presets:miniflux`, `nix-presets:monitoring`, `nix-presets:music-assistant`, `nix-presets:n8n`, `nix-presets:netdata`, `nix-presets:ntfy`, `nix-presets:ollama`, `nix-presets:open-webui`, `nix-presets:openclaw`, `nix-presets:paperless`, `nix-presets:playground`, `nix-presets:qbittorrent`, `nix-presets:qdrant`, `nix-presets:revue`, `nix-presets:roundcube`, `nix-presets:stalwart`, `nix-presets:syncthing`, `nix-presets:vaultwarden`
+- **Presets:** `nix-presets:agent-team`, `nix-presets:agent-zero`, `nix-presets:anythingllm`, `nix-presets:attic`, `nix-presets:authentik`, `nix-presets:backup`, `nix-presets:buzz`, `nix-presets:caddy`, `nix-presets:caido`, `nix-presets:cloudflared`, `nix-presets:code-server`, `nix-presets:coderabbit-steward`, `nix-presets:comfyui`, `nix-presets:crowdsec`, `nix-presets:cups`, `nix-presets:dashboard-foyer`, `nix-presets:dev-db`, `nix-presets:ente`, `nix-presets:forgejo`, `nix-presets:frigate`, `nix-presets:gatus`, `nix-presets:hermes`, `nix-presets:hindsight`, `nix-presets:home-assistant`, `nix-presets:langflow`, `nix-presets:langfuse`, `nix-presets:litellm`, `nix-presets:llama-cpp`, `nix-presets:loki`, `nix-presets:miniflux`, `nix-presets:monitoring`, `nix-presets:music-assistant`, `nix-presets:n8n`, `nix-presets:netdata`, `nix-presets:node-red`, `nix-presets:ntfy`, `nix-presets:ollama`, `nix-presets:open-webui`, `nix-presets:openclaw`, `nix-presets:paperless`, `nix-presets:photo-frame-container`, `nix-presets:playground`, `nix-presets:qbittorrent`, `nix-presets:qdrant`, `nix-presets:revue`, `nix-presets:roundcube`, `nix-presets:stalwart`, `nix-presets:syncthing`, `nix-presets:vaultwarden`, `nix-presets:wyoming`
 - **Local:** `../../modules/nixos/options.nix`
 
 ### `core-pi`
 
-- **Modules:** `modules/nixos/rpi5-disko.nix`, `modules/nixos/rpi5-node.nix`, `modules/nixos/services/cloudflare-tunnel.nix`
-- **Presets:** `nix-presets:attic`, `nix-presets:authentik`, `nix-presets:caddy`, `nix-presets:crowdsec`, `nix-presets:cups`, `nix-presets:dashboard-foyer`, `nix-presets:ente`, `nix-presets:gatus`, `nix-presets:herdr-remote-client`, `nix-presets:ntfy`, `nix-presets:vaultwarden`
+- **Modules:** `modules/nixos/rpi5-disko.nix`, `modules/nixos/rpi5-node.nix`
+- **Presets:** `nix-presets:attic`, `nix-presets:authentik`, `nix-presets:caddy`, `nix-presets:cloudflared`, `nix-presets:crowdsec`, `nix-presets:cups`, `nix-presets:dashboard-foyer`, `nix-presets:ente`, `nix-presets:gatus`, `nix-presets:herdr-remote-client`, `nix-presets:ntfy`, `nix-presets:vaultwarden`
 - **Other inputs:** `nix-gantry:host`, `nix-gantry:host-persistence`, `nix-gantry:updater`
 - **Local:** `./foyer-attention.nix`, `./secrets.nix`
 
 ### `hass-pi`
 
 - **Modules:** `modules/nixos/rpi5-disko.nix`, `modules/nixos/rpi5-node.nix`
-- **Presets:** `nix-presets:herdr-remote-client`, `nix-presets:home-assistant`, `nix-presets:music-assistant`, `nix-presets:openclaw`, `nix-presets:photo-frame`
+- **Presets:** `nix-presets:herdr-remote-client`, `nix-presets:home-assistant`, `nix-presets:music-assistant`, `nix-presets:openclaw`, `nix-presets:photo-frame-container`, `nix-presets:wyoming`
 - **Other inputs:** `nix-gantry:host`, `nix-gantry:host-persistence`, `nix-gantry:updater`
 - **Local:** `./esphome-secrets.nix`, `./secrets.nix`
 
@@ -51,7 +51,7 @@ Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md
 
 - **Modules:** `modules/nixos/apps.nix`, `modules/nixos/containers/langgraph.nix`, `modules/nixos/data-disk.nix`, `modules/nixos/default.nix`, `modules/nixos/hosts.nix`, `modules/nixos/persistence.nix`, `modules/nixos/services/vault-anythingllm-sync.nix`, `modules/nixos/workstation.nix`
 - **Presets:** `nix-presets:all`
-- **Hardware:** `nix-hardware:intel-compute`, `nix-hardware:nixos-nvme`
+- **Hardware:** `nix-hardware:nixos-nvme`
 - **Users:** `user:dhirujaan`, `user:martin`
 - **Other inputs:** `disko:disko`, `nix-gantry:updater`, `revue:default`, `self.nixosModules.nix-app-center-kept`
 - **Local:** `./ai.nix`, `./containers.nix`, `./disko.nix`, `./garage.nix`, `./hardware-boot.nix`, `./herdr.nix`, `./monitors.nix`, `./network.nix`, `./secrets.nix`
@@ -118,14 +118,12 @@ Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md
 - `modules/nixos/rpi5-node.nix` ← core-pi, hass-pi
 - `modules/nixos/scripts.nix` ← orin-nano
 - `modules/nixos/security/hardening.nix` ← orin-nano
-- `modules/nixos/services/cloudflare-tunnel.nix` ← core-pi
 - `modules/nixos/services/vault-anythingllm-sync.nix` ← nixos-nvme
 - `modules/nixos/users.nix` ← orin-nano
 - `modules/nixos/workstation.nix` ← nixos-nvme
 - `nix-gantry:host` ← core-pi, hass-pi, mac-mini, nasbook
 - `nix-gantry:host-persistence` ← core-pi, hass-pi, mac-mini, nasbook
 - `nix-gantry:updater` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
-- `nix-hardware:intel-compute` ← nixos-nvme
 - `nix-hardware:nixos-nvme` ← nixos-nvme
 - `nix-hardware:orin-nano` ← orin-nano, orin-nano-bootstrap
 - `nix-presets:agent-team` ← container-factory, nasbook
@@ -139,6 +137,7 @@ Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md
 - `nix-presets:buzz` ← container-factory
 - `nix-presets:caddy` ← container-factory, core-pi
 - `nix-presets:caido` ← container-factory
+- `nix-presets:cloudflared` ← container-factory, core-pi
 - `nix-presets:code-server` ← container-factory
 - `nix-presets:coderabbit-steward` ← container-factory, nasbook
 - `nix-presets:comfyui` ← container-factory
@@ -165,13 +164,14 @@ Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md
 - `nix-presets:music-assistant` ← container-factory, hass-pi
 - `nix-presets:n8n` ← container-factory
 - `nix-presets:netdata` ← container-factory
+- `nix-presets:node-red` ← container-factory
 - `nix-presets:ntfy` ← container-factory, core-pi
 - `nix-presets:ollama` ← container-factory, orin-nano
 - `nix-presets:open-webui` ← container-factory, mac-mini
 - `nix-presets:openclaw` ← container-factory, hass-pi
 - `nix-presets:paperless` ← container-factory, nasbook
 - `nix-presets:persona-runtime` ← mac-mini
-- `nix-presets:photo-frame` ← hass-pi
+- `nix-presets:photo-frame-container` ← container-factory, hass-pi
 - `nix-presets:playground` ← container-factory
 - `nix-presets:qbittorrent` ← container-factory, nasbook
 - `nix-presets:qdrant` ← container-factory, nasbook
@@ -181,6 +181,7 @@ Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md
 - `nix-presets:stalwart` ← container-factory, nasbook
 - `nix-presets:syncthing` ← container-factory, nasbook, orin-nano
 - `nix-presets:vaultwarden` ← container-factory, core-pi
+- `nix-presets:wyoming` ← container-factory, hass-pi
 - `revue:default` ← nixos-nvme
 - `self.nixosModules.nix-app-center-kept` ← nixos-nvme
 - `user:dhirujaan` ← nixos-nvme

@@ -312,15 +312,6 @@ push-cache +args:
 # Note: SSH-based diagnostic recipes (ping/tegrastats/logs/shell) live in
 # `orin.just` alongside the on-device ones. Run `just --list orin` to see them.
 
-# INERT, do not run: this Jetson has no /dev/tpm0, nothing consumes the
-# output, and the path is wrong (Orin persist is /nix/persist). LUKS unlock is
-# FIDO2 + Tang. Placeholder in case TPM sealing is ever wired up.
-[group("Provisioning")]
-[confirm("🔐 Seal the TPM key on the Orin Nano? This can only be done once after boot.")]
-orin-seal:
-    @echo "🔐 Sealing Orin Nano TPM keys..."
-    @ssh -t martin@orin-nano.local "sudo tpm2_pcrseal -g sha256 -l 7 -o /persist/tpm-seal.bin"
-
 [group("Provisioning")]
 [confirm("🟢 Install minimal NixOS bootstrap onto USB SSD for Orin Nano? This is destructive.")]
 orin-install-bootstrap device="/dev/sdb":
@@ -955,8 +946,9 @@ nasbook-install-usb device:
     echo "   3. Physically move the SSD into the QNAP TBS-453A and boot it. It should"
     echo "        auto-unlock silently via Tang; use initrd SSH or the recovery"
     echo "        passphrase at the console only if that fails."
-    echo "   4. just deployment::update nasbook   (or wait for the nightly autoUpgrade"
-    echo "        pull — nasbook is requireCache-gated) once it's reachable over SSH"
+    echo "   4. Nothing to run once it is up: comin polls production and switches when"
+    echo "        the lock bump from step 2 is built and promoted (requireCache: it"
+    echo "        never compiles). Check with: ssh nasbook comin status"
     echo "   5. Once nasbook's own tang service is live, add its url and thumbprint"
     echo "        to inventory.nix \`tang\` and run just deployment::generate-jwe"
     echo "        for the other hosts, so they can use nasbook as a tang source too."

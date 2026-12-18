@@ -335,6 +335,12 @@ hosts:
       - caddy.memoryLimit
       - caddy.proxyTargets
       - caddy.secretsFile
+      - cloudflared
+      - cloudflared.credentialsFile
+      - cloudflared.enable
+      - cloudflared.ip
+      - cloudflared.noTLSVerify
+      - cloudflared.tunnel
       - crowdsec
       - crowdsec.enable
       - crowdsec.hostDataDir
@@ -393,7 +399,6 @@ hosts:
       - enable
       - serverIp
       services:
-      - cloudflareTunnel.enable
       - githubNotify
       - tang.enable
       zeroTrust:
@@ -402,6 +407,7 @@ hosts:
     - attic
     - authentik
     - caddy
+    - cloudflared
     - crowdsec
     - cups
     - dashboard
@@ -457,7 +463,8 @@ hosts:
     - '[local] ./esphome-secrets.nix'
     - '[preset] nix-presets:home-assistant'
     - '[preset] nix-presets:music-assistant'
-    - '[preset] nix-presets:photo-frame'
+    - '[preset] nix-presets:photo-frame-container'
+    - '[preset] nix-presets:wyoming'
     - '[preset] nix-presets:openclaw'
     - '[preset] nix-presets:herdr-remote-client'
     enabled_subsystems:
@@ -502,6 +509,15 @@ hosts:
       - openclaw.hostDataDir
       - openclaw.ip
       - openclaw.memoryLimit
+      - photo-frame
+      - photo-frame.allowedClients
+      - photo-frame.enable
+      - photo-frame.ip
+      - photo-frame.photoDir
+      - wyoming
+      - wyoming.allowedClients
+      - wyoming.enable
+      - wyoming.ip
       deploy:
       - autoUpgrade.enable
       - comin
@@ -514,14 +530,13 @@ hosts:
       - enable
       - serverIp
       services:
-      - photo-frame
-      - photo-frame.enable
-      - photo-frame.openFirewallOn
       - tang.enable
     containers_hosted:
     - home-assistant
     - music-assistant
     - openclaw
+    - photo-frame
+    - wyoming
     secrets_consumed:
     - attic_pull_token
     - github_read_all_token
@@ -891,7 +906,6 @@ hosts:
       encryption: LUKS with Clevis initrd NBDE Tang unlock
     imports:
     - '[hardware] nix-hardware:nixos-nvme'
-    - '[hardware] nix-hardware:intel-compute'
     - '[module] modules/nixos/workstation.nix'
     - '[module] modules/nixos/hosts.nix'
     - '[module] modules/nixos/default.nix'
@@ -905,6 +919,7 @@ hosts:
     - '[local] ./disko.nix'
     - '[module] modules/nixos/data-disk.nix'
     - '[other] disko:disko'
+    - '[local] ./ai.nix'
     enabled_subsystems:
       android:
       - enable
@@ -1159,11 +1174,6 @@ hosts:
       - cadre.package
       - cadre.web
       - cadre.web.enable
-      - nixDetourWeb
-      - nixDetourWeb.allowedHosts
-      - nixDetourWeb.enable
-      - nixDetourWeb.holdsFile
-      - nixDetourWeb.prsFile
       - printing.enable
       - snapper.enable
       - tang.enable
@@ -1225,6 +1235,7 @@ hosts:
     - restic_password
     - restic_system_password
     - revue_api_key
+    - revue_claude_oauth_token
     - revue_webhook_secret
     - skills_refresh_token
     - u2f_keys
@@ -1620,6 +1631,20 @@ services:
     upstream_preset: nix-presets/containers/caido.nix
     persistence_path: /var/lib/machines/caido
     description: Headless web security proxy & auditing daemon.
+  cloudflared:
+    name: cloudflared
+    category: General
+    host: core-pi
+    ip: 10.85.48.144
+    port: null
+    external_port: null
+    domain: null
+    public: false
+    auth: Default
+    mtls: false
+    upstream_preset: nix-presets/containers/cloudflared.nix
+    persistence_path: /var/lib/machines/cloudflared
+    description: ''
   code-server:
     name: Code Server
     category: Dev
@@ -2026,6 +2051,20 @@ services:
     upstream_preset: null
     persistence_path: /var/lib/machines/nix-detour
     description: Nixpkgs PR holds and patch detour tracker.
+  node-red:
+    name: Node-RED
+    category: Apps
+    host: hass-pi
+    ip: 10.85.49.13
+    port: null
+    external_port: null
+    domain: null
+    public: false
+    auth: Default
+    mtls: false
+    upstream_preset: nix-presets/containers/node-red.nix
+    persistence_path: /var/lib/machines/node-red
+    description: Flow-based automations.
   ntfy:
     name: ntfy Push
     category: Infrastructure
@@ -2110,6 +2149,20 @@ services:
     upstream_preset: nix-presets/containers/paperless.nix
     persistence_path: /var/lib/machines/paperless
     description: Document management system with OCR.
+  photo-frame:
+    name: photo-frame
+    category: General
+    host: hass-pi
+    ip: 10.85.49.14
+    port: null
+    external_port: null
+    domain: null
+    public: false
+    auth: Default
+    mtls: false
+    upstream_preset: nix-presets/containers/photo-frame.nix
+    persistence_path: /var/lib/machines/photo-frame
+    description: ''
   playground:
     name: Playground
     category: Dev
@@ -2236,6 +2289,20 @@ services:
     upstream_preset: nix-presets/containers/vaultwarden.nix
     persistence_path: /var/lib/machines/vaultwarden
     description: Self-hosted password manager (people + personas).
+  wyoming:
+    name: wyoming
+    category: General
+    host: hass-pi
+    ip: 10.85.49.12
+    port: null
+    external_port: null
+    domain: null
+    public: false
+    auth: Default
+    mtls: false
+    upstream_preset: nix-presets/containers/wyoming.nix
+    persistence_path: /var/lib/machines/wyoming
+    description: ''
 modules_system:
   ai-hardening.nix:
     file: nix-config/modules/nixos/ai-hardening.nix

@@ -7,7 +7,7 @@
 Which hosts (and home-manager `user@host`s) load each module file, read from the evaluated module graph. Unlike `IMPORTS.md` this includes transitive imports. Grep a path to see who a change reaches. nix-on-droid hosts are not covered.
 
 **Hosts evaluated:** 9  
-**Files indexed:** 191
+**Files indexed:** 195
 
 ## Inputs → consumers
 
@@ -20,6 +20,7 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `lanzaboote` ← nixos-nvme
 - `nix-app-center` ← nixos-nvme
 - `nix-config` ← all hosts; hm: dhirujaan@nixos-nvme, martin@mac-mini, martin@nixos-nvme
+- `nix-detour-fleet/nix-detour` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `nix-devshells` ← hm: martin@nixos-nvme
 - `nix-flatpak` ← all hosts
 - `nix-hardware` ← core-pi, hass-pi, nixos-nvme, orin-nano, orin-nano-bootstrap
@@ -28,6 +29,7 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `nix-mineral` ← nixos-nvme, orin-nano
 - `nix-omarchy` ← mac-mini, nixos-nvme; hm: dhirujaan@nixos-nvme, martin@nixos-nvme
 - `nix-presets` ← container-factory, container-factory-aarch64, core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano; hm: martin@nixos-nvme
+- `nix-presets/foyer` ← core-pi
 - `nixvim` ← hm: martin@nixos-nvme
 - `revue` ← nixos-nvme
 - `sops-nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano; hm: martin@nixos-nvme
@@ -67,9 +69,11 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `hosts/nixos-nvme/herdr.nix` ← nixos-nvme
 - `hosts/nixos-nvme/monitors.nix` ← nixos-nvme; hm: martin@nixos-nvme
 - `hosts/nixos-nvme/network.nix` ← nixos-nvme
+- `hosts/nixos-nvme/nightly-vm-checks.nix` ← hm: martin@nixos-nvme
 - `hosts/nixos-nvme/notes-maintenance.nix` ← hm: martin@nixos-nvme
 - `hosts/nixos-nvme/pr-shepherd.nix` ← hm: martin@nixos-nvme
 - `hosts/nixos-nvme/secrets.nix` ← nixos-nvme; hm: martin@nixos-nvme
+- `hosts/nixos-nvme/skills-refresh.nix` ← hm: martin@nixos-nvme
 - `hosts/nixos-nvme/ssh-fido-recovery.nix` ← hm: martin@nixos-nvme
 - `hosts/nixos-nvme/steward-findings.nix` ← hm: martin@nixos-nvme
 - `hosts/orin-nano-bootstrap/default.nix` ← orin-nano-bootstrap
@@ -139,11 +143,9 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `modules/nixos/security/sysctl.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/security/usbguard.nix` ← nixos-nvme
 - `modules/nixos/services/cadre.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
-- `modules/nixos/services/cloudflare-tunnel.nix` ← core-pi
 - `modules/nixos/services/github-notify.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/services/langfuse.nix` ← nixos-nvme
 - `modules/nixos/services/mesh-llm-gpu-runner.nix` ← core-pi, hass-pi, mac-mini, nasbook, orin-nano
-- `modules/nixos/services/nix-detour-web.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/services/rpi-eeprom.nix` ← core-pi, hass-pi
 - `modules/nixos/services/tang.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/services/timesync.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
@@ -194,6 +196,7 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `flake.nix#nixosModules.buzz` ← container-factory, container-factory-aarch64
 - `flake.nix#nixosModules.caddy` ← container-factory, container-factory-aarch64, core-pi
 - `flake.nix#nixosModules.caido` ← container-factory, container-factory-aarch64
+- `flake.nix#nixosModules.cloudflared` ← container-factory, container-factory-aarch64, core-pi
 - `flake.nix#nixosModules.code-server` ← container-factory, container-factory-aarch64
 - `flake.nix#nixosModules.coderabbit-steward` ← container-factory, container-factory-aarch64, nasbook
 - `flake.nix#nixosModules.comfyui` ← container-factory, container-factory-aarch64
@@ -220,25 +223,28 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `flake.nix#nixosModules.music-assistant` ← container-factory, container-factory-aarch64, hass-pi
 - `flake.nix#nixosModules.n8n` ← container-factory, container-factory-aarch64
 - `flake.nix#nixosModules.netdata` ← container-factory, container-factory-aarch64
+- `flake.nix#nixosModules.node-red` ← container-factory, container-factory-aarch64
 - `flake.nix#nixosModules.ntfy` ← container-factory, container-factory-aarch64, core-pi
 - `flake.nix#nixosModules.ollama` ← container-factory, container-factory-aarch64, orin-nano
 - `flake.nix#nixosModules.open-webui` ← container-factory, container-factory-aarch64, mac-mini
 - `flake.nix#nixosModules.openclaw` ← container-factory, container-factory-aarch64, hass-pi
 - `flake.nix#nixosModules.paperless` ← container-factory, container-factory-aarch64, nasbook
 - `flake.nix#nixosModules.persona-runtime` ← mac-mini
-- `flake.nix#nixosModules.photo-frame` ← hass-pi
+- `flake.nix#nixosModules.photo-frame-container` ← container-factory, container-factory-aarch64, hass-pi
 - `flake.nix#nixosModules.playground` ← container-factory, container-factory-aarch64
 - `flake.nix#nixosModules.qbittorrent` ← container-factory, container-factory-aarch64, nasbook
 - `flake.nix#nixosModules.qdrant` ← container-factory, container-factory-aarch64, nasbook
 - `flake.nix#nixosModules.revue` ← container-factory, container-factory-aarch64
+- `flake.nix#nixosModules.roundcube` ← container-factory, container-factory-aarch64, nasbook
 - `flake.nix#nixosModules.sandboxed-apps` ← mac-mini
 - `flake.nix#nixosModules.stalwart` ← container-factory, container-factory-aarch64, nasbook
 - `flake.nix#nixosModules.syncthing` ← container-factory, container-factory-aarch64, nasbook, orin-nano
 - `flake.nix#nixosModules.vaultwarden` ← container-factory, container-factory-aarch64, core-pi
+- `flake.nix#nixosModules.wyoming` ← container-factory, container-factory-aarch64
 - `herdr-remote-client.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `mcp.nix` ← hm: martin@nixos-nvme
 - `nixosModules/backup-engine/default.nix` ← container-factory, container-factory-aarch64, core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
-- `nixosModules/photo-frame/default.nix` ← hass-pi, nixos-nvme
+- `nixosModules/photo-frame/default.nix` ← nixos-nvme
 
 ## `revue`
 

@@ -72,6 +72,12 @@
       url = "github:homeassistant-ai/skills";
       flake = false;
     };
+    # Matt Pocock's engineering skills (aihero.dev), fanned out unmodified
+    # next to the others. Follows main; kept current by the lock bot.
+    mattpocock-skills = {
+      url = "github:mattpocock/skills";
+      flake = false;
+    };
 
     # Modules & Configurations (Pulled from local submodules for speed)
     nix-hardware = {
@@ -228,6 +234,12 @@
         nixpkgs.follows = "nixpkgs";
         home-manager.follows = "home-manager";
       };
+    };
+
+    # Strata: keyboard-first GPU-accelerated Linux file manager (not in nixpkgs)
+    strata = {
+      url = "github:lgse/strata";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
   };
