@@ -124,6 +124,7 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `modules/nixos/network-routing.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/networking.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/nix-app-center.nix` ← nixos-nvme; hm: martin@nixos-nvme
+- `modules/nixos/nix-gantry.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/options.nix` ← container-factory, container-factory-aarch64, core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/persistence.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/pki.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
@@ -169,7 +170,6 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 
 ## `nix-hardware`
 
-- `flake.nix#nixosModules.intel-compute` ← nixos-nvme
 - `flake.nix#nixosModules.nixos-nvme` ← nixos-nvme
 - `flake.nix#nixosModules.orin-nano` ← orin-nano, orin-nano-bootstrap
 - `flake.nix#nixosModules.rpi5` ← core-pi, hass-pi
@@ -240,7 +240,7 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `flake.nix#nixosModules.stalwart` ← container-factory, container-factory-aarch64, nasbook
 - `flake.nix#nixosModules.syncthing` ← container-factory, container-factory-aarch64, nasbook, orin-nano
 - `flake.nix#nixosModules.vaultwarden` ← container-factory, container-factory-aarch64, core-pi
-- `flake.nix#nixosModules.wyoming` ← container-factory, container-factory-aarch64
+- `flake.nix#nixosModules.wyoming` ← container-factory, container-factory-aarch64, hass-pi
 - `herdr-remote-client.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `mcp.nix` ← hm: martin@nixos-nvme
 - `nixosModules/backup-engine/default.nix` ← container-factory, container-factory-aarch64, core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano

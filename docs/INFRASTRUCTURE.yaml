@@ -2439,6 +2439,10 @@ modules_system:
     purpose: NixOS system module.
     declared_options:
     - my.desktop.nixAppCenter
+  nix-gantry.nix:
+    file: nix-config/modules/nixos/nix-gantry.nix
+    purpose: NixOS system module.
+    declared_options: []
   options.nix:
     file: nix-config/modules/nixos/options.nix
     purpose: Root Switchboard schema declaration for options.my.
