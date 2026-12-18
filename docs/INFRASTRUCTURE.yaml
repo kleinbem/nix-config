@@ -1131,6 +1131,7 @@ hosts:
       - qdrant.tls.enable
       - qdrant.tls.serverPort
       - qdrant.tls.upstreams
+      - revue
       - syncthing
       - syncthing.enable
       - syncthing.hostDataDir
@@ -1236,6 +1237,7 @@ hosts:
     - restic_system_password
     - revue_api_key
     - revue_claude_oauth_token
+    - revue_github_app_private_key
     - revue_webhook_secret
     - skills_refresh_token
     - u2f_keys
@@ -2208,8 +2210,8 @@ services:
   revue:
     name: Revue AI Reviewer
     category: Dev
-    host: unassigned
-    ip: 10.0.0.5
+    host: nixos-nvme
+    ip: 10.85.46.52
     port: 8383
     external_port: 443
     domain: revue.kleinbem.dev
