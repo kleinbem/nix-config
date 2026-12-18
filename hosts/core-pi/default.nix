@@ -385,7 +385,14 @@ in
     # from backup_r2_rclone_config in nix/per-host/core-pi.yaml.
     backup.enable = true;
 
-    zeroTrust.extraFlows = gatusFlows;
+    zeroTrust.extraFlows = gatusFlows ++ [
+      {
+        src = nodes.cloudflared.ip;
+        dst = nodes.caddy.ip;
+        dport = 443;
+        comment = "cloudflared -> Caddy (tunnel ingress)";
+      }
+    ];
 
     # ─── Containers ──────────────────────────────────────────────
     containers = {
