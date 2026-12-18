@@ -31,5 +31,5 @@ All ground-truth docs regenerate via `just dev::sync-agent` (run from repo root)
 - Group attribute sets: never repeat `my.x.y` prefixes — use `my = { x.y = …; };`.
 - After changing modules, regenerate the options index: `just dev::sync-agent`.
 - Before pushing to `main`, run `just dev::preflight` (formatting, CI's `pre-commit-check`, host evaluation). A red check stops CI from building and caching, so every device then builds locally.
-- Never use closing keywords before external links: never write `fix: Owner/repo#123` or `closes: ...` in comments, commit messages, or PR bodies (GitHub auto-closes the upstream issue/PR on merge). Use `upstream: Owner/repo#123` or `tracking: Owner/repo#123` instead.
+- Prefix external issue/PR references with `upstream:` or `tracking:` (`upstream: Owner/repo#N`). Never put `fix`/`closes`/`resolves` (with or without a colon, including noun phrases like `"Upstream fix:"`) right before an external link in comments, commit messages, or PR bodies: squash-merge uses `PR_BODY` and GitHub auto-closes the upstream issue or PR.
 - Commit in your own jj workspace (`just jj::ws-new nix-config <name>` from a conductor), not in the primary checkout another session may be using.
