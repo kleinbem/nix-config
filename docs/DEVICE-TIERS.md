@@ -13,8 +13,8 @@ Tier              Hardware    Count   Role                        Example
 ─────────────────────────────────────────────────────────────────────────
 Workstation       x86_64      2       Desktop, interactive access nixos-nvme, mac-mini
 Edge Hub          aarch64     1       Services, containers        core-pi
-Edge Node         aarch64     3+      Specialized compute         orin-nano, nasbook, hass-pi
-Mobile            aarch64     1       Nix on Droid               phone
+Edge Node         mixed       3       Specialized compute         orin-nano, hass-pi (aarch64), nasbook (x86_64)
+Mobile            aarch64     2       Nix on Droid                phone, tablet
 ```
 
 ---
@@ -127,7 +127,7 @@ my = {
 **Purpose:** Specialized compute nodes (AI/inference, storage, home automation, backup).
 
 **Characteristics:**
-- aarch64-linux (ARM SBC or small form factor)
+- aarch64-linux (orin-nano, hass-pi) or x86_64-linux (nasbook)
 - 2-8 GB RAM (depends on workload)
 - Moderate storage (SSD for OS, additional HDDs for data nodes)
 - May be powered down when not needed
@@ -152,9 +152,9 @@ imports = [
 inputs.disko.nixosModules.disko
 
 # Role-specific services (pick as needed)
-inputs.nix-presets.nixosModules.monitoring      # Prometheus exporter
-inputs.nix-presets.nixosModules.backup          # Restic backups
+inputs.nix-presets.nixosModules.monitoring-node # node exporter, scraped by mac-mini
 inputs.nix-presets.nixosModules.syncthing       # File sync (if data node)
+# Backups: register data under my.backup.items (modules/nixos/backup.nix)
 ```
 
 **Optional:**
@@ -228,7 +228,7 @@ Mobile devices (phone, tablet) are nix-on-droid: they only need an inventory ent
 - [ ] **Host directory** in `./hosts/<device-name>/`
   - `default.nix` (entry point, imports)
   - `secrets.nix` (even if minimal)
-  - a disko layout (not hardware-configuration.nix): its own `disko.nix`, or a shared one (`modules/nixos/rpi5-disko.nix` for core-pi and hass-pi, `modules/nixos/disko.nix` for nixos-nvme)
+  - a disko layout (not hardware-configuration.nix): its own `disko.nix`, or a shared one (`modules/nixos/rpi5-disko.nix` for core-pi and hass-pi)
   - Optional: `network.nix`, `services.nix`, `hardware.nix`
 
 - [ ] **Disk setup** via disko (not generated hardware-configuration.nix)
@@ -245,9 +245,7 @@ Mobile devices (phone, tablet) are nix-on-droid: they only need an inventory ent
   ```
 
 - [ ] **SSH keys** configured (if networked)
-  - FIDO2 (primary)
-  - YubiKey (backup)
-  - Fleet key (ca-refresh, automation)
+  - `keys.ssh.fido2`, `fido2-backup` (FIDO2) and `yubikey` (PIV) from `modules/nixos/keys.nix`
 
 - [ ] **Network configuration** (if applicable)
   - Firewall rules

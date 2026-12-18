@@ -255,7 +255,7 @@ cd ~/Develop/github.com/kleinbem/nix && just push-all nix-config && just apply
 
 # 2. Add an anchor + key_groups entry in kleinbem-secrets/.sops.yaml
 cd ~/Develop/github.com/kleinbem/kleinbem-secrets
-sops .sops.yaml   # NOT encrypted — public keys only, edit directly, no sops needed for this file itself
+$EDITOR .sops.yaml   # plain YAML (public keys only), not a sops file
 
 # 3. Re-encrypt the affected file(s) to the new recipient
 sops updatekeys nix/shared.yaml
@@ -269,16 +269,15 @@ sops updatekeys nix/shared.yaml
 
 **Diagnosis:**
 ```bash
-# Check if a local age key exists (or that the YubiKey is attached —
-# fido2-token -L)
-ls -la ~/.config/sops/age/
+# Check a YubiKey age identity is available
+age-plugin-yubikey --list
 
 # Check you're a recipient for that path in .sops.yaml
 grep -A3 "path_regex" ~/Develop/github.com/kleinbem/kleinbem-secrets/.sops.yaml
 ```
 
 **Solutions:**
-1. Confirm the YubiKey (or local age key) is present and matches a recipient in `.sops.yaml`.
+1. Confirm a YubiKey is plugged in and its identity matches `martin_primary` or `martin_backup` in `.sops.yaml`.
 2. Add yourself/the host to the relevant `creation_rules` block if missing.
 3. Ask Martin to `sops updatekeys <file>` after the key is added.
 
@@ -300,16 +299,6 @@ ls -la /run/secrets/
 
 ## Integration Examples
 
-### With a Standalone Container
-
-```nix
-my.containers.postgres = {
-  enable = true;
-  environment.DB_PASSWORD_FILE = config.sops.secrets.postgres_password.path;
-  # Path is bind-mounted read-only into the container.
-};
-```
-
 ### With Systemd Service
 
 ```nix
@@ -319,7 +308,7 @@ systemd.services.my-app = {
 
   serviceConfig = {
     User = "my-app-user";
-    EnvironmentFiles = [ config.sops.templates."app-env".path ];
+    EnvironmentFile = config.sops.templates."app-env".path;
   };
 };
 
@@ -352,13 +341,12 @@ cd ~/Develop/github.com/kleinbem/nix && just apply
 
 **Current State:**
 - `kleinbem-secrets` is the encrypted backup — every secret lives there, nowhere else.
-- age keys stored locally (`~/.config/sops/age/`) or on YubiKey (preferred — see `fido2-token -L`).
+- The master age keys are the two YubiKeys (primary + backup, both recipients on every file); no software copy exists.
 
 **Recommendations:**
 
-1. **Back up local age keys** (if using one instead of a YubiKey) to an encrypted, offline location.
-2. **Verify `kleinbem-secrets` has a remote:** `git -C ~/Develop/github.com/kleinbem/kleinbem-secrets remote -v`.
-3. **Never create decrypted files on disk** — pipe straight to `less`:
+1. **Verify `kleinbem-secrets` has a remote:** `jj -R ~/Develop/github.com/kleinbem/kleinbem-secrets git remote list`.
+2. **Never create decrypted files on disk** — pipe straight to `less`:
    ```bash
    sops -d nix/shared.yaml | grep password | less
    # Don't: sops -d nix/shared.yaml > plain.yaml  ❌

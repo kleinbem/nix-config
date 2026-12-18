@@ -19,7 +19,7 @@ These modules are **required** and imported by every device configuration:
 
 | Bundle | Purpose | Includes | Used By |
 |--------|---------|----------|---------|
-| **`workstation-bundle.nix`** | Workstation feature set (GUI, kernel tuning, security, printing, Android dev, …) | kernel, audio, desktop, security/audit, printing, android, ai-hardening, snapper, … (16 modules) | nixos-nvme, via `default.nix` |
+| **`workstation-bundle.nix`** | Workstation feature set (GUI, kernel tuning, security, printing, Android dev, …) | kernel, audio, desktop, security/audit, printing, android, ai-hardening, snapper, … | nixos-nvme, via `default.nix` |
 | **Edge Hub** (`rpi5-node.nix`) | Infrastructure hub | base, headless, hosts, persistence, RPi hardware, Tang | core-pi, hass-pi |
 | **Mobile** (minimal) | Nix on Droid | base, ca-certs | phone |
 
@@ -35,7 +35,7 @@ hosts/<device-name>/
 ├── disko.nix             # Disk layout
 ├── secrets.nix           # sops decryption
 ├── network.nix           # (optional) Firewall, interfaces
-├── containers.nix        # (optional) LXD/OCI containers
+├── containers.nix        # (optional) systemd-nspawn containers (nix-gantry)
 ├── services.nix          # (optional) Service config
 └── README.md             # (optional) Device notes
 ```
@@ -58,9 +58,8 @@ hosts/<device-name>/
     ./disko.nix
     ./secrets.nix
 
-    # Selective additions beyond the bundle
-    inputs.nix-presets.nixosModules.monitoring
-    inputs.nix-presets.nixosModules.backup
+    # Selective additions beyond the bundle (the bundle already brings monitoring-node)
+    inputs.nix-presets.nixosModules.home-assistant
   ];
 }
 ```
@@ -86,7 +85,7 @@ hosts/<device-name>/
 
     # Explicit additions (no bundle)
     "${self}/modules/nixos/persistence.nix"
-    "${self}/modules/nixos/container-host.nix"
+    inputs.nix-gantry.nixosModules.host       # container host, see CONTAINER-HOST-SETUP.md
 
     # Device-specific
     inputs.disko.nixosModules.disko
@@ -99,9 +98,6 @@ hosts/<device-name>/
 **Benefit:** Explicit about what's imported, easy to see and modify — and avoids pulling in features the device has no use for (e.g. `workstation-bundle.nix`'s kernel tuning, printing, and Android-dev modules don't belong on a headless container host).
 
 **Devices using this:** mac-mini, nasbook, orin-nano — each selects `base.nix` + `headless.nix` (mac-mini also layers `desktop.nix` directly, for GNOME Remote Desktop) + `hosts.nix`, then hand-picks the rest.
-
-**Note:** mac-mini's own comment explains why it doesn't import `workstation-bundle.nix` even though it has a desktop component:
-> "deliberately doesn't import default.nix (pulls in unrelated things like kernel.nix/security/)"
 
 ---
 
@@ -127,7 +123,7 @@ hosts/<device-name>/
 }
 ```
 
-**How it works:** `default.nix` is a thin two-line wrapper — `base.nix` + `workstation-bundle.nix`. `workstation-bundle.nix` is the actual aggregator: it bundles 16 workstation-specific modules (kernel tuning, audio, desktop, security/audit, printing, 3D printing, Android dev, ai-hardening, ananicy, snapper, clevis-initrd, initrd-fan, scripts, tang). Each imported module defines optional features gated by `my.*` options, most off by default; the device config enables what it needs.
+**How it works:** `default.nix` is a thin two-line wrapper — `base.nix` + `workstation-bundle.nix`. `workstation-bundle.nix` is the actual aggregator: it bundles the workstation-specific modules (kernel tuning, audio, desktop, security/audit, printing, 3D printing, Android dev, ai-hardening, ananicy, snapper, clevis-initrd, initrd-fan, scripts, tang, …). Each imported module defines optional features gated by `my.*` options, most off by default; the device config enables what it needs.
 
 **Benefit:** One import gets the full workstation feature set; `workstation-bundle.nix` itself is a named, documented, single place to see what that set is (as opposed to the old flat 19-import list `default.nix` used to be — see "History" below).
 
@@ -145,14 +141,14 @@ base.nix (core, all devices — directly or via a bundle)
 ├── core.nix (Nix settings, locale, kernel-tuning baselines)
 └── auto-upgrade.nix (option only)
 
-workstation-bundle.nix (Pattern C internals — 16 modules)
+workstation-bundle.nix (Pattern C internals)
 ├── kernel.nix, audit.nix, security/, audio.nix
-├── desktop.nix, firejail.nix, users.nix, snapper.nix
+├── desktop.nix, nix-app-center.nix, users.nix, snapper.nix
 ├── printing.nix, threed-printing.nix, android.nix
 ├── ai-hardening.nix, ananicy.nix
 ├── clevis-initrd.nix, initrd-fan.nix
 ├── scripts.nix
-└── services/tang.nix
+└── services/tang.nix, services/langfuse.nix
 
 default.nix (Pattern C entry point)
 ├── base.nix
@@ -163,7 +159,8 @@ rpi5-node.nix (Edge Hub tier bundle — Pattern A)
 ├── headless.nix
 ├── hosts.nix
 ├── persistence.nix
-├── clevis-initrd.nix, rpi-eeprom.nix, rpi-direct-boot.nix
+├── clevis-initrd.nix, services/rpi-eeprom.nix, rpi-direct-boot.nix
+├── pull-deploy-node.nix, nix-presets monitoring-node
 └── nix-hardware rpi5 + disko
 
 headless.nix (extra bits for headless/remote nodes — RPi5, NASbook, routers)
@@ -195,7 +192,7 @@ headless.nix (extra bits for headless/remote nodes — RPi5, NASbook, routers)
 
 ❌ **Don't use for:**
 - Simple RPi5 edge devices (Pattern A is clearer and less typing)
-- The primary desktop workstation that genuinely wants the full feature set (Pattern C is one import instead of fifteen)
+- The primary desktop workstation that genuinely wants the full feature set (Pattern C is one import instead of many)
 
 **Devices:** mac-mini, nasbook, orin-nano
 
@@ -225,14 +222,14 @@ headless.nix (extra bits for headless/remote nodes — RPi5, NASbook, routers)
 ```nix
 # ❌ This won't work (audio module not imported)
 imports = [ "${self}/modules/nixos/base.nix" ];
-audio.jabra.preferred = true;  # Error: undefined option
+my.audio.jabra.preferred = true;  # Error: undefined option
 
 # ✅ Fix: Import audio module
 imports = [
   "${self}/modules/nixos/base.nix"
   "${self}/modules/nixos/audio.nix"  # Now audio options available
 ];
-audio.jabra.preferred = true;
+my.audio.jabra.preferred = true;
 ```
 
 ---
@@ -263,20 +260,20 @@ imports = [ "${self}/modules/nixos/audio.nix" ];
 
 **Example:**
 ```nix
-# audio.nix imports fine, but sound doesn't work
+# audio.nix imports fine, but the Jabra call buttons do nothing
 # Check what's defined:
-grep -r "audio.enable" modules/nixos/audio.nix
-# → my.audio.enable = false;  (default, feature disabled)
+grep -n "mkEnableOption" modules/nixos/audio.nix
+# → my.audio.jabra.buttons.enable  (default false)
 
 # Enable it:
-my.audio.enable = true;
+my.audio.jabra.buttons.enable = true;
 ```
 
 ---
 
 ## History
 
-The three-pattern layout used to include a real pain point: `default.nix` (Pattern C) was a flat, ~19-module list with no name for "the workstation feature set" — hard to trace what nixos-nvme actually imported. That was fixed 2026-08-28: the flat list was extracted into `workstation-bundle.nix` (16 modules, documented), and `default.nix` became the two-line `base.nix` + `workstation-bundle.nix` wrapper it is today.
+The three-pattern layout used to include a real pain point: `default.nix` (Pattern C) was a flat, ~19-module list with no name for "the workstation feature set" — hard to trace what nixos-nvme actually imported. That was fixed 2026-08-28: the flat list was extracted into `workstation-bundle.nix`, and `default.nix` became the two-line `base.nix` + `workstation-bundle.nix` wrapper it is today.
 
 Pattern B devices (mac-mini, nasbook, orin-nano) were **not** migrated onto `workstation-bundle.nix` and don't need to be — each needs a narrower, different subset of features than the bundle provides (e.g. mac-mini wants `desktop.nix` for remote GUI access but none of the kernel-tuning/printing/Android-dev modules), so selective imports remain the right fit there. `workstation-bundle.nix`'s own header documents it as optionally importable by a Pattern B device that *does* want the whole set, but no current device does.
 
@@ -287,7 +284,7 @@ Pattern B devices (mac-mini, nasbook, orin-nano) were **not** migrated onto `wor
 **Module structure:**
 - `modules/nixos/base.nix` — Required foundation
 - `modules/nixos/default.nix` — Pattern C entry point (`base.nix` + `workstation-bundle.nix`)
-- `modules/nixos/workstation-bundle.nix` — The 16-module workstation feature set
+- `modules/nixos/workstation-bundle.nix` — The workstation feature set
 - `modules/nixos/rpi5-node.nix` — Raspberry Pi 5 tier bundle (Pattern A)
 
 **Device examples:**
