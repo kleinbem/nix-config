@@ -14,7 +14,7 @@
 - **devenv**: `8df36949`
 - **nix-packages**: `5554a92f`
 - **nix-hardware**: `c82949de`
-- **nix-presets**: `31e70572`
+- **nix-presets**: `578b26cc`
 - **nix-devshells**: `3d45b071`
 - **nix-gantry**: `74bf5c22`
 
@@ -116,7 +116,7 @@
 - `ollama` — Ollama _[src: nix-presets/containers/ollama.nix:13]_
 - `ollama-orin` — Ollama Orin Nano
 - `playground` — Playground _[src: nix-presets/containers/playground.nix:14]_
-- `revue` — Revue AI Reviewer _[src: nix-presets/containers/revue.nix:28]_
+- `revue` — Revue AI Reviewer _[src: nix-presets/containers/revue.nix:39]_
 - `standalone` _[src: nix-presets/containers/common.nix:3]_
 - `syncthing-orin` — Syncthing (Orin)
 

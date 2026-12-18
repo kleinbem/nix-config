@@ -7,7 +7,7 @@
 Use this index to find (1) where an option is declared and (2) which hosts / users / presets set it (any value, `enable = false` included). Before editing a module, grep this file for the namespace to see the blast radius.
 
 **Declarations indexed:** 90  
-**Consumer files scanned:** 51
+**Consumer files scanned:** 52
 
 ---
 
@@ -373,9 +373,9 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 
 ### `my.containers.revue`
 
-- **Declared:** `nix-presets/containers/revue.nix:28`
-- **Sub-options:** `databaseUrl`, `domain`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `meshLlmUrl`, `port`, `secretsFile`
-- **Configured in:** _(not set anywhere)_
+- **Declared:** `nix-presets/containers/revue.nix:39`
+- **Sub-options:** `allowedClients`, `claudeModel`, `databaseFromSecrets`, `databaseUrl`, `domain`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `port`, `secretsFile`, `settings`, `skillsDir`, `trustedRepos`
+- **Configured in:** `preset:nix-presets/checks/revue.nix`
 
 ### `my.containers.roundcube`
 
