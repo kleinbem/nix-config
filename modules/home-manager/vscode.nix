@@ -66,39 +66,31 @@ in
     };
   };
 
-  # Seed Antigravity configuration as mutable files so edits in GUI/extensions work
+  # Antigravity keeps mutable files so GUI edits work. On every switch the Nix settings are
+  # merged over settings.json (Nix keys win, GUI-only keys stay); keybindings are only seeded.
   home.activation.setupAntigravityConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     for user_dir in "${config.home.homeDirectory}/.antigravity-ide/User" "${config.home.homeDirectory}/.config/Antigravity IDE/User"; do
-      mkdir -p "$user_dir"
-      
-      # Convert symlink to mutable copy or seed from commonData
-      if [ -L "$user_dir/settings.json" ]; then
-        target=$(readlink -f "$user_dir/settings.json" 2>/dev/null || true)
-        rm -f "$user_dir/settings.json"
-        if [ -n "$target" ] && [ -f "$target" ]; then
-          cp -f "$target" "$user_dir/settings.json"
+      run mkdir -p "$user_dir"
+      settings="$user_dir/settings.json"
+      keybindings="$user_dir/keybindings.json"
+
+      # Older generations linked these into the store.
+      [ -L "$settings" ] && run rm -f "$settings"
+      [ -L "$keybindings" ] && run rm -f "$keybindings"
+
+      if [ -f "$settings" ]; then
+        merged=$(mktemp)
+        if ${lib.getExe pkgs.jq} -s '.[0] * .[1]' "$settings" ${antigravitySettingsJson} > "$merged"; then
+          run install -m 0644 "$merged" "$settings"
         else
-          cp -f "${antigravitySettingsJson}" "$user_dir/settings.json"
+          warnEcho "Antigravity: $settings is not plain JSON, left unchanged"
         fi
-        chmod 644 "$user_dir/settings.json"
-      elif [ ! -f "$user_dir/settings.json" ]; then
-        cp -f "${antigravitySettingsJson}" "$user_dir/settings.json"
-        chmod 644 "$user_dir/settings.json"
+        rm -f "$merged"
+      else
+        run install -m 0644 ${antigravitySettingsJson} "$settings"
       fi
 
-      if [ -L "$user_dir/keybindings.json" ]; then
-        target=$(readlink -f "$user_dir/keybindings.json" 2>/dev/null || true)
-        rm -f "$user_dir/keybindings.json"
-        if [ -n "$target" ] && [ -f "$target" ]; then
-          cp -f "$target" "$user_dir/keybindings.json"
-        else
-          cp -f "${antigravityKeybindingsJson}" "$user_dir/keybindings.json"
-        fi
-        chmod 644 "$user_dir/keybindings.json"
-      elif [ ! -f "$user_dir/keybindings.json" ]; then
-        cp -f "${antigravityKeybindingsJson}" "$user_dir/keybindings.json"
-        chmod 644 "$user_dir/keybindings.json"
-      fi
+      [ -f "$keybindings" ] || run install -m 0644 ${antigravityKeybindingsJson} "$keybindings"
     done
   '';
 }
