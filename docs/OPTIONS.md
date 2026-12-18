@@ -374,7 +374,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 ### `my.containers.revue`
 
 - **Declared:** `nix-presets/containers/revue.nix:39`
-- **Sub-options:** `allowedClients`, `claudeModel`, `databaseFromSecrets`, `databaseUrl`, `domain`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `port`, `secretsFile`, `settings`, `skillsDir`, `trustedRepos`
+- **Sub-options:** `allowedClients`, `claudeModel`, `databaseFromSecrets`, `databaseUrl`, `domain`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `port`, `secretFiles`, `secretsFile`, `settings`, `skillsDir`, `trustedRepos`
 - **Configured in:** `preset:nix-presets/checks/revue.nix`
 
 ### `my.containers.roundcube`
