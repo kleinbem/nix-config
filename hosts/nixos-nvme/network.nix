@@ -74,12 +74,6 @@ in
       # extraForwardRules is silently dropped.
       filterForward = true;
 
-      # revue has no login: only Caddy may reach it, and Caddy puts Authentik
-      # in front. Same sources as forward-auth-guard.nix.
-      extraInputRules = ''
-        ip saddr { ${myInventory.hosts.core-pi.ip}, ${myInventory.network.nodes.caddy.ip} } tcp dport ${toString myInventory.network.nodes.revue.port} accept comment "revue only via Caddy"
-      '';
-
       # Zero Trust: NetBird is NOT blanket-trusted.
       # Only specific ports are open over the tunnel.
       interfaces = {
