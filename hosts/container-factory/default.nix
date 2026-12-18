@@ -304,10 +304,12 @@ let
       ip = "${myInventory.network.nodes.caido.ip}/24"; # nixos-nvme
       hostDataDir = dataDir "caido";
     };
-    revue = {
+    # Settings shared with nixos-nvme, which runs this closure.
+    revue = import ../nixos-nvme/revue-settings.nix { inherit myInventory; } // {
       ip = ip 52;
       hostDataDir = dataDir "revue";
       secretsFile = "/run/secrets/factory-dummy";
+      skillsDir = dataDir "revue-skills";
     };
     qbittorrent = {
       ip = "${myInventory.network.nodes.qbittorrent.ip}/24"; # nasbook
