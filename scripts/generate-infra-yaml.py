@@ -613,7 +613,8 @@ def build_developer_recipes() -> dict[str, Any]:
         ],
         "deploy_changes": [
             "Workstation (local): `just in nix-config nixos::switch`",
-            "Remote hosts: merge to main; comin deploys each host once CI has cached it",
+            "Remote NixOS hosts: merge to main; after CI caches it, promote-production moves `production` and comin deploys that. Check the host's revision, not the cache",
+            "OpenWrt routers (core-gateway, APs): openwrt-config (Ansible), not comin",
             'Fleet-wide save & push: `just ship-all "commit message"`',
         ],
     }

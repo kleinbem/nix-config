@@ -7,7 +7,6 @@ on:
     paths-ignore:
       - '**.md'
       - 'docs/**'
-      - 'iac/**'
       - 'LICENSE'
   # No paths-ignore here: the required "Build" check must report on every PR.
   # The changes job skips the builds for docs-only PRs instead.
@@ -51,7 +50,7 @@ jobs:
             exit 0
           fi
           files=$(git diff --name-only "$BASE...$HEAD")
-          code=$(grep -vE '\.md$|^docs/|^iac/|^LICENSE$' <<<"$files" || true)
+          code=$(grep -vE '\.md$|^docs/|^LICENSE$' <<<"$files" || true)
           echo "code=$([ -n "$code" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "Changed outside docs: ${code:-none}"
 
