@@ -49,7 +49,7 @@
           ) systemHosts;
 
           # Host and factory settings of every deployed container build the
-          # same closure (lib/policy/container-parity.nix). One check per host:
+          # same closure (nix-gantry's lib.containerParity). One check per host:
           # each evaluates its containers twice, and all of them in one
           # evaluation don't fit a CI runner's memory. Not policy-* checks for
           # the same reason: too slow for ci.yml.
@@ -63,9 +63,13 @@
                 name: host:
                 lib.nameValuePair "container-parity-${name}" (
                   policy.mkCheck inputs.nixpkgs.legacyPackages.${system} "container-parity-${name}" (
-                    (import ../../lib/policy/container-parity.nix { inherit lib; }).check {
+                    inputs.nix-gantry.lib.containerParity.check {
                       hosts.${name} = host;
                       factory = self.nixosConfigurations.${factoryName};
+                      optionPath = [
+                        "my"
+                        "containers"
+                      ];
                       realNames = import ../../hosts/container-factory/real-names.nix;
                       known = import ../../hosts/container-factory/known-mismatches.nix;
                     }
@@ -209,7 +213,7 @@
               inputs.nixpkgs.legacyPackages.${system}
               "container-parity-known"
               (
-                (import ../../lib/policy/container-parity.nix { inherit lib; }).staleKnown {
+                inputs.nix-gantry.lib.containerParity.staleKnown {
                   hosts = self.nixosConfigurations;
                   known = import ../../hosts/container-factory/known-mismatches.nix;
                 }
