@@ -207,7 +207,8 @@ my = {
 - User-specific packages only
 
 **Devices:**
-- **phone** — Personal NixOS phone (via Nix on Droid)
+- **phone** — Samsung Galaxy XCover 6 Pro (Nix on Droid)
+- **tablet** — Huawei MatePad Pro (Nix on Droid)
 
 **Current Status:** ⚠️ Minimal config (acceptable for mobile)
 
@@ -349,6 +350,7 @@ Every NixOS host deploys itself from the `production` branch (comin). `just depl
 | nasbook | Edge Node | ✅ Active | ✅ Just converted to disko |
 | hass-pi | Edge Node | ✅ Active | None |
 | phone | Mobile | ⚠️ Minimal | None (acceptable for mobile) |
+| tablet | Mobile | ⚠️ Minimal | None (acceptable for mobile) |
 
 ---
 

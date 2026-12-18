@@ -21,7 +21,7 @@ These modules are **required** and imported by every device configuration:
 |--------|---------|----------|---------|
 | **`workstation-bundle.nix`** | Workstation feature set (GUI, kernel tuning, security, printing, Android dev, …) | kernel, audio, desktop, security/audit, printing, android, ai-hardening, snapper, … | nixos-nvme, via `default.nix` |
 | **Edge Hub** (`rpi5-node.nix`) | Infrastructure hub | base, headless, hosts, persistence, RPi hardware, Tang | core-pi, hass-pi |
-| **Mobile** (minimal) | Nix on Droid | base, ca-certs | phone |
+| **Mobile** (minimal) | Nix on Droid | base, ca-certs | phone, tablet |
 
 There is deliberately **no bundle for Pattern B devices** (mac-mini, nasbook, orin-nano) — each hand-selects `base.nix` + `headless.nix` + `hosts.nix` plus whatever else it needs. See Pattern B below for why.
 
