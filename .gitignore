@@ -34,6 +34,7 @@ _
 
 # Legacy Agent Paths
 .agent/aider/aider*
+.aider*
 .agent/workspaces/
 .agent/logs/
 .agent/temp/

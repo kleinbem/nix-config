@@ -148,11 +148,5 @@ in
         }
       '';
     };
-
-    # ─── Kernel Parameter Tightening ────────────────────────────
-    boot.kernel.sysctl = {
-      # Disable unprivileged user namespaces unless needed (AI often needs them for sandboxing)
-      # "kernel.unprivileged_userns_clone" = 0; # Keeping at 1 as AI tools often use them.
-    };
   };
 }
