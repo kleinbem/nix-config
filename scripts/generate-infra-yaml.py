@@ -106,7 +106,7 @@ def get_invariants() -> dict[str, Any]:
         ),
         "impermanence_and_storage": (
             "Root (`/`) is tmpfs wiped on boot on workstations/servers. "
-            "All persistent state MUST be explicitly mounted or bound under `/persist` or `/data`. "
+            "All persistent state MUST be explicitly mounted or bound under `/nix/persist` or `/data`. "
             "Disko partitions disks into LUKS + Btrfs subvolumes (@root, @nix, @persist, @swap)."
         ),
         "secrets_management": (
@@ -118,7 +118,7 @@ def get_invariants() -> dict[str, Any]:
             "Jujutsu (jj) is the primary VCS, colocated with git. "
             "When multiple agents work concurrently, each MUST claim a dedicated workspace "
             "via `just jj::ws-new <repo> [name]` to prevent working copy conflicts. "
-            "When no YubiKey is plugged in, use plain git to avoid signed commit failures."
+            "Default branches require signed commits; jj signs with the YubiKey."
         ),
     }
 
@@ -292,7 +292,7 @@ def scan_host_disko(nix_config: Path) -> dict[str, dict[str, Any]]:
         info: dict[str, Any] = {
             "framework": "Disko",
             "root_filesystem": "tmpfs (impermanence, wiped on boot)",
-            "persist_paths": ["/persist"],
+            "persist_paths": ["/nix/persist"],
             "bootloader": "systemd-boot (UEFI)",
             "encryption": "LUKS with Clevis initrd NBDE Tang unlock",
         }
@@ -306,7 +306,7 @@ def scan_host_disko(nix_config: Path) -> dict[str, dict[str, Any]]:
             info = {
                 "framework": "Disko (rpi5-disko.nix)",
                 "root_filesystem": "tmpfs (impermanence)",
-                "persist_paths": ["/persist"],
+                "persist_paths": ["/nix/persist"],
                 "bootloader": "RPi EEPROM + UEFI Direct Boot",
                 "encryption": "LUKS with Clevis initrd NBDE Tang unlock",
             }
@@ -320,7 +320,7 @@ def scan_host_disko(nix_config: Path) -> dict[str, dict[str, Any]]:
             info = {
                 "framework": "Disko",
                 "root_filesystem": "tmpfs (impermanence)",
-                "persist_paths": ["/persist"],
+                "persist_paths": ["/nix/persist"],
                 "bootloader": "NVIDIA Tegra U-Boot / UEFI",
                 "encryption": "LUKS with Tang unlock",
             }
@@ -520,8 +520,7 @@ def build_system_modules(nix_config: Path) -> dict[str, Any]:
         "options.nix": "Root Switchboard schema declaration for options.my.",
         "security/": "Core security settings, kernel hardening, sudo rules, auditd.",
         "ai-hardening.nix": "Airlock container network egress filtering (nftables/firewall rules to restrict AI agent egress).",
-        "persistence.nix": "Impermanence engine: mounts /persist Btrfs subvolume over tmpfs root /.",
-        "disko.nix": "Disko configuration for NVMe/Btrfs workstations.",
+        "persistence.nix": "Impermanence engine: binds state from the /nix/persist Btrfs subvolume into the tmpfs root /.",
         "clevis-initrd.nix": "Clevis NBDE network-bound disk encryption unlock during initrd stage via Tang servers.",
         "audio.nix": "PipeWire sound server, low-latency pro-audio, Jabra USB headset smart button integration.",
         "desktop.nix": "Desktop environments (GNOME, Wayland/Hyprland), display manager.",
@@ -614,7 +613,7 @@ def build_developer_recipes() -> dict[str, Any]:
         ],
         "deploy_changes": [
             "Workstation (local): `just in nix-config nixos::switch`",
-            "Remote host: `colmena apply --on <host>` or push via CI deploy signal",
+            "Remote hosts: merge to main; comin deploys each host once CI has cached it",
             'Fleet-wide save & push: `just ship-all "commit message"`',
         ],
     }

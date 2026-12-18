@@ -10,6 +10,10 @@ on:
     paths:
       - 'tests/**'
       - 'modules/**'
+      - 'lib/**'
+      - 'hosts/phone/**'
+      - 'inventory.nix'
+      - '.github/actions/**'
       - 'flake.nix'
       - 'flake.lock'
       - '.github/workflows/vm-tests.yaml'
