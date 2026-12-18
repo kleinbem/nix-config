@@ -189,8 +189,8 @@ show_full_logs() {
 
 MODE="${1:-all}"
 
-# vuln-scan and container-scan share the Trivy cache and the container
-# report, so runs take turns.
+# The timer and manual runs share the Trivy cache and the reports, so runs
+# take turns.
 exec 9>"$REPORT_DIR/.audit.lock"
 flock 9
 

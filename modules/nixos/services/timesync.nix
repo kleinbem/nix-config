@@ -52,7 +52,7 @@ in
       path = lib.mkOption {
         type = lib.types.str;
         default =
-          if config.environment.persistence ? "/nix/persist" then
+          if (config.environment.persistence or { }) ? "/nix/persist" then
             "/nix/persist/var/lib/fake-hwclock/timestamp"
           else
             "/var/lib/fake-hwclock/timestamp";
