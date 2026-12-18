@@ -44,9 +44,9 @@ from _nix_options import (
     META_ROOT,
     NIX_CONFIG,
     consumer_paths_in_file,
+    container_map,
     declarations_in_file,
     extract_imports_in_file,
-    host_container_map,
     preset_container_names,
 )
 
@@ -199,7 +199,7 @@ def scan_host_containers(nix_config: Path) -> dict[str, list[str]]:
     it is checked out (keeps option blocks like `oidc`/`tls` out)."""
     known = preset_container_names(META_ROOT / "nix-presets")
     result: dict[str, list[str]] = {}
-    for host, state in host_container_map(nix_config).items():
+    for host, state in container_map(nix_config).items():
         enabled = sorted(
             c for c, on in state.items() if on and (not known or c in known)
         )

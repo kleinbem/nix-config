@@ -29,6 +29,11 @@ else
   fi
 fi
 
+# One evaluated host -> container map for both generators that use it.
+CONTAINER_MAP_CACHE="$(mktemp)"
+export CONTAINER_MAP_CACHE
+trap 'rm -f "$CONTAINER_MAP_CACHE"' EXIT
+
 echo "🔍 Generating System Reference for AI assistants…"
 "$PYTHON" "$SCRIPT_DIR/generate-system-reference.py" \
   --nix-config "$NIX_CONFIG_ROOT" \

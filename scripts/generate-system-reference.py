@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _nix_options import host_container_map
+from _nix_options import container_map
 
 # ---------------------------------------------------------------------------
 # Data extraction
@@ -469,7 +469,7 @@ def main() -> int:
     print("  📌 Resolving closure pins…", flush=True)
     pins = load_closure_pins(nix_config)
     print("  🗺️  Mapping containers to hosts…", flush=True)
-    host_map = host_container_map(nix_config)
+    host_map = container_map(nix_config)
     print("  🔗 Locating service source files…", flush=True)
     src_map = container_source_map(meta)
     spec = active_specialisation()

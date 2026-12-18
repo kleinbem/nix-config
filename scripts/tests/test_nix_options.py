@@ -11,6 +11,7 @@ from _nix_options import (
     _classify_import,
     any_options_decls_in_file,
     consumer_paths_in_file,
+    container_map,
     declarations_in_file,
     extract_imports_in_file,
     extract_paths_from_block,
@@ -417,6 +418,28 @@ def test_host_container_map_reads_fully_qualified_enable(tmp_path: Path):
         "}\n"
     )
     assert host_container_map(tmp_path) == {"h1": {"n8n": True, "ente": False}}
+
+
+def test_container_map_falls_back_to_heuristic(tmp_path: Path, monkeypatch):
+    host = tmp_path / "hosts" / "h1"
+    host.mkdir(parents=True)
+    (host / "default.nix").write_text("{\n  my.containers.n8n.enable = true;\n}\n")
+    monkeypatch.delenv("DOCS_NO_EVAL", raising=False)
+    monkeypatch.delenv("CONTAINER_MAP_CACHE", raising=False)
+    # A host that doesn't evaluate keeps the heuristic.
+    monkeypatch.setattr("_nix_options.evaluated_containers", lambda *_: None)
+    assert container_map(tmp_path) == {"h1": {"n8n": True}}
+    monkeypatch.setattr(
+        "_nix_options.evaluated_containers", lambda *_: {"n8n": False, "ente": True}
+    )
+    assert container_map(tmp_path) == {"h1": {"n8n": False, "ente": True}}
+    # A container whose enable throws keeps its heuristic value.
+    monkeypatch.setattr(
+        "_nix_options.evaluated_containers", lambda *_: {"n8n": None, "ente": True}
+    )
+    assert container_map(tmp_path) == {"h1": {"n8n": True, "ente": True}}
+    monkeypatch.setenv("DOCS_NO_EVAL", "1")
+    assert container_map(tmp_path) == {"h1": {"n8n": True}}
 
 
 # ---------------------------------------------------------------------------
