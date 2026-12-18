@@ -78,9 +78,9 @@ while IFS= read -r -d '' f; do
     -F "file=@${f}" \
     -F "addToWorkspaces=${WORKSPACE_SLUG}" \
     "${BASE_URL}/api/v1/document/upload/${FOLDER}") || {
-    echo "anythingllm-vault-sync: upload request failed for $rel" >&2
-    continue
-  }
+      echo "anythingllm-vault-sync: upload request failed for $rel" >&2
+      continue
+    }
 
   loc=$(jq -r '.documents[0].location // empty' <<<"$resp")
   if [ -z "$loc" ]; then
