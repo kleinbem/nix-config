@@ -80,7 +80,7 @@ in
       olivetin -config "$RUNTIME_CONFIG" > /tmp/olivetin.log 2>&1 &
 
       # 2. Start TTyd (Console) — bound to loopback only
-      ttyd -i 127.0.0.1 -p ${portConsole} -c "$USER:$PASS" zsh > /tmp/ttyd.log 2>&1 &
+      ttyd -W -i 127.0.0.1 -p ${portConsole} -c "$USER:$PASS" zsh > /tmp/ttyd.log 2>&1 &
 
       echo "✨ Dashboard: http://localhost:${portDashboard}"
       echo "✨ Console:   http://localhost:${portConsole}"
