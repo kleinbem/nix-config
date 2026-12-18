@@ -6,14 +6,19 @@ Used by:
   - impact.py                  (blast-radius lookup for a changed file)
   - lint-conventions.py        (enforces my.* namespace + declaration locations)
 
-Static analysis only — never invokes `nix eval`. The cost of false positives
-from regex parsing is acceptable for these tools; the cost of evaluation
-failures blocking them is not.
+Static analysis, except `container_map`, which evaluates each host's
+`my.containers` and falls back to the text heuristic when evaluation fails, so
+an eval error never blocks the generators.
 """
 
 from __future__ import annotations
 
+import json
+import os
 import re
+import shlex
+import subprocess
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -593,6 +598,120 @@ def host_container_map(nix_config: Path) -> dict[str, dict[str, bool]]:
                     host_state[current_container] = m.group(2) == "true"
         if host_state:
             result[host_dir.name] = host_state
+    return result
+
+
+# Per container: whether it's enabled (false for values that aren't container
+# submodules), or null when its `enable` throws.
+_ENABLED_APPLY = (
+    "cs: builtins.mapAttrs (_: c: let r = builtins.tryEval "
+    "(builtins.isAttrs c && (c.enable or false) == true); "
+    "in if r.success then r.value else null) cs"
+)
+
+
+def evaluated_containers(
+    nix_config: Path, host: str, timeout: int = 900
+) -> dict[str, bool | None] | None:
+    """`my.containers.<name>.enable` of one host, or None if it doesn't evaluate.
+
+    A container whose `enable` throws maps to None (unknown).
+
+    NIX_OVERRIDES (e.g. CI's dummy kleinbem-secrets) is passed through.
+    """
+    try:
+        overrides = shlex.split(os.environ.get("NIX_OVERRIDES", ""))
+    except ValueError:
+        return None
+    cmd = [
+        "nix",
+        "eval",
+        "--json",
+        "--impure",
+        f".#nixosConfigurations.{host}.config.my.containers",
+        "--apply",
+        _ENABLED_APPLY,
+        *overrides,
+    ]
+    try:
+        res = subprocess.run(
+            cmd,
+            cwd=nix_config,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+    except (subprocess.SubprocessError, OSError):
+        return None
+    if res.returncode != 0:
+        return None
+    try:
+        data = json.loads(res.stdout)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(data, dict):
+        return None
+    return {k: None if v is None else bool(v) for k, v in data.items()}
+
+
+def container_map(nix_config: Path) -> dict[str, dict[str, bool]]:
+    """Which containers each host enables, from evaluation where it works.
+
+    Hosts that don't evaluate (nix-on-droid, a broken eval) keep the
+    `host_container_map` heuristic. The factories keep it too: they enable what
+    other hosts deploy and run nothing. A container whose `enable` throws keeps
+    its heuristic value, with a warning. DOCS_NO_EVAL=1 skips evaluation.
+
+    CONTAINER_MAP_CACHE names a JSON file holding the result, so the
+    generators of one sync run share one answer (sync-agent-context.sh).
+    """
+    cache = os.environ.get("CONTAINER_MAP_CACHE")
+    if cache:
+        try:
+            cached = json.loads(Path(cache).read_text(encoding="utf-8"))
+            if isinstance(cached, dict) and cached:
+                return cached
+        except (OSError, json.JSONDecodeError):
+            pass
+    result = _resolve_container_map(nix_config)
+    if cache:
+        try:
+            Path(cache).write_text(json.dumps(result), encoding="utf-8")
+        except OSError:
+            pass
+    return result
+
+
+def _resolve_container_map(nix_config: Path) -> dict[str, dict[str, bool]]:
+    result = host_container_map(nix_config)
+    if os.environ.get("DOCS_NO_EVAL") == "1":
+        return result
+    hosts_dir = nix_config / "hosts"
+    hosts = (
+        sorted(d.name for d in hosts_dir.iterdir() if d.is_dir())
+        if hosts_dir.is_dir()
+        else []
+    )
+    for host in hosts:
+        if host.startswith("container-factory"):
+            continue
+        evaluated = evaluated_containers(nix_config, host)
+        if evaluated is None:
+            continue
+        heuristic = result.get(host, {})
+        merged: dict[str, bool] = {}
+        for name, on in evaluated.items():
+            if on is None:
+                print(
+                    f"warning: {host}: my.containers.{name}.enable doesn't evaluate; "
+                    "using the text scan",
+                    file=sys.stderr,
+                )
+                on = heuristic.get(name, False)
+            merged[name] = on
+        if host in result or any(merged.values()):
+            result[host] = merged
     return result
 
 
