@@ -3,9 +3,8 @@ let
   keys = import ../keys.nix;
 in
 {
-  environment.variables = {
-    SSH_ASKPASS_REQUIRE = "force";
-  };
+  # No SSH_ASKPASS_REQUIRE: ssh asks for the YubiKey PIN in the terminal when
+  # it has one and uses the askpass dialog only without a tty (agent, GUI apps).
 
   environment.extraInit = ''
     export SSH_AUTH_SOCK="/run/user/$(id -u)/ssh-agent"
