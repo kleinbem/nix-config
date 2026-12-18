@@ -26,6 +26,18 @@
     services.printing.enable = true; # Re-enabled to restore local printer drivers
 
     containers = {
+      # The PR reviewer, out of martin's home: settings shared with the
+      # factory, which builds this closure.
+      revue = import ./revue-settings.nix { inherit myInventory; } // {
+        enable = true;
+        ip = "${myInventory.network.nodes.revue.ip}/24";
+        hostDataDir = "/var/lib/images/revue";
+        skillsDir = "${config.my.home}/.agents/skills";
+        secretsFile =
+          if config.sops.templates ? "revue.env" then config.sops.templates."revue.env".path else null;
+        secretFiles."/run/secrets/github-app.pem" = config.sops.secrets.revue_github_app_private_key.path;
+      };
+
       n8n = {
         enable = false;
         ip = "${myInventory.network.nodes.n8n.ip}/24";
@@ -265,6 +277,28 @@
   # IMAGE STATE STORAGE
   # Data dirs: "-" creates them as root 0755 but leaves existing ones alone; an
   # explicit owner/mode resets them on every switch, under the running services.
+  # One-time copy of the host service's database into the container's home,
+  # before its first start; never over an existing one. Drop once switched.
+  systemd.services.revue-migrate-db = {
+    description = "Copy revue's database from the old host service";
+    before = [ "container@revue.service" ];
+    requiredBy = [ "container@revue.service" ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      src=${config.my.home}/.local/share/revue
+      dst=/var/lib/images/revue/.local/share/revue
+      [ -e "$src/revue.db" ] || exit 0
+      [ -e "$dst/revue.db" ] && exit 0
+      install -d -o 8383 -g 8383 -m 0755 /var/lib/images/revue/.local /var/lib/images/revue/.local/share
+      install -d -o 8383 -g 8383 -m 0750 "$dst"
+      for f in revue.db revue.db-wal revue.db-shm; do
+        if [ -e "$src/$f" ]; then
+          install -o 8383 -g 8383 -m 0640 "$src/$f" "$dst/$f"
+        fi
+      done
+    '';
+  };
+
   systemd.tmpfiles.rules = [
     "d /var/lib/machines 0755 root root - -"
     "d /var/lib/machines/n8n 0755 root root - -"

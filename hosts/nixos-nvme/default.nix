@@ -41,7 +41,6 @@
     "${self}/modules/nixos/services/vault-anythingllm-sync.nix"
     ./monitors.nix
     ./herdr.nix
-    inputs.revue.nixosModules.default
   ];
 
   # Lets other fleet devices (orin-nano, phone) SSH in, e.g. to attach a remote
@@ -207,75 +206,6 @@
         };
     pcscd.enable = true;
     fprintd.enable = true;
-    revue = {
-      enable = true;
-      user = "martin";
-      listen = "0.0.0.0:8383";
-      workspaceRoot = "/home/martin/Develop/github.com/kleinbem";
-      # Pinned: unset follows the subscription's default model.
-      claudeModel = "claude-opus-5-5";
-      # Explicit: revue would otherwise take the first skills directory it finds in $HOME.
-      skillsDir = "/home/martin/.agents/skills";
-      # .semgrep/ rules in the trusted checkouts only run with semgrep on PATH.
-      extraPackages = [ pkgs.semgrep ];
-      settings = {
-        # Only what runs on this host: the default cascade also tries
-        # mesh-llm and Ollama on localhost in both passes of every review.
-        providers.cascade = [
-          "antigravity"
-          "claude"
-        ];
-        review = {
-          # A review section without `ignore` reviews lockfiles too.
-          ignore = [
-            "**/flake.lock"
-            "**/Cargo.lock"
-            "**/package-lock.json"
-          ];
-          rules = [
-            {
-              path = "**";
-              instructions = "Every workaround or fix for someone else's bug needs an upstream issue link. Flag workarounds without one.";
-            }
-            {
-              path = "**/*.nix";
-              instructions = "Sops secrets are gated by their feature's enable option. Host /var is tmpfs: new state needs a persistence entry. No plaintext secrets.";
-            }
-            {
-              path = "**/*.sh";
-              instructions = "Scripts run under `set -euo pipefail`: flag unbound variables and unquoted expansions.";
-            }
-          ];
-          # ~/.agents/skills is mostly contribution workflows; name the review guides.
-          max_skills_chars = 24000;
-          skills = [
-            {
-              name = "kleinbem-fleet";
-              paths = [
-                "**/*.nix"
-                "**/justfile"
-                "**/*.just"
-              ];
-            }
-            {
-              name = "rust-review";
-              paths = [ "**/*.rs" ];
-            }
-            {
-              name = "python-best-practices";
-              paths = [ "**/*.py" ];
-            }
-            {
-              name = "home-assistant-best-practices";
-              paths = [
-                "**/*hass*"
-                "**/*home-assistant*"
-              ];
-            }
-          ];
-        };
-      };
-    };
   };
 
   # ── Memory-creep logger & host cache dirs ─────────────────────────

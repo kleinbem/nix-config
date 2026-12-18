@@ -22,11 +22,11 @@ let
     && lib.hasInfix "\nhindsight_api_key:" ("\n" + builtins.readFile hindsightSops);
   hasSkillsRefreshToken = hasKey "skills_refresh_token";
   hasLoginPin = config.my.security.loginNeedsPasswordAndKey && hasKey "martin_login_pin_hash";
-  hasRevueWebhookSecret = config.services.revue.enable && hasKey "revue_webhook_secret";
-  hasRevueApiKey = config.services.revue.enable && hasKey "revue_api_key";
+  hasRevueWebhookSecret = config.my.containers.revue.enable && hasKey "revue_webhook_secret";
+  hasRevueApiKey = config.my.containers.revue.enable && hasKey "revue_api_key";
   # `claude setup-token` output: the daemon's Claude provider then no longer
   # depends on the interactive login, which expires.
-  hasRevueClaudeToken = config.services.revue.enable && hasKey "revue_claude_oauth_token";
+  hasRevueClaudeToken = config.my.containers.revue.enable && hasKey "revue_claude_oauth_token";
   hasRevueSecrets = hasRevueWebhookSecret || hasRevueApiKey || hasRevueClaudeToken;
   # Plus the opencode module that reads it.
   opencodeGemini =
@@ -85,17 +85,14 @@ in
       # Webhook HMAC secret and non-loopback API key for the Revue PR review daemon.
       revue_webhook_secret = lib.mkIf hasRevueWebhookSecret {
         sopsFile = hostSops;
-        owner = "martin";
         mode = "0400";
       };
       revue_api_key = lib.mkIf hasRevueApiKey {
         sopsFile = hostSops;
-        owner = "martin";
         mode = "0400";
       };
       revue_claude_oauth_token = lib.mkIf hasRevueClaudeToken {
         sopsFile = hostSops;
-        owner = "martin";
         mode = "0400";
       };
       # Gemini API key (aistudio.google.com) for opencode's Google provider:
@@ -173,7 +170,15 @@ in
 
       github_app_private_key = {
         owner = "martin";
-        restartUnits = lib.mkIf hasRevueSecrets [ "revue.service" ];
+      };
+      # The same key for revue's container, readable by its uid; martin's copy
+      # stays (atlas reads it).
+      revue_github_app_private_key = lib.mkIf config.my.containers.revue.enable {
+        key = "github_app_private_key";
+        uid = 8383;
+        gid = 8383;
+        mode = "0400";
+        restartUnits = [ "container@revue.service" ];
       };
 
       # Backup Secrets
@@ -379,11 +384,10 @@ in
         };
       }
       // lib.optionalAttrs hasRevueSecrets {
+        # Read by systemd in the container as root.
         "revue.env" = {
-          owner = "martin";
-          group = "users";
           mode = "0400";
-          restartUnits = [ "revue.service" ];
+          restartUnits = [ "container@revue.service" ];
           content =
             lib.optionalString hasRevueWebhookSecret ''
               REVUE_WEBHOOK_SECRET=${config.sops.placeholder.revue_webhook_secret}
@@ -396,16 +400,13 @@ in
             ''
             + ''
               GITHUB_APP_ID=${config.sops.placeholder.github_app_id}
-              GITHUB_APP_PRIVATE_KEY_FILE=${config.sops.secrets.github_app_private_key.path}
+              GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github-app.pem
             '';
         };
       };
   };
 
   my.security.loginPinHashFile = lib.mkIf hasLoginPin config.sops.secrets.martin_login_pin_hash.path;
-
-  services.revue.environmentFile = lib.mkIf hasRevueSecrets config.sops.templates."revue.env".path;
-  systemd.services.revue.after = lib.mkIf hasRevueSecrets [ "sops-install-secrets.service" ];
 
   home-manager.users.martin.modules.opencode.googleApiKeyFile =
     lib.mkIf opencodeGemini config.sops.secrets.gemini_api_key.path;
