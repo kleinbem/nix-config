@@ -78,9 +78,9 @@ in
       [ -L "$settings" ] && run rm -f "$settings"
       [ -L "$keybindings" ] && run rm -f "$keybindings"
 
-      if [ -f "$settings" ]; then
+      if [ -s "$settings" ]; then
         merged=$(mktemp)
-        if ${lib.getExe pkgs.jq} -s '.[0] * .[1]' "$settings" ${antigravitySettingsJson} > "$merged"; then
+        if ${lib.getExe pkgs.jq} -se '.[0] * .[1] | objects' "$settings" ${antigravitySettingsJson} > "$merged"; then
           run install -m 0644 "$merged" "$settings"
         else
           warnEcho "Antigravity: $settings is not plain JSON, left unchanged"
