@@ -48,7 +48,7 @@ let
   # Containers to keep cached per arch beyond what's deployed — the escape
   # hatch for "I want to try X on some host this weekend" pre-warming.
   preWarm = {
-    x86_64-linux = [ "revue" ];
+    x86_64-linux = [ ];
     # In the manifest before hass-pi and core-pi switch from their host services.
     aarch64-linux = [
       "wyoming"

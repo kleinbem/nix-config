@@ -26,6 +26,17 @@
     services.printing.enable = true; # Re-enabled to restore local printer drivers
 
     containers = {
+      # The PR reviewer, out of martin's home: settings shared with the
+      # factory, which builds this closure.
+      revue = import ./revue-settings.nix { inherit myInventory; } // {
+        enable = true;
+        ip = "${myInventory.network.nodes.revue.ip}/24";
+        hostDataDir = "/var/lib/images/revue";
+        skillsDir = "${config.my.home}/.agents/skills";
+        secretsFile = config.sops.templates."revue.env".path;
+        secretFiles."/run/secrets/github-app.pem" = config.sops.secrets.revue_github_app_private_key.path;
+      };
+
       code-server = {
         enable = true;
         ip = "${myInventory.network.nodes.code-server.ip}/24";
@@ -148,6 +159,17 @@
       };
     };
 
+  };
+
+  # ai-airlock redirects the containers' DNS to this host, which revue's egress
+  # table drops. Open only port 53: allowGateway would add SSH and Tang.
+  networking.nftables.tables = lib.mkIf config.my.containers.revue.enable {
+    zt-revue-egress.content = lib.mkBefore ''
+      chain input {
+        type filter hook input priority filter; policy accept;
+        ip saddr ${myInventory.network.nodes.revue.ip} ip daddr ${config.my.network.hostAddress} meta l4proto { tcp, udp } th dport 53 accept
+      }
+    '';
   };
 
   # IMAGE STATE STORAGE
