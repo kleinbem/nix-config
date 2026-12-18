@@ -231,8 +231,8 @@ ssh mac-mini
 # Check if monitoring is running
 systemctl status container@monitoring
 
-# Check Prometheus
-curl http://10.85.50.2:9090/api/v1/targets
+# Check scrape targets (VictoriaMetrics)
+curl http://10.85.50.2:8428/api/v1/targets
 ```
 
 ### Check Cache (Attic)
