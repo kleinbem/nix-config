@@ -19,6 +19,11 @@ from pathlib import Path
 from nix_surveyor.config import find_config, load
 from nix_surveyor.parse import strip_comments_and_strings
 
+
+def _depth(text: str) -> int:
+    return text.count("{") - text.count("}")
+
+
 # nix-config (this checkout, a jj workspace included) and the fleet root.
 CONFIG = load(find_config(Path(__file__).resolve().parent))
 NIX_CONFIG = CONFIG.root
@@ -81,12 +86,14 @@ def host_container_map(nix_config: Path) -> dict[str, dict[str, bool]]:
                         in_containers = depth > 0
                         if not in_containers:
                             # Closed on the same line: read its direct children here.
-                            for name, _, on in re.findall(
+                            body = line[opened.end() :]
+                            for m in re.finditer(
                                 r"(?<![\w.-])([a-z][a-z0-9-]*)(?:\.enable\s*=|\s*=\s*\{\s*enable\s*=)"
                                 r"\s*(lib\.mkForce\s+)?(true|false)\b",
-                                line[opened.end() :],
+                                body,
                             ):
-                                host_state[name] = on == "true"
+                                if _depth(body[: m.start()]) == 0:
+                                    host_state[m.group(1)] = m.group(3) == "true"
                     continue
                 depth_before = depth
                 depth += line.count("{") - line.count("}")

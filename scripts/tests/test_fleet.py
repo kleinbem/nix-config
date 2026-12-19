@@ -105,7 +105,7 @@ def test_host_container_map_one_line_block(tmp_path: Path):
     host.mkdir(parents=True)
     (host / "default.nix").write_text(
         "{\n"
-        "  my.containers = { n8n.enable = true; ente = { enable = false; }; };\n"
+        "  my.containers = { n8n.enable = true; ente = { enable = false; tls = { enable = true; }; }; };\n"
         "  my.containers.attic.enable = true;\n"
         "}\n"
     )
