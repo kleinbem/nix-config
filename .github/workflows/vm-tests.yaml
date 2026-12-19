@@ -53,6 +53,17 @@ jobs:
           free-disk-space: 'true'
           configure-auto-gc: 'true'
 
+      # Hydra never caches code-server (output limit), so its test builds it
+      # from source; that peaks past the hosted runner's RAM and gets the
+      # runner killed. Same swap as build-all.yaml.
+      - name: Add swap for heavy builds
+        run: |
+          sudo fallocate -l 12G /swapfile-ci
+          sudo chmod 600 /swapfile-ci
+          sudo mkswap /swapfile-ci
+          sudo swapon /swapfile-ci
+          free -h
+
       - name: "Run VM test: ${{ matrix.test }}"
         run: |
           set -o pipefail
