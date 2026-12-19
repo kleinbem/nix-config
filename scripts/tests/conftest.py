@@ -1,8 +1,4 @@
-"""Shared pytest setup for the _nix_options test suite.
-
-Puts the parent `scripts/` directory on sys.path so tests can import
-`_nix_options` directly. Keeps each test file free of boilerplate.
-"""
+"""Puts `scripts/` on sys.path so tests import `_fleet` directly."""
 
 import sys
 from pathlib import Path

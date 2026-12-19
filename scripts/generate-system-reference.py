@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _nix_options import container_map
+from _fleet import container_map
 
 # ---------------------------------------------------------------------------
 # Data extraction

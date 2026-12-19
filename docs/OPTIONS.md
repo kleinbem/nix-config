@@ -1,6 +1,6 @@
 # `my.*` Options Index
 
-> **Auto-generated** by `nix-config/scripts/generate-options-index.py`. Do not edit by hand.
+> **Auto-generated** by `nix-surveyor docs options`. Do not edit by hand.
 >
 > Regenerate with `just dev::sync-agent`.
 

@@ -40,14 +40,11 @@ import yaml
 
 # Determine workspace roots
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _nix_options import (
-    META_ROOT,
-    NIX_CONFIG,
+from _fleet import CONFIG, META_ROOT, NIX_CONFIG, container_map, preset_container_names
+from nix_surveyor.parse import (
     consumer_paths_in_file,
-    container_map,
     declarations_in_file,
     extract_imports_in_file,
-    preset_container_names,
 )
 
 # ---------------------------------------------------------------------------
@@ -381,7 +378,7 @@ def build_host_matrix(
         imports_summary = []
         entry_file = host_dir / "default.nix"
         if entry_file.exists():
-            for imp in extract_imports_in_file(entry_file):
+            for imp in extract_imports_in_file(entry_file, CONFIG.input_kinds):
                 imports_summary.append(f"[{imp.kind}] {imp.label}")
 
         host_entry: dict[str, Any] = {

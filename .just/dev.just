@@ -319,17 +319,18 @@ sync-agent:
         echo "     Commit when convenient: jj describe -m 'docs: auto-update AI reference docs'"
     fi
 
+# Blast radius of changed files (nix-surveyor; config in nix-surveyor.toml).
 [group("Development")]
-impact *args="--git":
-    @python3 ./scripts/impact.py {{args}}
+impact *args="--changed":
+    @nix run .#nix-surveyor -- impact {{args}}
 
 [group("Development")]
 lint-conventions *args="":
-    @python3 ./scripts/lint-conventions.py {{args}}
+    @nix run .#nix-surveyor -- lint {{args}}
 
 [group("Development")]
 test-python *args="":
-    @nix shell nixpkgs#python3Packages.pytest --command pytest ./scripts/tests/ {{args}}
+    @nix shell .#agent-python --command python3 -m pytest ./scripts/tests/ {{args}}
 
 [group("Development")]
 lint-python *args="":

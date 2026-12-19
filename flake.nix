@@ -106,6 +106,10 @@
       url = "github:kleinbem-dev/nix-gantry";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nix-surveyor = {
+      url = "github:kleinbem-dev/nix-surveyor";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-packages = {
       url = "github:kleinbem/nix-packages";
       inputs = {

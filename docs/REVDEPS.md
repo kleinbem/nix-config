@@ -1,6 +1,6 @@
 # Module Reverse Dependencies
 
-> **Auto-generated** by `nix-config/scripts/generate-revdeps-index.py`. Do not edit by hand.
+> **Auto-generated** by `nix-surveyor docs revdeps`. Do not edit by hand.
 >
 > Regenerate with `just dev::sync-agent`.
 
