@@ -14,13 +14,13 @@ invariants:
     pull closures to `/var/lib/machines/<name>/current`. Adding a container requires 4 steps: 1) preset in nix-presets/containers/<name>.nix,
     2) opt-in in host `containers.nix`, 3) entry in nix-config/inventory.nix network.nodes, 4) entry in nix-config/hosts/container-factory/default.nix.'
   impermanence_and_storage: Root (`/`) is tmpfs wiped on boot on workstations/servers. All persistent state MUST be explicitly
-    mounted or bound under `/persist` or `/data`. Disko partitions disks into LUKS + Btrfs subvolumes (@root, @nix, @persist,
+    mounted or bound under `/nix/persist` or `/data`. Disko partitions disks into LUKS + Btrfs subvolumes (@root, @nix, @persist,
     @swap).
   secrets_management: Central sops + age store in `kleinbem-secrets`. Cryptographically scoped per path. Hosts use host SSH
     keys or TPM-bound age keys to decrypt at boot. Never commit secrets inline; reference via `config.sops.secrets.<name>.path`.
   vcs_and_multi_agent: Jujutsu (jj) is the primary VCS, colocated with git. When multiple agents work concurrently, each MUST
-    claim a dedicated workspace via `just jj::ws-new <repo> [name]` to prevent working copy conflicts. When no YubiKey is
-    plugged in, use plain git to avoid signed commit failures.
+    claim a dedicated workspace via `just jj::ws-new <repo> [name]` to prevent working copy conflicts. Default branches require
+    signed commits; jj signs with the YubiKey.
 repo_atlas:
   .github:
     path: .github/
@@ -278,7 +278,7 @@ hosts:
       framework: Disko (rpi5-disko.nix)
       root_filesystem: tmpfs (impermanence)
       persist_paths:
-      - /persist
+      - /nix/persist
       bootloader: RPi EEPROM + UEFI Direct Boot
       encryption: LUKS with Clevis initrd NBDE Tang unlock
     imports:
@@ -450,7 +450,7 @@ hosts:
       framework: Disko (rpi5-disko.nix)
       root_filesystem: tmpfs (impermanence)
       persist_paths:
-      - /persist
+      - /nix/persist
       bootloader: RPi EEPROM + UEFI Direct Boot
       encryption: LUKS with Clevis initrd NBDE Tang unlock
     imports:
@@ -562,7 +562,7 @@ hosts:
       framework: Disko
       root_filesystem: tmpfs (impermanence, wiped on boot)
       persist_paths:
-      - /persist
+      - /nix/persist
       bootloader: systemd-boot (UEFI)
       encryption: LUKS with Clevis initrd NBDE Tang unlock
     imports:
@@ -721,7 +721,7 @@ hosts:
       framework: Disko
       root_filesystem: tmpfs (impermanence, wiped on boot)
       persist_paths:
-      - /persist
+      - /nix/persist
       bootloader: systemd-boot (UEFI)
       encryption: LUKS with Clevis initrd NBDE Tang unlock
     imports:
@@ -901,7 +901,7 @@ hosts:
       framework: Disko
       root_filesystem: tmpfs (impermanence, wiped on boot)
       persist_paths:
-      - /persist
+      - /nix/persist
       bootloader: systemd-boot (UEFI)
       encryption: LUKS with Clevis initrd NBDE Tang unlock
     imports:
@@ -1257,7 +1257,7 @@ hosts:
       framework: Disko
       root_filesystem: tmpfs (impermanence)
       persist_paths:
-      - /persist
+      - /nix/persist
       bootloader: NVIDIA Tegra U-Boot / UEFI
       encryption: LUKS with Tang unlock
     imports:
@@ -2449,7 +2449,7 @@ modules_system:
     declared_options: []
   persistence.nix:
     file: nix-config/modules/nixos/persistence.nix
-    purpose: 'Impermanence engine: mounts /persist Btrfs subvolume over tmpfs root /.'
+    purpose: 'Impermanence engine: binds state from the /nix/persist Btrfs subvolume into the tmpfs root /.'
     declared_options: []
   pki.nix:
     file: nix-config/modules/nixos/pki.nix
@@ -2649,5 +2649,7 @@ developer_recipes:
   - 'Step 4: Run `just dev::sync-agent` to update options index.'
   deploy_changes:
   - 'Workstation (local): `just in nix-config nixos::switch`'
-  - 'Remote host: `colmena apply --on <host>` or push via CI deploy signal'
+  - 'Remote NixOS hosts: merge to main; after CI caches it, promote-production moves `production` and comin deploys that.
+    Check the host''s revision, not the cache'
+  - 'OpenWrt routers (core-gateway, APs): openwrt-config (Ansible), not comin'
   - 'Fleet-wide save & push: `just ship-all "commit message"`'

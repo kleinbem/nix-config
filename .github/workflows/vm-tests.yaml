@@ -10,6 +10,10 @@ on:
     paths:
       - 'tests/**'
       - 'modules/**'
+      - 'lib/**'
+      - 'hosts/phone/**'
+      - 'inventory.nix'
+      - '.github/actions/**'
       - 'flake.nix'
       - 'flake.lock'
       - '.github/workflows/vm-tests.yaml'
@@ -48,6 +52,17 @@ jobs:
           attic-token: ${{ secrets.ATTIC_PULL_TOKEN }}
           free-disk-space: 'true'
           configure-auto-gc: 'true'
+
+      # Hydra never caches code-server (output limit; no-link: Hydra policy,
+      # not a bug), so its test builds it from source; that peaks past the
+      # hosted runner's RAM and gets the runner killed. Same swap as build-all.yaml.
+      - name: Add swap for heavy builds
+        run: |
+          sudo fallocate -l 12G /swapfile-ci
+          sudo chmod 600 /swapfile-ci
+          sudo mkswap /swapfile-ci
+          sudo swapon /swapfile-ci
+          free -h
 
       - name: "Run VM test: ${{ matrix.test }}"
         run: |

@@ -27,8 +27,8 @@ ss -tlnp               # Listening ports
 systemctl status NetworkManager
 
 # Flakes
-nix flake info
-nix flake show .#<host>
+nix flake metadata
+just dev::check <host>   # evaluates the host, fails on eval errors
 
 # Containers (if applicable)
 machinectl list
@@ -56,8 +56,7 @@ sudo nft list ruleset | grep tcp
 ssh -vvv user@host      # Verbose output
 
 # 4. On the host, check SSH service
-systemctl status ssh
-systemctl status sshd   # Or whatever your SSH service is named
+systemctl status sshd
 
 # 5. Check SSH key
 ssh-add -l              # Loaded keys
@@ -69,7 +68,7 @@ cat ~/.ssh/authorized_keys  # On remote
 | Cause | Fix |
 |-------|-----|
 | Host offline | Power on device, check LAN connectivity |
-| SSH not listening | `systemctl restart ssh` |
+| SSH not listening | `systemctl restart sshd` |
 | Firewall blocking | Check `networking.firewall.allowedTCPPorts` in config |
 | Wrong key | Verify SSH key in inventory.nix or users/*/nixos.nix |
 | firewall.enable = true but no rules | Add SSH port: `allowedTCPPorts = [ 22 ]` |
@@ -169,8 +168,7 @@ ls -la /nix/persist/
 df -h
 du -sh /nix/persist/*
 
-# Check systemd mount
-systemctl status bindfs@nix-persist  # If using bindfs
+# Check the mount
 mount | grep persist
 ```
 
@@ -243,8 +241,8 @@ nixos-rebuild build 2>&1 | head -50
 # Check flake
 nix flake show --all-systems
 
-# Validate specific config
-nix eval .#nixosConfigurations.<device>.config.system.build.toplevel
+# Evaluate the host (fails on eval errors)
+just dev::check <device>
 
 # Check for typos in imports
 grep imports hosts/<device>/default.nix
@@ -263,14 +261,11 @@ grep imports hosts/<device>/default.nix
 
 1. **Check recent changes:**
    ```bash
-   git diff HEAD~1   # What changed?
-   git log --oneline -5
+   jj log -n 5
+   jj diff -r <change>
    ```
 
-2. **Rollback to last working:**
-   ```bash
-   git revert HEAD
-   ```
+2. **Roll back:** revert the bad commit in a PR (`jj revert -r <bad> -o @`). See [DEPLOYMENT-STRATEGY.md](DEPLOYMENT-STRATEGY.md#rollback).
 
 3. **Minimal test:**
    ```bash
@@ -294,8 +289,8 @@ ls /nix/store | head -5
 # Monitor build
 watch -n 1 'ps aux | grep nix-build'
 
-# Check Attic (if deployed)
-curl http://10.85.48.120:8080/v2/_catalog  # Attic container IP
+# Check the Attic container on core-pi
+ssh core-pi "systemctl status container@attic"
 ```
 
 **Solutions:**
@@ -396,9 +391,8 @@ nft list ruleset | grep forward
 # Check sops file exists
 ls -la /run/secrets/<name>
 
-# Verify your age identity is available
-age-plugin-yubikey --list                     # YubiKey identities
-age-keygen -y ~/.config/sops/age/keys.txt     # public key of a software key
+# Verify your YubiKey age identity is available
+age-plugin-yubikey --list
 
 # Check the recipients and test decryption without printing anything
 cd ~/Develop/github.com/kleinbem/kleinbem-secrets
@@ -408,9 +402,8 @@ sops -d nix/shared.yaml >/dev/null && echo ok
 
 **Solutions:**
 
-1. **Age key missing:**
-   - Ensure age key is in `~/.config/sops/age/keys.txt`
-   - Check permissions: `chmod 600 ~/.config/sops/age/keys.txt`
+1. **Host can't decrypt:**
+   - Hosts decrypt with their own age key (`sops.age.*` in `hosts/<host>/secrets.nix`); check the host's key is a recipient of the file in `kleinbem-secrets/.sops.yaml`, then `sops updatekeys`
 
 2. **YubiKey required but unavailable:**
    - Plug in either YubiKey (primary or backup); both are recipients on every file
@@ -480,7 +473,6 @@ du -sh /nix/{store,var}
 | Container OOM | Increase memoryLimit, check processes inside |
 | Disk full | `du -sh /nix/store/*` → find large packages |
 | Evaluator spinning | Stop `nix eval`, check for infinite recursion |
-| High ZFS compression | Use `compress=zstd:1` (lower compression) |
 
 ---
 
@@ -490,27 +482,22 @@ du -sh /nix/{store,var}
 
 **Diagnosis:**
 ```bash
-# Monitoring moved to mac-mini (see memory)
-systemctl status monitoring  # If local
-systemctl status prometheus
-systemctl status grafana
-
-# If on mac-mini
-ssh mac-mini "systemctl status monitoring"
+# Monitoring is a container on mac-mini (10.85.50.2)
+ssh mac-mini "systemctl status container@monitoring"
 
 # Check if metrics are being scraped
-curl http://10.85.48.106:9090/targets  # Prometheus IP
+ssh mac-mini "curl -s http://10.85.50.2:8428/api/v1/targets"   # VictoriaMetrics
 ```
 
 **Solutions:**
 
 1. **Monitoring container not running:**
    ```bash
-   machinectl start monitoring  # Or container@monitoring
+   ssh mac-mini "systemctl restart container@monitoring"
    ```
 
 2. **Scrape targets down:**
-   - Check Prometheus config for target IPs
+   - Check `my.containers.monitoring.nodeTargets` in `hosts/mac-mini/`
    - Verify hosts are reachable
 
 ---
@@ -537,7 +524,6 @@ curl http://10.85.48.106:9090/targets  # Prometheus IP
    - DEVICE-TIERS.md — Device roles & requirements
    - MODULE-ORGANIZATION.md — Module patterns
    - CONTAINER-HOST-SETUP.md — where the container host module lives
-   - CI-HARDENING-RECOMMENDATIONS.md — CI/automation issues
 
 4. **Create minimal reproduction:**
    - Comment out recent changes
@@ -559,7 +545,7 @@ Diagnostic output:
   - systemctl list-failed
   - journalctl -xe -n 30
 Recent changes:
-  - git diff HEAD~3..HEAD
+  - jj log -n 5 -p
 Environment:
   - nix --version
   - jj --version

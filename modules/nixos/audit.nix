@@ -182,9 +182,8 @@ in
         '';
       };
 
-      # NixOS Host Scan (Unified Trivy)
-      # NixOS Host Scan (Host + Data Volumes + Secrets + Lynis)
-      # Unified Security Scan (Host + Data Volumes + Secrets + Lynis)
+      # One unit runs every scan (host, containers, secrets, Lynis) under the
+      # script's flock, so reports and alerts never overlap.
       vuln-scan = {
         description = "Daily Security Audit (Unified)";
         serviceConfig = {
@@ -199,23 +198,6 @@ in
         };
         script = ''
           ${lib.getExe pkgs.nix-security-audit} all
-        '';
-      };
-
-      # Podman Image Scan
-      container-scan = {
-        description = "Daily Podman Image Vulnerability Scan";
-        serviceConfig = {
-          Type = "oneshot";
-          Environment = [ "TRIVY_CACHE_DIR=${trivyCacheDir}" ];
-          # Hardening
-          ProtectSystem = "full";
-          ProtectHome = "read-only";
-          PrivateTmp = true;
-          NoNewPrivileges = true;
-        };
-        script = ''
-          ${lib.getExe pkgs.nix-security-audit} containers
         '';
       };
 
@@ -236,8 +218,8 @@ in
 
           # Determine status
           STATUS="Healthy"
-          if ( [ -s "$HOST_REPORT" ] && grep -E "Total: [1-9]|HIGH:|CRITICAL:|SCAN-FAILED" "$HOST_REPORT" ) || \
-             ( [ -s "$CONT_REPORT" ] && grep -E "Total: [1-9]|HIGH:|CRITICAL:|SCAN-FAILED" "$CONT_REPORT" ); then
+          if ( [ -s "$HOST_REPORT" ] && grep -qE "Total: [1-9]|HIGH: [1-9]|CRITICAL: [1-9]|SCAN-FAILED" "$HOST_REPORT" ) || \
+             ( [ -s "$CONT_REPORT" ] && grep -qE "Total: [1-9]|HIGH: [1-9]|CRITICAL: [1-9]|SCAN-FAILED" "$CONT_REPORT" ); then
             STATUS="Issues-Detected"
           fi
 
@@ -251,17 +233,6 @@ in
       # Proactive Alerts: Notify on Home Manager failure
       "home-manager-${config.my.username}" = {
         unitConfig.OnFailure = "security-notify@HM\\x2dFailure\\x7cHome\\x2dManager\\x2dActivation\\x2dFailed\\x7cCHECK\\x2dLOGS.service";
-      };
-
-      # ---------------------------
-      # Lynis Security Audit (Weekly)
-      # ---------------------------
-      lynis-audit = {
-        description = "Lynis Security Audit";
-        serviceConfig.Type = "oneshot";
-        script = ''
-          ${lib.getExe pkgs.lynis} audit system --no-colors --quiet > /var/log/security-audit/lynis-report.txt 2>&1
-        '';
       };
     };
 
@@ -280,24 +251,6 @@ in
         wantedBy = [ "timers.target" ];
         timerConfig = {
           OnCalendar = "daily";
-          Persistent = true;
-          RandomizedDelaySec = "1h";
-        };
-      };
-      container-scan = {
-        description = "Daily Podman Vulnerability Scan Timer";
-        wantedBy = [ "timers.target" ];
-        timerConfig = {
-          OnCalendar = "daily";
-          Persistent = true;
-          RandomizedDelaySec = "1h";
-        };
-      };
-      lynis-audit = {
-        description = "Weekly Lynis Security Audit Timer";
-        wantedBy = [ "timers.target" ];
-        timerConfig = {
-          OnCalendar = "weekly";
           Persistent = true;
           RandomizedDelaySec = "1h";
         };
@@ -452,8 +405,5 @@ in
   };
   users.groups = {
     security-audit = { };
-    # Ensure fluent-bit can read the systemd journal and audit logs
-    systemd-journal.members = [ "fluent-bit" ];
-    audit.members = [ "fluent-bit" ]; # Required for auditd logs access
   };
 }

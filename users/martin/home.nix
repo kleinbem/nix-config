@@ -259,7 +259,8 @@ in
         # Fleet hosts: log in as martin with the FIDO2 key. IdentityAgent none
         # because ssh-agent can't prompt for its PIN ("agent refused
         # operation"); ControlMaster keeps it to one PIN+touch per hour.
-        "hass-pi" = {
+        # IP too: colmena's targetHost is the raw IP, not the alias.
+        "hass-pi 10.0.0.21" = {
           Hostname = "10.0.0.21";
           User = "martin";
           IdentityFile = "~/.ssh/id_ed25519_sk";
@@ -277,7 +278,7 @@ in
           IdentityFile = "~/.ssh/id_ed25519_sk";
           IdentityAgent = "none";
         };
-        "core-pi" = {
+        "core-pi 10.0.0.22" = {
           Hostname = "10.0.0.22";
           User = "martin";
           IdentityFile = "~/.ssh/id_ed25519_sk";

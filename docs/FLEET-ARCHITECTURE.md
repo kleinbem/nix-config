@@ -40,17 +40,17 @@ META REPOS
 ```
 Tier                Devices              Deployment     Config Repo
 ────────────────────────────────────────────────────────────────────
-Workstation         nixos-nvme           Local (ssh)     nix-config
-                    mac-mini             SSH             nix-config
+Workstation         nixos-nvme           comin (nightly) nix-config
+                    mac-mini             comin           nix-config
 
-Edge Hub            core-pi              SSH + auto-upg  nix-config
+Edge Hub            core-pi              comin           nix-config
                     (always online)
 
-Edge Nodes          orin-nano            SSH             nix-config
-                    nasbook              SSH             nix-config
-                    hass-pi              SSH             nix-config
+Edge Nodes          orin-nano            comin           nix-config
+                    nasbook              comin           nix-config
+                    hass-pi              comin           nix-config
 
-Mobile              phone (Android)      Nix on Droid    nix-config
+Mobile              phone, tablet        Nix on Droid    nix-config
                     (local only)
 
 Routers             core-gateway         Ansible         openwrt-config
@@ -164,13 +164,13 @@ Device-Specific Customization
 Shared Modules
 ├─ base.nix               (users, ssh, security)
 ├─ networking.nix        (interfaces, firewall)
-├─ security/            (hardening, apparmor, audit, usbguard, clamav)
+├─ security/            (hardening, sudo, ssh, usbguard, clamav, airlock)
+├─ audit.nix             (audit rules)
 ├─ persistence.nix       (impermanence setup)
 ├─ clevis-initrd.nix     (encrypted boot)
 ├─ nix-gantry host.nix   (container networking, auto-update; separate flake)
 ├─ desktop.nix           (GNOME, GUI apps)
 ├─ audio.nix             (pipewire, ALSA)
-├─ dev.nix               (development tools)
 └─ + 20+ more specialized modules
 
 Home-Manager Modules
@@ -282,7 +282,7 @@ core-pi (Edge Hub)
 
 mac-mini (Desktop + Monitoring)
 ├─ GNOME Remote Desktop (GUI access)
-├─ monitoring (Prometheus exporter + Grafana)
+├─ monitoring (VictoriaMetrics + Grafana)
 ├─ persona-runtime (AI agents, multi-user)
 ├─ Open WebUI (LLM chat interface)
 └─ + containers for monitoring/obs
@@ -399,16 +399,10 @@ home-manager/default.nix (aggregator, like nixos/default.nix)
 ### Current Setup
 
 ```
-Monitoring Container (mac-mini)
-    ├─ Prometheus (metrics collection)
+Monitoring Container (mac-mini, 10.85.50.2)
+    ├─ VictoriaMetrics (metrics collection)
     ├─ Grafana (visualization)
-    └─ Scrapes targets:
-        ├─ nixos-nvme (node exporter)
-        ├─ core-pi (node exporter)
-        ├─ orin-nano (node exporter)
-        ├─ nasbook (node exporter)
-        ├─ core-gateway (snmp)
-        └─ ap-upstairs (snmp)
+    └─ Scrapes node exporters: `nodeTargets` in hosts/mac-mini/default.nix
 
 Logging Stack (nasbook)
     ├─ Loki (log aggregation)
