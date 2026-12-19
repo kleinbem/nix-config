@@ -75,9 +75,18 @@ def host_container_map(nix_config: Path) -> dict[str, dict[str, bool]]:
                     if m:
                         host_state[m.group(1)] = m.group(3) == "true"
                         continue
-                    if re.search(r"\b(my\.containers|containers)\s*=\s*\{", line):
-                        in_containers = True
+                    opened = re.search(r"\b(my\.containers|containers)\s*=\s*\{", line)
+                    if opened:
                         depth = line.count("{") - line.count("}")
+                        in_containers = depth > 0
+                        if not in_containers:
+                            # Closed on the same line: read its direct children here.
+                            for name, _, on in re.findall(
+                                r"(?<![\w.-])([a-z][a-z0-9-]*)(?:\.enable\s*=|\s*=\s*\{\s*enable\s*=)"
+                                r"\s*(lib\.mkForce\s+)?(true|false)\b",
+                                line[opened.end() :],
+                            ):
+                                host_state[name] = on == "true"
                     continue
                 depth_before = depth
                 depth += line.count("{") - line.count("}")

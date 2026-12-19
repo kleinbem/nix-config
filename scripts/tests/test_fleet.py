@@ -96,3 +96,28 @@ def test_container_map_falls_back_to_heuristic(tmp_path: Path, monkeypatch):
     assert container_map(tmp_path) == {"h1": {"n8n": True, "ente": True}}
     monkeypatch.setenv("DOCS_NO_EVAL", "1")
     assert container_map(tmp_path) == {"h1": {"n8n": True}}
+
+
+def test_host_container_map_one_line_block(tmp_path: Path):
+    """A block closed on its own line is read inline and doesn't swallow the
+    next line."""
+    host = tmp_path / "hosts" / "h1"
+    host.mkdir(parents=True)
+    (host / "default.nix").write_text(
+        "{\n"
+        "  my.containers = { n8n.enable = true; ente = { enable = false; }; };\n"
+        "  my.containers.attic.enable = true;\n"
+        "}\n"
+    )
+    assert host_container_map(tmp_path) == {
+        "h1": {"n8n": True, "ente": False, "attic": True}
+    }
+
+
+def test_host_container_map_empty_block_keeps_next_line(tmp_path: Path):
+    host = tmp_path / "hosts" / "h1"
+    host.mkdir(parents=True)
+    (host / "default.nix").write_text(
+        "{\n  my.containers = { };\n  my.containers.n8n.enable = true;\n}\n"
+    )
+    assert host_container_map(tmp_path) == {"h1": {"n8n": True}}
