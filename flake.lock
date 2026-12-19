@@ -2370,6 +2370,26 @@
         "type": "github"
       }
     },
+    "nix-surveyor": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797681556,
+        "narHash": "sha256-4z5fqRPYYAsn7rH6J3xAzF+iHXAw9F1Y5kqIbvRFB50=",
+        "owner": "kleinbem-dev",
+        "repo": "nix-surveyor",
+        "rev": "e6633cb675e7914d9b5868e1b867cc64b41fbb28",
+        "type": "github"
+      },
+      "original": {
+        "owner": "kleinbem-dev",
+        "repo": "nix-surveyor",
+        "type": "github"
+      }
+    },
     "nix-templates": {
       "inputs": {
         "flake-parts": "flake-parts_12",
@@ -3484,6 +3504,7 @@
         "nix-on-droid": "nix-on-droid",
         "nix-packages": "nix-packages_2",
         "nix-presets": "nix-presets",
+        "nix-surveyor": "nix-surveyor",
         "nix-templates": "nix-templates",
         "nix-topology": "nix-topology",
         "nix-vscode-extensions": "nix-vscode-extensions_2",

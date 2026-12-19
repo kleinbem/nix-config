@@ -1,6 +1,6 @@
 # Host Import Graph
 
-> **Auto-generated** by `nix-config/scripts/generate-imports-index.py`. Do not edit by hand.
+> **Auto-generated** by `nix-surveyor docs imports`. Do not edit by hand.
 >
 > Regenerate with `just dev::sync-agent`.
 

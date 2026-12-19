@@ -1,0 +1,27 @@
+# nix-surveyor (kleinbem-dev/nix-surveyor): docs/OPTIONS.md, IMPORTS.md,
+# REVDEPS.md, `just dev::impact` and `just dev::lint-conventions`.
+name = "nix-config"
+namespace = "my"
+module_dirs = ["modules/nixos", "modules/home-manager", "../nix-presets"]
+consumer_dirs = ["hosts", "users", "../nix-presets"]
+regenerate_hint = "just dev::sync-agent"
+
+[imports.input_kinds]
+nix-presets = "preset"
+nix-hardware = "hardware"
+
+[impact.siblings]
+nix-presets = "preset"
+nix-hardware = "hardware"
+nix-packages = "package"
+nix-devshells = "devshell"
+nix-templates = "template"
+
+[revdeps]
+owners = ["kleinbem", "kleinbem-dev"]
+# CI evaluates against a dummy tree, so its paths would churn the doc.
+skip_inputs = ["kleinbem-secrets"]
+unused_scan = ["modules/nixos", "modules/home-manager"]
+
+[lint]
+first_party = ["my", "modules"]
