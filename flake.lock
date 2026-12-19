@@ -97,11 +97,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797351393,
-        "narHash": "sha256-9J3pJHoUctOgH/LOjjiPeBkO5cvOndKPDU1bpT4cI/E=",
+        "lastModified": 1797705323,
+        "narHash": "sha256-8PUd56okcnAhx2V0hdMXCVTKmRuSurPp2Qhr+hwIOIE=",
         "owner": "kleinbem-dev",
         "repo": "cadre",
-        "rev": "8b0ef30361198cf5f6dd55e0b132fe51892f03cd",
+        "rev": "87eec7b970d185f4b26a1b330a05d96d4b997e0e",
         "type": "github"
       },
       "original": {

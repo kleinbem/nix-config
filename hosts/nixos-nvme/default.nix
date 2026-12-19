@@ -88,14 +88,10 @@
       google-antigravity-ide-no-fhs # Google Antigravity IDE -> binary: antigravity-ide
       google-antigravity-cli # Google Antigravity CLI -> binary: antigravity-cli, agy
       google-chrome # Google Chrome browser (provides system-wide chrome binary)
-      buzz-cli # Agent-first CLI for the Buzz relay and workspace (binary: buzz)
+      # buzz-cli, buzz-dev-mcp, the Nostr git helpers, buzz-app and berd come from
+      # martin's services.cadre (tools.enable, desktop.enable).
       buzz-acp # Agent Control Protocol (ACP) bridge for autonomous agents
-      git-credential-nostr # NIP-98 credential helper for Nostr git repositories
-      git-sign-nostr # NIP-GS commit/tag signing program using Nostr secp256k1 keys
-      buzz-dev-mcp # Model Context Protocol (MCP) server for Buzz developers and AI coding agents
       buzz-agent # Minimal, unbreakable ACP-compliant autonomous AI agent for Buzz workspace
-      buzz-app # Buzz desktop app (NixOS/nixpkgs#577918 via nix-packages' nixpkgs-prs pin)
-      berd # Berd desktop app for Goose agents (NixOS/nixpkgs#580616 via nix-packages' nixpkgs-prs pin)
       google-colab-cli # Colab CLI for G4 GPU test runs (NixOS/nixpkgs#592096 via nix-packages' nixpkgs-prs pin)
 
       # RDP clients for mac-mini (`ssh -L 3389:localhost:3389 mac-mini`).

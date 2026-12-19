@@ -372,6 +372,7 @@ in
   services.cadre = {
     enable = true;
     desktop.enable = true;
+    tools.enable = true;
     backend = "mesh";
     # The host's GPU build where the system runs cadre too, so the host builds
     # mesh-llm once (the default is a second, CPU-only build).
