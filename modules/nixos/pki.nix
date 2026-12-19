@@ -101,10 +101,17 @@ let
       ];
     };
 
-    path = [ pkgs.openssl ];
+    path = [
+      pkgs.openssl
+      pkgs.util-linux
+    ];
 
     script = ''
       set -euo pipefail
+
+      # internal-pki and internal-pki-renew write the same .new files and ca.srl.
+      exec 9>"${pkiDir}/.lock"
+      flock 9
 
       echo "🔐 Internal PKI: Checking certificate state..."
 
