@@ -40,7 +40,12 @@ let
     # link would list every skill twice.
     goose = {
       exe = "goose";
-      package = pkgs.goose-cli;
+      # services.cadre installs goose itself while its goose.enable is on.
+      package =
+        if (config.services.cadre.enable or false) && (config.services.cadre.goose.enable or false) then
+          null
+        else
+          pkgs.goose-cli;
       skillDir = null;
     };
   };
