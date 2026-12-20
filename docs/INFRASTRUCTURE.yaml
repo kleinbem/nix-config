@@ -2525,6 +2525,9 @@ modules_user:
     android.nix:
       file: nix-config/modules/home-manager/android.nix
       purpose: Home-Manager user module.
+    cadre.nix:
+      file: nix-config/modules/home-manager/cadre.nix
+      purpose: Home-Manager user module.
     default.nix:
       file: nix-config/modules/home-manager/default.nix
       purpose: Home-Manager user module.
