@@ -369,45 +369,20 @@ in
   };
 
   # Private AI teammates on local inference (Goose, Berd, Buzz)
-  services.cadre = {
+  modules.cadre = {
     enable = true;
-    desktop.enable = true;
-    tools.enable = true;
-    backend = "mesh";
-    # The host's GPU build where the system runs cadre too, so the host builds
-    # mesh-llm once (the default is a second, CPU-only build).
-    package = lib.mkIf (osConfig.my.services.cadre.enable or false) osConfig.my.services.cadre.package;
-    models = [ "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M" ];
-    autoStart = false;
-    # Where the system runs the node (my.services.cadre), goose and Berd use
-    # that one instead of a second user-level node on the same port.
-    node.enable = !(osConfig.my.services.cadre.enable or false);
-    # goose drives Claude Code through its ACP adapter: same subscription, no
-    # API key, goose's extensions reach Claude as MCP servers. "current" is
-    # goose's sentinel for the agent's own model; without a model goose
-    # refuses to start a session.
-    goose.settings = {
-      active_provider = "claude-acp";
-      providers = {
-        claude-acp = {
-          enabled = true;
-          configured = true;
-          model = "current";
-        };
-        # The fleet mesh: the custom provider `cadre` comes from this module;
-        # `openai` stays configured against the same local node at :9337.
-        cadre = {
-          enabled = true;
-          configured = true;
-          model = "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M";
-        };
-        openai = {
-          enabled = true;
-          configured = true;
-          model = "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M";
-        };
-      };
-      OPENAI_HOST = "http://127.0.0.1:9337";
+    desktop = true;
+  };
+
+  # goose drives Claude Code through its ACP adapter: same subscription, no
+  # API key, goose's extensions reach Claude as MCP servers. "current" is
+  # goose's sentinel for the agent's own model; without one goose won't start.
+  services.cadre.goose.settings = {
+    active_provider = "claude-acp";
+    providers.claude-acp = {
+      enabled = true;
+      configured = true;
+      model = "current";
     };
   };
 

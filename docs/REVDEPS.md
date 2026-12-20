@@ -7,7 +7,7 @@
 Which hosts (and home-manager `user@host`s) load each module file, read from the evaluated module graph. Unlike `IMPORTS.md` this includes transitive imports. Grep a path to see who a change reaches. nix-on-droid hosts are not covered.
 
 **Hosts evaluated:** 9  
-**Files indexed:** 195
+**Files indexed:** 196
 
 ## Inputs → consumers
 
@@ -86,6 +86,7 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `hosts/orin-nano/services.nix` ← orin-nano
 - `modules/home-manager/ai-agents.nix` ← hm: martin@nixos-nvme
 - `modules/home-manager/android.nix` ← hm: martin@nixos-nvme
+- `modules/home-manager/cadre.nix` ← hm: martin@nixos-nvme
 - `modules/home-manager/default.nix` ← hm: martin@nixos-nvme
 - `modules/home-manager/dev.nix` ← hm: martin@nixos-nvme
 - `modules/home-manager/gnome.nix` ← hm: martin@mac-mini, martin@nixos-nvme

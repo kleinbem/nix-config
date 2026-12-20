@@ -7,6 +7,7 @@
     ./ai-agents.nix
     inputs.nix-presets.homeManagerModules.desktop
     inputs.cadre.homeManagerModules.default
+    ./cadre.nix
     ./security.nix
     ./vscode.nix
     ./nixvim.nix
