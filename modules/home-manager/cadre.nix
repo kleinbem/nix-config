@@ -32,7 +32,7 @@ in
       enable = true;
       desktop.enable = cfg.desktop;
       tools.enable = lib.mkDefault true;
-      backend = lib.mkDefault "mesh";
+      backend = lib.mkDefault (if hostNode then host.backend or "mesh" else "mesh");
       autoStart = lib.mkDefault false;
       # Where the host runs the node (my.services.cadre), use it and its GPU
       # build instead of a second, CPU-only node on the same port.
@@ -54,7 +54,12 @@ in
             inherit (cfg) model;
           };
         };
-        OPENAI_HOST = lib.mkDefault "http://127.0.0.1:9337";
+        OPENAI_HOST = lib.mkDefault (
+          if config.services.cadre.backend == "ollama" then
+            "http://127.0.0.1:11434"
+          else
+            "http://127.0.0.1:9337"
+        );
       };
     };
   };
