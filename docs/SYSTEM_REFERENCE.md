@@ -15,7 +15,7 @@
 - **nix-packages**: `302645cc`
 - **nix-hardware**: `c82949de`
 - **nix-presets**: `2ce7df60`
-- **nix-devshells**: `8cb3fef4`
+- **nix-devshells**: `4a1a7314`
 - **nix-gantry**: `74bf5c22`
 
 ## 🖥️ Managed Hosts
