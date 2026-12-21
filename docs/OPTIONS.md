@@ -6,8 +6,8 @@
 
 Use this index to find (1) where an option is declared and (2) which hosts / users / presets set it (any value, `enable = false` included). Before editing a module, grep this file for the namespace to see the blast radius.
 
-**Declarations indexed:** 90  
-**Consumer files scanned:** 52
+**Declarations indexed:** 91  
+**Consumer files scanned:** 50
 
 ---
 
@@ -82,6 +82,12 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 - **Configured in:** `host:nixos-nvme`
 
 ## `my.containers`
+
+### `my.containers.agent-team`
+
+- **Declared:** `nix-presets/containers/agent-team.nix:184`
+- **Sub-options:** `agents`, `authorizedKeys`, `autoStart`, `cpuLimit`, `enable`, `hostDataDir`, `ip`, `langfuse.enable`, `langfuse.host`, `langfuse.publicKey`, `langfuse.secretKey`, `litellmUrl`, `manager.humanInTheLoop`, `manager.llm`, `manager.process`, `memoryLimit`, `model`, `secretsFile`, `task.agent`, `task.description`, `task.expectedOutput`
+- **Configured in:** `host:nasbook`, `host:nixos-nvme`
 
 ### `my.containers.agent-zero`
 
@@ -169,14 +175,14 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 
 ### `my.containers.dashboard`
 
-- **Declared:** `nix-presets/containers/dashboard/options.nix:6`
-- **Sub-options:** `enable`, `hostBridgeIp`, `ip`, `memoryLimit`, `secretsFile`
+- **Declared:** `nix-presets/containers/dashboard/foyer/default.nix:23`
+- **Sub-options:** `configFile`, `feedDir`, `gatusUrl`
 - **Configured in:** `host:core-pi`, `preset:nix-presets/checks/dashboard-foyer.nix`
 
 ### `my.containers.dashboard`
 
-- **Declared:** `nix-presets/containers/dashboard/foyer/default.nix:23`
-- **Sub-options:** `configFile`, `feedDir`, `gatusUrl`
+- **Declared:** `nix-presets/containers/dashboard/options.nix:6`
+- **Sub-options:** `enable`, `hostBridgeIp`, `ip`, `memoryLimit`, `secretsFile`
 - **Configured in:** `host:core-pi`, `preset:nix-presets/checks/dashboard-foyer.nix`
 
 ### `my.containers.dev-db`
