@@ -57,6 +57,12 @@ team:
 add name:
     @./scripts/persona-scaffold.sh {{name}}
 
+# Steps: sops hash, kleinbem-secrets PR, nix-config lock bump PR (scripts/stalwart-passwd.sh).
+# New password for a Stalwart login, yours or a persona's.
+[group("Personas")]
+mailbox-passwd login="martin":
+    @./scripts/stalwart-passwd.sh {{login}}
+
 # SES isn't targeted while nix/infra/aws-ses.tf.disabled has no AWS creds;
 # see docs/STALWART.md.
 #
