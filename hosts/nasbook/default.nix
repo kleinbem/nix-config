@@ -217,6 +217,7 @@ in
         hostDataDir = "/var/lib/images/roundcube";
         inherit (myInventory.network.nodes.roundcube) domain;
         mailHost = myInventory.network.nodes.stalwart.ip;
+        mailDomain = "kleinbem.dev";
         # Stalwart's certificate is self-signed.
         # tracking: kleinbem/nix-config#1154
         verifyMailCert = false;

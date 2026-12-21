@@ -823,6 +823,7 @@ hosts:
       - roundcube.enable
       - roundcube.hostDataDir
       - roundcube.ip
+      - roundcube.mailDomain
       - roundcube.mailHost
       - roundcube.verifyMailCert
       - stalwart
