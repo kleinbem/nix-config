@@ -380,7 +380,7 @@ Use this index to find (1) where an option is declared and (2) which hosts / use
 ### `my.containers.roundcube`
 
 - **Declared:** `nix-presets/containers/roundcube.nix:16`
-- **Sub-options:** `domain`, `enable`, `hostDataDir`, `ip`, `mailHost`, `memoryLimit`, `verifyMailCert`
+- **Sub-options:** `domain`, `enable`, `hostDataDir`, `ip`, `mailDomain`, `mailHost`, `memoryLimit`, `verifyMailCert`
 - **Configured in:** `host:nasbook`
 
 ### `my.containers.stalwart`
