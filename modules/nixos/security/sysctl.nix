@@ -20,7 +20,7 @@ in
       "tipc"
       "pcspkr"
       "snd_pcsp"
-      # Mitigate CVE-2026-145930 (Dirty Wrap): prevent unprivileged autoloading of kTLS.
+      # Mitigate CVE-2026-145930 (Dirty Wrap): prevent unprivileged autoloading of kTLS (no-link: unused across fleet; mitigates CVE-2026-145930 on older/Jetson kernels).
       "tls"
     ];
 
