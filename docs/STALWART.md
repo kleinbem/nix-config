@@ -39,7 +39,7 @@ Personas: `just personas::add <persona>` stores the hash of the persona's `mailb
 
 ## Rotate a password
 
-Put the new hash under the same key, merge, and let nasbook deploy. The fallback admin works the same way with `stalwart_admin_password_hash`. Add a line to `kleinbem-secrets/ROTATIONS.md`.
+`just personas::mailbox-passwd [login]` does it end to end: hashes the new password into the same key, opens and waits for the kleinbem-secrets PR and the nix-config lock bump. Once nasbook has deployed, restart Stalwart (`sudo systemctl restart container@stalwart`); it reads the hash only at start. The fallback admin works the same way with `stalwart_admin_password_hash`. Add a line to `kleinbem-secrets/ROTATIONS.md`.
 
 ## Verify
 
