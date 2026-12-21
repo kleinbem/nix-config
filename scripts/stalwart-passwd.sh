@@ -27,7 +27,7 @@ META_ROOT="$(dirname "$NIX_CONFIG")"
 CONDUCTOR="$META_ROOT/nix"
 KEY="stalwart_mailbox_${LOGIN}_hash"
 YAML="nix/per-container/stalwart.yaml"
-WS="stalwart-passwd-${LOGIN}-$(date +%Y%m%d%H%M)"
+WS="stalwart-passwd-${LOGIN}-$(date +%Y%m%d%H%M%S)"
 BRANCH="chore/$WS"
 
 # The gh credential helper stops `jj git push` hanging on the oauth helper.
@@ -44,8 +44,8 @@ wait_merged() { # <repo> <pr>
   for _ in $(seq 1 120); do
     state="$(gh pr view -R "$1" "$2" --json state -q .state)"
     case $state in
-      MERGED) echo "✅ $1#$2 merged" && return 0 ;;
-      CLOSED) echo "❌ $1#$2 was closed" >&2 && return 1 ;;
+    MERGED) echo "✅ $1#$2 merged" && return 0 ;;
+    CLOSED) echo "❌ $1#$2 was closed" >&2 && return 1 ;;
     esac
     sleep 30
   done
@@ -66,7 +66,7 @@ gh auth status >/dev/null 2>&1 || {
 # --- password -----------------------------------------------------------------
 read -rsp "New password for '$LOGIN': " pw1 && echo
 read -rsp "Again: " pw2 && echo
-[[ -n $pw1 && $pw1 == "$pw2" ]] || {
+[[ -n ${pw1:-} && ${pw1:-} == "${pw2:-}" ]] || {
   echo "❌ empty or not matching" >&2
   exit 1
 }
@@ -96,7 +96,7 @@ wait_merged kleinbem/kleinbem-secrets "$SEC_PR"
 # --- nix-config lock bump -----------------------------------------------------
 CFG="$(new_ws nix-config)"
 cd "$CFG"
-NIX_CONFIG="access-tokens = github.com=$(gh auth token)" nix flake update kleinbem-secrets
+NIX_CONFIG="access-tokens = github.com=$(gh auth token)" nix flake update kleinbem-secrets --refresh
 jj diff --stat | grep -q flake.lock || {
   echo "❌ flake.lock unchanged; is kleinbem-secrets main updated?" >&2
   exit 1
