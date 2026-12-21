@@ -12,18 +12,20 @@ on:
   repository_dispatch:
     types: [lock-bump]
   schedule:
-    - cron: '0 3 * * *'  # daily at 03:00 UTC
+    - cron: '27 4 * * *'  # daily at 04:27 UTC (off :00 to avoid GitHub cron queue delays)
 
-# Dispatches arrive in bursts (several sibling merges in a row). Queue them:
-# GitHub keeps only the newest pending run, so a burst collapses into one
-# more run after the current one, and two runs never race on the lock branch.
+# Dispatches arrive in bursts (several sibling merges in a row). Keep the
+# fast sibling lock-bump lane separate from the nightly/manual nixpkgs lane so
+# sibling bumps can never cancel or overwrite a pending nixpkgs update.
 concurrency:
-  group: ${{ github.workflow }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'repository_dispatch' && 'lock-bump' || 'nixpkgs' }}
   cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
+    env:
+      LOCK_BRANCH: ${{ github.event_name == 'repository_dispatch' && 'update-flake-lock' || 'update-nixpkgs' }}
     permissions:
       contents: read
       actions: write  # re-queue this workflow when the lock PR moved
@@ -59,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           cd nix-config
-          head="$(gh pr list --head update-flake-lock --base main --state open \
+          head="$(gh pr list --head "$LOCK_BRANCH" --base main --state open \
             --json headRefOid --jq '.[0].headRefOid // empty')"
           if [ -n "$head" ]; then
             # A PR that changed flake.lock on main since the lock PR branched
@@ -278,7 +280,7 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           # Only for re-queueing this workflow (see below).
           DISPATCH_TOKEN: ${{ github.token }}
-          BRANCH_NAME: update-flake-lock
+          BRANCH_NAME: ${{ env.LOCK_BRANCH }}
           REPO: ${{ github.repository }}
           BASE_SHA: ${{ steps.lock-pr.outputs.head }}
         run: |
@@ -334,6 +336,8 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token }}
           working-directory: nix-config
+          branch: ${{ env.LOCK_BRANCH }}
           base-sha: ${{ steps.pr-base.outputs.sha }}
           reset-to: ${{ steps.pr-base.outputs.reset-to }}
+          title: "${{ github.event_name == 'repository_dispatch' && 'chore: update flake.lock' || 'chore: update nixpkgs & flake.lock' }}"
           body: Automated lockfile update. Check re-validates the new inputs on this PR; auto-merge is enabled and lands this once it's green.
