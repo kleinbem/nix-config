@@ -42,7 +42,11 @@ wait_merged() { # <repo> <pr>
   local state
   echo "⏳ waiting for $1#$2 to merge (Ctrl-C is safe; auto-merge stays armed)"
   for _ in $(seq 1 120); do
-    state="$(gh pr view -R "$1" "$2" --json state -q .state)"
+    # A transient API error retries on the next round instead of aborting.
+    state="$(gh pr view -R "$1" "$2" --json state -q .state)" || {
+      sleep 30
+      continue
+    }
     case $state in
     MERGED) echo "✅ $1#$2 merged" && return 0 ;;
     CLOSED) echo "❌ $1#$2 was closed" >&2 && return 1 ;;
