@@ -5,7 +5,7 @@ Primary consumer flake. Owns hosts, users, system modules, the inventory, and gr
 ## Before editing
 
 1. **`docs/INFRASTRUCTURE.yaml`** (or `~/Develop/github.com/kleinbem/INFRASTRUCTURE.yaml`) — **Primary Ground Truth**. The complete, evaluated, cross-repo AI manifest containing hosts, Disko storage, network subnets, container services, system modules, personas, and secrets. **Read this first** to get the full picture of the fleet.
-2. **`docs/OPTIONS.md`** — auto-generated index of every `my.*` option, its declaration site, and which hosts/users opt in. Grep this to see blast radius.
+2. **`docs/OPTIONS.md`** — evaluated index of every `my.*` (NixOS) and `modules.*` (home-manager) option by feature: declaration site, which files set it, and where it is enabled. Grep this to see blast radius. **`docs/surveyor-index.json`** has the same per option and per file, for `jq` and scripts.
 3. **`docs/IMPORTS.md`** — auto-generated per-host import map (modules, presets, hardware, users) plus reverse index. Use when editing a module that has no `my.*` options.
    **`docs/REVDEPS.md`** — evaluated module graph: every file each host and home-manager user loads, transitive imports included. Grep a path to see who a change reaches.
 4. **`docs/SYSTEM_REFERENCE.md`** — high-level human overview of nixpkgs revisions, managed hosts, active services.

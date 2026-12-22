@@ -7,7 +7,7 @@
 Which hosts (and home-manager `user@host`s) load each module file, read from the evaluated module graph. Unlike `IMPORTS.md` this includes transitive imports. Grep a path to see who a change reaches. nix-on-droid hosts are not covered.
 
 **Hosts evaluated:** 9  
-**Files indexed:** 196
+**Files indexed:** 198
 
 ## Inputs → consumers
 
@@ -165,6 +165,10 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `users/martin/home.nix` ← hm: martin@nixos-nvme
 - `users/martin/nixos.nix` ← mac-mini, nixos-nvme, orin-nano
 
+## `nix-detour-fleet/nix-detour`
+
+- `module.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
+
 ## `nix-devshells`
 
 - `modules/home-manager.nix` ← hm: martin@nixos-nvme
@@ -246,6 +250,10 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `mcp.nix` ← hm: martin@nixos-nvme
 - `nixosModules/backup-engine/default.nix` ← container-factory, container-factory-aarch64, core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `nixosModules/photo-frame/default.nix` ← nixos-nvme
+
+## `nix-presets/foyer`
+
+- `nix/attention-github/module.nix` ← core-pi
 
 ## `revue`
 

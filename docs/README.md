@@ -8,7 +8,8 @@
 |---|---|
 | [INFRASTRUCTURE.yaml](INFRASTRUCTURE.yaml) | Whole fleet in one file: hosts, storage, networks, containers, modules, personas, secrets. Read this first. |
 | [SYSTEM_REFERENCE.md](SYSTEM_REFERENCE.md) | Pinned revisions, hosts, enabled services per host. |
-| [OPTIONS.md](OPTIONS.md) | Every `my.*` option, where it's declared and who sets it. |
+| [OPTIONS.md](OPTIONS.md) | Every `my.*` and `modules.*` option by feature: where it's declared, who sets it, where it's enabled. |
+| [surveyor-index.json](surveyor-index.json) | The same per option and per file, for `jq` and scripts. |
 | [IMPORTS.md](IMPORTS.md) | Per-host import map and reverse index. |
 | [REVDEPS.md](REVDEPS.md) | Evaluated module graph: which hosts and home-manager users load each file. |
 
