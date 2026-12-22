@@ -2017,11 +2017,11 @@
         "nixpkgs-stable": "nixpkgs-stable_2"
       },
       "locked": {
-        "lastModified": 1797809043,
-        "narHash": "sha256-jf1MXzlEjKyJpYg1aAwQPy7Fhi/XxZ/uSn8GCX5ms40=",
+        "lastModified": 1797846392,
+        "narHash": "sha256-sDulZRdLNz4rvwlCydJKJ0NrVkB7gRxGmWDH8nZMZxQ=",
         "owner": "kleinbem-dev",
         "repo": "nix-detour",
-        "rev": "91383ebeef932a308d26a7b2d0a5b4e0c5c39ef7",
+        "rev": "5adaed32d88221ff0573d7c78824e2c8fa422225",
         "type": "github"
       },
       "original": {
@@ -2314,11 +2314,11 @@
         "treefmt-nix": "treefmt-nix_5"
       },
       "locked": {
-        "lastModified": 1797866270,
-        "narHash": "sha256-uHTv5/ylLwcSgQy4TgcLRdHySA/a1LJziOB/rKOLk2A=",
+        "lastModified": 1797930119,
+        "narHash": "sha256-2TscD/KJ4lAJl2fKDjbaYzPhBb42jMMxhTbu50Zut1k=",
         "owner": "kleinbem",
         "repo": "nix-packages",
-        "rev": "c025f34f2962d6dd693a3a4373023db7c82f1a64",
+        "rev": "36f1dac7a879f67e23d8010a3610ea11bc799e0d",
         "type": "github"
       },
       "original": {
@@ -2875,11 +2875,11 @@
     },
     "nixpkgs-stable_2": {
       "locked": {
-        "lastModified": 1797616968,
-        "narHash": "sha256-pv6XUMHcBT2kuCpkmNAsArwMfWVDijc7woXOC/LqjFI=",
+        "lastModified": 1797783218,
+        "narHash": "sha256-H5FnbjfEJTvkQucHt5CnEaFY4FJnNf8LvGdkVTjKRNI=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "048a61b1bf7f1d58f3103da0f7f4b2da8e5c261c",
+        "rev": "9412c2842aee838d1bcee360844529da829c1c21",
         "type": "github"
       },
       "original": {
