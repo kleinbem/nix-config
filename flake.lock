@@ -2377,11 +2377,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797919892,
-        "narHash": "sha256-pxHVT8uGmv3HN3SupzurdT5DqJwPyvOwT68GFG0eTdw=",
+        "lastModified": 1797923628,
+        "narHash": "sha256-k7k/2i1UUXBxUILWFgOndTc69md+tlA9vK3VuGS4bo8=",
         "owner": "kleinbem-dev",
         "repo": "nix-surveyor",
-        "rev": "ba5169fbf2ca3d876af58c4981583323842412fe",
+        "rev": "d1bae49adeedcd1df9097e4788674f1504ea932c",
         "type": "github"
       },
       "original": {
