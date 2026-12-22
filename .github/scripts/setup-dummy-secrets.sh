@@ -27,10 +27,16 @@ echo "caddy_acme_cloudflare_token: dummy" >"$out/nix/per-host/core-pi.yaml"
 echo "cloudflare_dyndns_token: dummy" >"$out/nix/per-host/mac-mini.yaml"
 # mac-mini's hindsight container asserts its API key, and nixos-nvme's MCP
 # client key is a policy clientSecret that must match a host.
+# nixos-nvme sets my.security.loginPinHashFile only when its PIN hash exists.
+# Without the key CI evaluates a login without the PIN, and the generated
+# docs (sync-docs runs on this tree) say nobody sets the option.
+echo "martin_login_pin_hash: dummy" >"$out/nix/per-host/nixos-nvme.yaml"
 mkdir -p "$out/nix/per-container"
 echo "hindsight_api_key: dummy" >"$out/nix/per-container/hindsight.yaml"
 
-for host in nixos-nvme core-pi hass-pi orin-nano; do
+# Every host that enables my.boot.clevis-initrd: mac-mini and nasbook gate it
+# on their JWE existing, so without one CI would evaluate them without it.
+for host in nixos-nvme core-pi hass-pi orin-nano mac-mini nasbook; do
   echo "ci-dummy-jwe-placeholder" >"$out/initrd/cryptroot_${host}.jwe"
 done
 
