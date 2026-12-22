@@ -77,8 +77,11 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           NIX_OVERRIDES: --override-input kleinbem-secrets /tmp/dummy-secrets
+          NIX_CONFIG: lazy-trees = false
         run: |
           cd nix-config
+          nix --version
+          nix config show | grep -i lazy || true
           ./.github/scripts/setup-dummy-secrets.sh
           ./scripts/sync-agent-context.sh
 
