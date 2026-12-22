@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Generates the ground-truth docs for AI assistants in docs/: OPTIONS.md,
-# IMPORTS.md and REVDEPS.md (nix-surveyor, configured in nix-surveyor.toml),
+# IMPORTS.md, REVDEPS.md and surveyor-index.json (nix-surveyor, configured in
+# nix-surveyor.toml),
 # SYSTEM_REFERENCE.md and INFRASTRUCTURE.yaml (generate-*.py here).
 # Paths resolve from the script's location. --no-ci skips the gh calls
 # (faster, but no CI Status section).
