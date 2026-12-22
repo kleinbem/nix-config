@@ -1,5 +1,6 @@
 # nix-surveyor (kleinbem-dev/nix-surveyor): docs/OPTIONS.md, IMPORTS.md,
-# REVDEPS.md, `just dev::impact` and `just dev::lint-conventions`.
+# REVDEPS.md, surveyor-index.json, `just dev::impact` and
+# `just dev::lint-conventions`.
 name = "nix-config"
 namespace = "my"
 module_dirs = ["modules/nixos", "modules/home-manager", "../nix-presets"]
