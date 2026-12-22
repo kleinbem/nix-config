@@ -1596,7 +1596,7 @@
         "nix-config/hosts/nixos-nvme/hardware-boot.nix": ["nixos-nvme"],
         "nix-config/hosts/orin-nano/services.nix": ["orin-nano"]
       },
-      "true_on": ["core-pi", "hass-pi", "nixos-nvme", "orin-nano"]
+      "true_on": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"]
     },
     "my.boot.clevis-initrd.fallbackMessage": {
       "type": "str",
@@ -8894,7 +8894,9 @@
       "type": "nullOr",
       "declared": ["nix-config/modules/nixos/security/smartcard.nix:48"],
       "modules": ["nix-config/modules/nixos/security/smartcard.nix"],
-      "set_by": {}
+      "set_by": {
+        "nix-config/hosts/nixos-nvme/secrets.nix": ["nixos-nvme"]
+      }
     },
     "my.security.sudo.unattendedDeploy": {
       "type": "bool",

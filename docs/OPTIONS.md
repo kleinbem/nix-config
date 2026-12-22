@@ -167,7 +167,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 - **Declared:** `nix-config/modules/nixos/clevis-initrd.nix:65`
 - **Sub-options:** `enable`, `fallbackMessage`, `hostIp`, `luksDevice`, `networkInterface`, `secretFile`
 - **Configured in:** `host:core-pi`, `host:hass-pi`, `host:mac-mini`, `host:nasbook`, `host:nixos-nvme`, `host:orin-nano`
-- **Enabled on:** core-pi, hass-pi, nixos-nvme, orin-nano
+- **Enabled on:** core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 
 ### `my.boot.initrd-fan`
 
