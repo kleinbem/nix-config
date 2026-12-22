@@ -300,6 +300,7 @@ sync-agent:
     set -uo pipefail
     echo "🤖 Syncing system context for Antigravity..."
     ./scripts/sync-agent-context.sh
+    generated=$?
     # jj diff briefly contends for the working-copy lock with other jj
     # activity (e.g. a jj-aware shell prompt polling status) — retry once
     # after a short wait before giving up, rather than treating one 30s
@@ -317,6 +318,10 @@ sync-agent:
     elif [ "$rc" -ne 0 ]; then
         echo "  📝 Reference docs updated — already in jj working copy (@)."
         echo "     Commit when convenient: jj describe -m 'docs: auto-update AI reference docs'"
+    fi
+    if [ "$generated" -ne 0 ]; then
+        echo "  ❌ A generator failed (see above): its document is stale."
+        exit "$generated"
     fi
 
 # Blast radius of changed files (nix-surveyor; config in nix-surveyor.toml).
