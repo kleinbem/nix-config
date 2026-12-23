@@ -400,10 +400,31 @@ orin-install-usb device="/dev/sdb":
     # Dry-run WITH the overrides so it evaluates the closure we actually build.
     pc_cache_preflight orin-nano 'l4t-.*|.*-tegra.*|.*-jetson.*|.*[Oo]rin.*' {{OVERRIDES}}
 
+    # One passphrase for disko, the Tang JWE and the clevis binding, so the
+    # initrd's JWE matches the new LUKS header.
+    read -r -s -p "🔑 New LUKS passphrase for $CRYPT: " PASSPHRASE; echo
+    read -r -s -p "🔑 Repeat it: " PASSPHRASE_AGAIN; echo
+    if [ -z "$PASSPHRASE" ] || [ "$PASSPHRASE" != "$PASSPHRASE_AGAIN" ]; then
+        echo "❌ Empty or mismatched passphrase."; exit 1
+    fi
+    unset PASSPHRASE_AGAIN
+    PASS_FILE="$(mktemp)"
+    chmod 600 "$PASS_FILE"
+    printf '%s' "$PASSPHRASE" > "$PASS_FILE"
+    cleanup_passfile() { shred -u "$PASS_FILE" 2>/dev/null || rm -f "$PASS_FILE"; }
+    trap cleanup_passfile EXIT
+
+    echo "🔑 Generating Tang JWE with the new passphrase..."
+    LUKS_PASSPHRASE="$PASSPHRASE" ./scripts/generate-jwe.sh orin-nano --new-passphrase
+    unset PASSPHRASE
+    # Tracked, so the git+file:// override in {{OVERRIDES}} sees it.
+    git -C "{{KLEINBEM_SECRETS}}" add initrd/cryptroot_orin-nano.jwe
+
     _run_disko() {
         sudo nix run github:nix-community/disko -- \
             --mode destroy,format,mount \
             --argstr device "$DEV" --arg secondDiskDevice null \
+            --argstr passwordFile "$PASS_FILE" \
             --root-mountpoint "$MNT" ./hosts/orin-nano/disko.nix
     }
 
@@ -467,7 +488,7 @@ orin-install-usb device="/dev/sdb":
     echo "📋 orin-nano age public key: ${AGE_PUB}"
     pc_sops_add_and_reencrypt "$AGE_PUB" orin-nano
 
-    pc_clevis_bind_tang "$CRYPT" "orin-nano"
+    pc_clevis_bind_tang "$CRYPT" "orin-nano" "$PASS_FILE"
 
     pc_teardown "$MNT" "$CRYPT" "$VG"
     echo ""
@@ -590,7 +611,7 @@ mac-mini-install-usb device:
     # git add makes it visible to the git+file:// override in {{OVERRIDES}}
     # (flakes only see tracked files); jj::save-all commits it later.
     echo "🔑 Generating Tang JWE with the new passphrase..."
-    LUKS_PASSPHRASE="$PASSPHRASE" ./scripts/generate-jwe.sh mac-mini
+    LUKS_PASSPHRASE="$PASSPHRASE" ./scripts/generate-jwe.sh mac-mini --new-passphrase
     git -C "{{KLEINBEM_SECRETS}}" add initrd/cryptroot_mac-mini.jwe
 
     echo "💽 Formatting via disko (non-interactive — passphrase generated above)..."
@@ -875,7 +896,7 @@ nasbook-install-usb device:
     # chose — my.boot.clevis-initrd.enable (hosts/nasbook/default.nix) is
     # gated on this file existing, so the build below needs to see it.
     echo "🔑 Generating Tang JWE with the new passphrase..."
-    LUKS_PASSPHRASE="$PASSPHRASE" ./scripts/generate-jwe.sh nasbook
+    LUKS_PASSPHRASE="$PASSPHRASE" ./scripts/generate-jwe.sh nasbook --new-passphrase
     git -C "{{KLEINBEM_SECRETS}}" add initrd/cryptroot_nasbook.jwe
 
     echo "💽 Formatting via disko (non-interactive — passphrase generated above)..."

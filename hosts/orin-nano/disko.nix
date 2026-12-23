@@ -1,6 +1,8 @@
 {
   device ? "/dev/sdc",
   secondDiskDevice ? "/dev/nvme1n1",
+  # Set by deployment::orin-install-usb; null keeps disko's interactive prompt.
+  passwordFile ? null,
   ...
 }:
 {
@@ -34,6 +36,7 @@
               content = {
                 type = "luks";
                 name = "orin_crypt";
+                inherit passwordFile;
                 settings = {
                   allowDiscards = true;
                   crypttabExtraOpts = [
