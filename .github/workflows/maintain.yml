@@ -137,39 +137,18 @@ jobs:
           # substitute the shared dummy stub (see .github/scripts/).
           ./nix-config/.github/scripts/setup-dummy-secrets.sh
           cd nix-config
-          # On a failure, evaluate once more with --show-trace into the log the
-          # report step below reads (the derivation chain down to the error).
-          eval_drv() {
-            echo "eval $1"
-            if ! nix eval "$1" --override-input kleinbem-secrets /tmp/dummy-secrets > /dev/null; then
-              echo "FAILED $1" > "$RUNNER_TEMP/eval.log"
-              nix eval "$1" --show-trace --override-input kleinbem-secrets /tmp/dummy-secrets \
-                >> "$RUNNER_TEMP/eval.log" 2>&1 || true
-              return 1
+          # GitHub's per-IP limit (HTTP 429) on a source tarball says nothing
+          # about the lock. Nix's own retries span seconds; wait minutes.
+          for attempt in 1 2 3; do
+            rm -f "$RUNNER_TEMP/eval.log"
+            rc=0
+            .github/scripts/validate-lock.sh 2>&1 | tee "$RUNNER_TEMP/validate.log" || rc=$?
+            [ "$rc" -eq 0 ] && exit 0
+            if [ "$attempt" -eq 3 ] || ! grep -qE 'error:.*HTTP error 429' "$RUNNER_TEMP/validate.log"; then
+              exit "$rc"
             fi
-          }
-          attr_names() {
-            nix eval "$1" --apply builtins.attrNames --json \
-              --override-input kleinbem-secrets /tmp/dummy-secrets | jq -r '.[]'
-          }
-          # Names go into a variable first: a failing command substitution in
-          # a `for` list doesn't trip -e and would leave nothing to validate.
-          for system in x86_64-linux aarch64-linux; do
-            checks=$(attr_names ".#checks.$system")
-            [ -n "$checks" ] || { echo "::error::no checks found for $system"; exit 1; }
-            for check in $checks; do
-              # host-phone (nix-on-droid) can never eval purely: upstream pins
-              # its cross-compiled proot-static as a raw /nix/store string,
-              # which types.package coerces via builtins.storePath — rejected
-              # in pure eval (nix-on-droid requires --impure + its cachix).
-              [ "$check" = "host-phone" ] && continue
-              eval_drv ".#checks.$system.\"$check\".drvPath"
-            done
-          done
-          shells=$(attr_names ".#devShells.x86_64-linux")
-          [ -n "$shells" ] || { echo "::error::no devShells found"; exit 1; }
-          for shell in $shells; do
-            eval_drv ".#devShells.x86_64-linux.\"$shell\".drvPath"
+            echo "::warning::GitHub rate-limited a download (HTTP 429), validating again in 5 minutes"
+            sleep 300
           done
 
       # A stale hash only shows when the fetch is built (no Attic here, so
