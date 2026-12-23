@@ -158,6 +158,7 @@ in
         gnome-characters # Replaced by smile
         totem # Replaced by showtime
         gnome-music # Replaced by amberol
+        gnome-system-monitor # Replaced by mission-center
       ];
 
       environment.systemPackages = with pkgs; [
@@ -204,7 +205,6 @@ in
         snapshot # Camera
         baobab # Disk Usage
         gnome-disk-utility
-        gnome-system-monitor
         gnome-calculator
         gnome-calendar
         gnome-weather
