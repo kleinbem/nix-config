@@ -14,7 +14,7 @@ nix flake archive --json --override-input kleinbem-secrets /tmp/dummy-secrets . 
 # Best-effort: the committed lock's sources matter most and must still be pushed.
 read -ra overrides <<<"${NIX_OVERRIDES:-}"
 if [ "${#overrides[@]}" -gt 0 ] &&
-  ! nix flake archive --json "${overrides[@]}" . | list >>"$out.tmp"; then
+  ! nix flake archive --json "${overrides[@]}" --override-input kleinbem-secrets /tmp/dummy-secrets . | list >>"$out.tmp"; then
   echo "::warning::flake archive with sibling main overrides failed; pushing the committed lock's sources only"
 fi
 sort -u "$out.tmp" >"$out"

@@ -19,27 +19,27 @@ attr_names() {
     --override-input kleinbem-secrets /tmp/dummy-secrets | jq -r '.[]'
 }
 # Names go into a variable first: a failing command substitution in
-# a `for` list doesn't trip -e and would leave nothing to validate.
+# a loop doesn't trip -e and would leave nothing to validate.
 for system in x86_64-linux aarch64-linux; do
   checks=$(attr_names ".#checks.$system")
   [ -n "$checks" ] || {
     echo "::error::no checks found for $system"
     exit 1
   }
-  for check in $checks; do
+  while IFS= read -r check; do
     # host-phone (nix-on-droid) can never eval purely: upstream pins
     # its cross-compiled proot-static as a raw /nix/store string,
     # which types.package coerces via builtins.storePath — rejected
     # in pure eval (nix-on-droid requires --impure + its cachix).
     [ "$check" = "host-phone" ] && continue
     eval_drv ".#checks.$system.\"$check\".drvPath"
-  done
+  done <<<"$checks"
 done
 shells=$(attr_names ".#devShells.x86_64-linux")
 [ -n "$shells" ] || {
   echo "::error::no devShells found"
   exit 1
 }
-for shell in $shells; do
+while IFS= read -r shell; do
   eval_drv ".#devShells.x86_64-linux.\"$shell\".drvPath"
-done
+done <<<"$shells"
