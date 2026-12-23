@@ -144,15 +144,28 @@ in
           };
 
           script = ''
-            # Wait a moment for the daemon to fully settle
-            sleep 2
-            STATUS=$(${lib.getExe config.services.netbird.package} status 2>&1 || true)
+            NETBIRD=${lib.getExe config.services.netbird.package}
+            # The daemon socket comes up after netbird.service is active. Wait
+            # until status answers, or reports NeedsLogin, instead of guessing.
+            READY=0
+            for _ in $(seq 60); do
+              if STATUS=$("$NETBIRD" status 2>&1) || echo "$STATUS" | grep -iq "NeedsLogin"; then
+                READY=1
+                break
+              fi
+              sleep 1
+            done
+            if [ "$READY" -ne 1 ]; then
+              echo "NetBird daemon not ready after 60 s: $STATUS" >&2
+              exit 1
+            fi
             if echo "$STATUS" | grep -iq "NeedsLogin"; then
               echo "NetBird needs login. Attempting to join with setup key..."
               KEY_PATH="${config.sops.secrets.netbird_setup_key.path}"
               if [ -f "$KEY_PATH" ]; then
-                if ! ${lib.getExe config.services.netbird.package} up --setup-key "$(cat "$KEY_PATH")"${sshServerFlag}; then
-                  echo "Warning: Failed to authenticate NetBird daemon. You may need to manually log in."
+                if ! "$NETBIRD" up --setup-key "$(cat "$KEY_PATH")"${sshServerFlag}; then
+                  echo "Failed to join NetBird with the setup key; log in by hand." >&2
+                  exit 1
                 fi
               else
                 echo "Error: Setup key file not found at $KEY_PATH"
