@@ -404,6 +404,7 @@ in
     ];
   };
   users.groups = {
+    audit = { };
     security-audit = { };
   };
 }
