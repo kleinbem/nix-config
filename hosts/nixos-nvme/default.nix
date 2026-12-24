@@ -99,6 +99,8 @@
       freerdp
       remmina
 
+      file-roller # Archive manager backend for thunar-archive-plugin
+
       inputs.strata.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
