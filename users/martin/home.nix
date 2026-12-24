@@ -105,6 +105,7 @@ in
       pkgs.dissent # Native GTK4 Discord client (text chat)
       pkgs.discordo # Lightweight terminal (TUI) Discord client
       pkgs.libpst # Outlook PST file utilities (readpst)
+      pkgs.t3code # T3 Code desktop GUI for coding agents
     ];
 
     # Personal System Control Center — `os <ns>::<recipe>`. The `os`
