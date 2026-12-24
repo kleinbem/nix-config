@@ -74,13 +74,11 @@ while IFS= read -r -d '' f; do
     continue
   fi
 
-  resp=$(curl -fsS "${auth[@]}" \
-    -F "file=@${f}" \
-    -F "addToWorkspaces=${WORKSPACE_SLUG}" \
-    "${BASE_URL}/api/v1/document/upload/${FOLDER}") || {
+  upload=(-F "file=@${f}" -F "addToWorkspaces=${WORKSPACE_SLUG}")
+  if ! resp=$(curl -fsS "${auth[@]}" "${upload[@]}" "${BASE_URL}/api/v1/document/upload/${FOLDER}"); then
     echo "anythingllm-vault-sync: upload request failed for $rel" >&2
     continue
-  }
+  fi
 
   loc=$(jq -r '.documents[0].location // empty' <<<"$resp")
   if [ -z "$loc" ]; then
