@@ -138,31 +138,62 @@ deploy-orin:
 
 [group("Provisioning")]
 [confirm("💿 Re-install full orin-nano config onto the bootstrapped Orin? Builds natively on the device (no cross-compilation). This reformats the SSD.")]
-[doc("Requires bootstrap running and SSH key working. Builds aarch64 closure on the Orin itself, reformats disk with full LUKS+LVM+impermanence layout. LUKS passphrase is prompted interactively.")]
+[doc("Requires bootstrap running and SSH key working. Builds aarch64 closure on the Orin itself, reformats disk with full LUKS+LVM+impermanence layout. LUKS passphrase is prompted interactively. Verifies SSH host key in ~/.ssh/known_hosts before nixos-anywhere uploads keys.")]
 orin-promote host="root@orin-nano-bootstrap.local" frigate_key="" keys_dir="":
-    @echo "🔨 Building and installing full orin-nano config (native aarch64 build on the Orin)..."
-    @echo "   LUKS passphrase will be prompted interactively."
+    #!/usr/bin/env bash
+    set -euo pipefail
+    HOST="{{host}}"
+    FRIGATE_KEY="{{frigate_key}}"
+    KEYS_DIR="{{keys_dir}}"
+    HOST_ONLY="${HOST#*@}"
+
+    # nixos-anywhere runs SSH with StrictHostKeyChecking=no; verify the
+    # installer's host key before handing over frigate.key / host keys.
+    if ! ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=yes "$HOST" true; then
+        echo "❌ SSH host key verification failed for $HOST (or host unreachable)." >&2
+        echo "   nixos-anywhere disables StrictHostKeyChecking before uploading keys." >&2
+        echo "   Compare the Orin console key against: ssh-keyscan $HOST_ONLY | ssh-keygen -lf -" >&2
+        echo "   Once verified, add it to ~/.ssh/known_hosts and retry." >&2
+        exit 1
+    fi
+
+    echo "🔨 Building and installing full orin-nano config (native aarch64 build on the Orin)..."
+    echo "   LUKS passphrase will be prompted interactively."
     # disko formats the Frigate SSD with this keyfile, so the installer needs it
     # before disko runs (the backed-up key, or a new one for a fresh SSD).
     # keys_dir is copied into the new root before install: the initrd host key
     # must exist when the bootloader is built (hosts/orin-nano/README.md).
+    extra_args=()
+    [ -n "$FRIGATE_KEY" ] && extra_args+=(--disk-encryption-keys /nix/persist/etc/crypt/frigate.key "$FRIGATE_KEY")
+    [ -n "$KEYS_DIR" ] && extra_args+=(--extra-files "$KEYS_DIR")
     nix run github:nix-community/nixos-anywhere -- \
         --flake .#orin-nano \
         --build-on-remote \
-        {{ if frigate_key != "" { "--disk-encryption-keys /nix/persist/etc/crypt/frigate.key " + quote(frigate_key) } else { "" } }} \
-        {{ if keys_dir != "" { "--extra-files " + quote(keys_dir) } else { "" } }} \
+        "${extra_args[@]}" \
         --phases kexec,disko,install,reboot \
-        {{host}}
+        "$HOST"
 
 [group("Provisioning")]
 [confirm("💿 Install full orin-nano config skipping kexec? Use this when kexec fails (e.g. Jetson). Target must be reachable and disk not in active use.")]
 orin-promote-nokexec host="root@orin-nano-bootstrap.local":
-    @echo "🔨 Building and installing full orin-nano config (no kexec — skips RAM boot)..."
+    #!/usr/bin/env bash
+    set -euo pipefail
+    HOST="{{host}}"
+    HOST_ONLY="${HOST#*@}"
+
+    if ! ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=yes "$HOST" true; then
+        echo "❌ SSH host key verification failed for $HOST (or host unreachable)." >&2
+        echo "   Compare the Orin console key against: ssh-keyscan $HOST_ONLY | ssh-keygen -lf -" >&2
+        echo "   Once verified, add it to ~/.ssh/known_hosts and retry." >&2
+        exit 1
+    fi
+
+    echo "🔨 Building and installing full orin-nano config (no kexec — skips RAM boot)..."
     nix run github:nix-community/nixos-anywhere -- \
         --flake .#orin-nano \
         --build-on-remote \
         --phases disko,install,reboot \
-        {{host}}
+        "$HOST"
 
 [group("Fleet")]
 deploy-edge:
@@ -385,7 +416,8 @@ orin-install-bootstrap device="/dev/sdb":
     echo "✅ Bootstrap done! Plug the SSD into the Orin, boot it, then run: just deployment::orin-promote"
 
 [group("Provisioning")]
-[confirm("💿 WIPE the USB SSD and install NixOS for Orin Nano? This is destructive.")]
+[confirm("💿 WIPE the USB SSD and install NixOS for Orin Nano? This is destructive. A random LUKS passphrase will be generated and printed at the end for you to save.")]
+[doc("Wipes the USB SSD, generates a random LUKS passphrase + Tang JWE, formats with disko, provisions host keys + sops, builds and installs the closure + initrd secrets, and binds LUKS to Tang.")]
 orin-install-usb device="/dev/sdb":
     #!/usr/bin/env bash
     set -euo pipefail
@@ -400,16 +432,40 @@ orin-install-usb device="/dev/sdb":
     # Dry-run WITH the overrides so it evaluates the closure we actually build.
     pc_cache_preflight orin-nano 'l4t-.*|.*-tegra.*|.*-jetson.*|.*[Oo]rin.*' {{OVERRIDES}}
 
+    # Random 14-char alnum fallback passphrase; Tang (below) is the real unlock.
+    # Not stored anywhere: save it from the printed output. See
+    # mac-mini-install-usb for why this avoids `tr | head -c`.
+    RAW_ENTROPY="$(head -c 256 /dev/urandom | tr -dc 'A-Za-z0-9')"
+    if [ "${#RAW_ENTROPY}" -lt 14 ]; then
+        echo "❌ Only got ${#RAW_ENTROPY} alnum chars from 256 random bytes (need 14) — vanishingly unlikely, just retry."
+        exit 1
+    fi
+    PASSPHRASE="${RAW_ENTROPY:0:14}"
+    PASS_FILE="$(mktemp)"
+    chmod 600 "$PASS_FILE"
+    printf '%s' "$PASSPHRASE" > "$PASS_FILE"
+    cleanup_passfile() { shred -u "$PASS_FILE" 2>/dev/null || rm -f "$PASS_FILE"; }
+    trap cleanup_passfile EXIT
+
     _run_disko() {
         sudo nix run github:nix-community/disko -- \
             --mode destroy,format,mount \
             --argstr device "$DEV" --arg secondDiskDevice null \
+            --argstr passwordFile "$PASS_FILE" \
             --root-mountpoint "$MNT" ./hosts/orin-nano/disko.nix
     }
 
     echo "🔍 Ensuring clean state before install..."
     pc_cleanup "$MNT" "$DEV" "$CRYPT" "$VG"
     pc_wipe "$DEV" 1200
+
+    # Generate the Tang JWE BEFORE formatting/building, using the passphrase we
+    # just chose — otherwise the initrd embeds a stale cryptroot_orin-nano.jwe
+    # and unattended Tang unlock fails on first boot. git add makes it visible
+    # to the git+file:// override in {{OVERRIDES}}.
+    echo "🔑 Generating Tang JWE with the new passphrase..."
+    LUKS_PASSPHRASE="$PASSPHRASE" ./scripts/generate-jwe.sh orin-nano
+    git -C "{{KLEINBEM_SECRETS}}" add initrd/cryptroot_orin-nano.jwe
 
     # disko can fail on USB-NVMe enclosures two recoverable ways: (1) a 0-sector
     # dm-crypt when the --persistent luksOpen writeback races UAS re-enumeration;
@@ -433,6 +489,13 @@ orin-install-usb device="/dev/sdb":
 
     # Guard: /mnt/orin/boot MUST be the target's ESP, not the workstation's.
     pc_assert_esp_on_target "$MNT" "$DEV"
+
+    # Host identity + age key BEFORE the build so the installed closure embeds
+    # the re-encrypted secrets and the new JWE in one pass.
+    AGE_PUB="$(pc_host_identity "$MNT" orin-nano)"
+    echo "📋 orin-nano age public key: ${AGE_PUB}"
+    pc_sops_add_and_reencrypt "$AGE_PUB" orin-nano
+    git -C "{{KLEINBEM_SECRETS}}" add -u
 
     SYSTEM="$(pc_build_toplevel orin-nano {{OVERRIDES}})"
     [ -n "$SYSTEM" ] && [ -e "$SYSTEM" ] || { echo "❌ orin-nano closure build failed."; exit 1; }
@@ -463,21 +526,20 @@ orin-install-usb device="/dev/sdb":
     sudo cp "${ENTRY}" "${ESP}/loader/entries/nixos-1.conf"; rm "${ENTRY}"
     rm -f /tmp/orin-nano-system
 
-    AGE_PUB="$(pc_host_identity "$MNT" orin-nano)"
-    echo "📋 orin-nano age public key: ${AGE_PUB}"
-    pc_sops_add_and_reencrypt "$AGE_PUB" orin-nano
-
-    pc_clevis_bind_tang "$CRYPT" "orin-nano"
+    pc_clevis_bind_tang "$CRYPT" "orin-nano" "$PASS_FILE"
 
     pc_teardown "$MNT" "$CRYPT" "$VG"
     echo ""
     echo "✅ Orin Nano SSD installation complete!"
-    echo "   1. Commit secrets + config:  just jj::save-all 'feat: orin-nano install'"
-    echo "   2. Plug SSD into the Jetson, connect ethernet, and boot"
-    echo "   3. Load the re-encrypted secrets onto the running host:"
-    echo "        just deployment::deploy-orin   (colmena apply — the installed"
-    echo "        closure predates the sops re-encryption, so its runtime secrets"
-    echo "        won't decrypt until this first deploy rebuilds against them)"
+    echo "   1. Commit secrets + config:  just jj::save-all 'feat: orin-nano install' orin-nano kleinbem-secrets"
+    echo "   2. Update the flake lock:    nix flake update kleinbem-secrets (from nix-config) and commit"
+    echo "   3. Plug SSD into the Jetson, connect ethernet, and boot"
+    echo ""
+    echo "🔑 LUKS passphrase for orin-nano (save to Bitwarden now, then close this"
+    echo "   terminal — it is NOT stored anywhere by this script):"
+    echo ""
+    echo "   ${PASSPHRASE}"
+    echo ""
 
 [group("Provisioning")]
 [confirm("🔄 Re-install orin-nano config to an ALREADY-PROVISIONED SSD in the USB reader (NO wipe)? Mounts the existing LUKS/LVM, rebuilds, and refreshes the closure + bootloader.")]
