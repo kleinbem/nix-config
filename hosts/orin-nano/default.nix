@@ -101,8 +101,6 @@ in
   nixpkgs = {
     hostPlatform = "aarch64-linux";
     config = {
-      allowUnfree = true;
-      allowUnfreePredicate = _: true;
       allowUnsupportedSystem = true;
     };
     overlays = [
