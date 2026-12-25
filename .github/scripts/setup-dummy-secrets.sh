@@ -33,6 +33,9 @@ echo "cloudflare_dyndns_token: dummy" >"$out/nix/per-host/mac-mini.yaml"
 echo "martin_login_pin_hash: dummy" >"$out/nix/per-host/nixos-nvme.yaml"
 mkdir -p "$out/nix/per-container"
 echo "hindsight_api_key: dummy" >"$out/nix/per-container/hindsight.yaml"
+# mac-mini gates openwebui.env (open-webui.secretsFile) on this key; carry it
+# so CI matches container-factory and container-parity-mac-mini passes.
+echo "open_webui_oauth_client_secret: dummy" >"$out/nix/per-container/open-webui.yaml"
 
 # Every host that enables my.boot.clevis-initrd: mac-mini and nasbook gate it
 # on their JWE existing, so without one CI would evaluate them without it.

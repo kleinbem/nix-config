@@ -31,6 +31,7 @@ let
       ip = "${myInventory.network.nodes.attic.ip}/24"; # core-pi
       hostDataDir = dataDir "attic";
       secretsFile = "/run/secrets/factory-dummy";
+      autoReap.enable = true;
       # Baked into the closure (the container applies it to the cache on
       # start), so it is set here, not on core-pi.
       inherit (import ../../modules/nixos/keys.nix) upstreamCacheKeyNames;
@@ -50,7 +51,7 @@ let
       ip = "${myInventory.network.nodes.open-webui.ip}/24"; # mac-mini
       hostDataDir = dataDir "open-webui";
       secretsFile = "/run/secrets/factory-dummy";
-      openaiUrl = "http://${myInventory.hosts.orin-nano.ip}:11434/v1";
+      openaiUrl = "http://${myInventory.hosts.orin-nano.ip}:9337/v1";
       oidc.enable = true;
     };
     qdrant = {
@@ -174,7 +175,9 @@ let
     hermes = {
       ip = "${myInventory.network.nodes.hermes.ip}/24"; # mac-mini
       hostDataDir = dataDir "hermes";
+      ollamaUrl = "https://litellm.internal/v1";
       secretsFile = "/run/secrets/factory-dummy";
+      discord.enable = true;
       # A host-side nftables table, not part of the closure; the factory
       # has no nftables and never boots (nix-presets asserts it).
       egress.restrictLan = false;
