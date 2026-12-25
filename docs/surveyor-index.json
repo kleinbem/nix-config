@@ -2157,9 +2157,10 @@
       "declared": ["nix-presets/containers/attic.nix:42"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.attic"],
       "set_by": {
+        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
         "nix-config/hosts/core-pi/default.nix": ["core-pi"]
       },
-      "true_on": ["core-pi"]
+      "true_on": ["container-factory", "container-factory-aarch64", "core-pi"]
     },
     "my.containers.attic.autoReap.schedule": {
       "type": "str",
@@ -4542,9 +4543,10 @@
       "declared": ["nix-presets/containers/hermes.nix:41"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.hermes"],
       "set_by": {
+        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"]
       },
-      "true_on": ["mac-mini"]
+      "true_on": ["container-factory", "container-factory-aarch64", "mac-mini"]
     },
     "my.containers.hermes.egress.lanAllowlist": {
       "type": "listOf",
@@ -4602,6 +4604,7 @@
       "declared": ["nix-presets/containers/hermes.nix:22"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.hermes"],
       "set_by": {
+        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"]
       }
     },
@@ -5727,6 +5730,7 @@
       "declared": ["nix-presets/containers/monitoring.nix:20"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {
+        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"]
       }
     },
@@ -5790,6 +5794,7 @@
       "declared": ["nix-presets/containers/monitoring.nix:30"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {
+        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"],
         "nix-config/hosts/nasbook/default.nix": ["nasbook"],
         "nix-config/hosts/nixos-nvme/ai.nix": ["nixos-nvme"],
