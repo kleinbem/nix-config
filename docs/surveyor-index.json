@@ -5686,7 +5686,7 @@
     },
     "my.containers.monitoring.githubMetrics.configFile": {
       "type": "nullOr",
-      "declared": ["nix-presets/containers/monitoring.nix:57"],
+      "declared": ["nix-presets/containers/monitoring.nix:56"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {
         "nix-config/hosts/nixos-nvme/containers.nix": ["nixos-nvme"]
@@ -5694,7 +5694,7 @@
     },
     "my.containers.monitoring.githubMetrics.enable": {
       "type": "bool",
-      "declared": ["nix-presets/containers/monitoring.nix:51"],
+      "declared": ["nix-presets/containers/monitoring.nix:50"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"],
@@ -5704,13 +5704,13 @@
     },
     "my.containers.monitoring.githubMetrics.port": {
       "type": "unsignedInt16",
-      "declared": ["nix-presets/containers/monitoring.nix:62"],
+      "declared": ["nix-presets/containers/monitoring.nix:61"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {}
     },
     "my.containers.monitoring.githubMetrics.repos": {
       "type": "listOf",
-      "declared": ["nix-presets/containers/monitoring.nix:52"],
+      "declared": ["nix-presets/containers/monitoring.nix:51"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {
         "nix-config/hosts/nixos-nvme/containers.nix": ["nixos-nvme"]
@@ -5718,7 +5718,7 @@
     },
     "my.containers.monitoring.githubMetrics.scrapeInterval": {
       "type": "str",
-      "declared": ["nix-presets/containers/monitoring.nix:66"],
+      "declared": ["nix-presets/containers/monitoring.nix:65"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {}
     },
@@ -5732,13 +5732,13 @@
     },
     "my.containers.monitoring.grafanaOidc.clientId": {
       "type": "str",
-      "declared": ["nix-presets/containers/monitoring.nix:73"],
+      "declared": ["nix-presets/containers/monitoring.nix:72"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {}
     },
     "my.containers.monitoring.grafanaOidc.clientSecretFile": {
       "type": "nullOr",
-      "declared": ["nix-presets/containers/monitoring.nix:77"],
+      "declared": ["nix-presets/containers/monitoring.nix:76"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {
         "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
@@ -5747,7 +5747,7 @@
     },
     "my.containers.monitoring.grafanaOidc.enable": {
       "type": "bool",
-      "declared": ["nix-presets/containers/monitoring.nix:72"],
+      "declared": ["nix-presets/containers/monitoring.nix:71"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {
         "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
@@ -5781,13 +5781,13 @@
     },
     "my.containers.monitoring.lokiUrl": {
       "type": "str",
-      "declared": ["nix-presets/containers/monitoring.nix:45"],
+      "declared": ["nix-presets/containers/monitoring.nix:44"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {}
     },
     "my.containers.monitoring.nodeTargets": {
       "type": "listOf",
-      "declared": ["nix-presets/containers/monitoring.nix:30"],
+      "declared": ["nix-presets/containers/monitoring.nix:29"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"],
@@ -5798,7 +5798,7 @@
     },
     "my.containers.monitoring.ntfy.authConfigFile": {
       "type": "nullOr",
-      "declared": ["nix-presets/containers/monitoring.nix:110"],
+      "declared": ["nix-presets/containers/monitoring.nix:109"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"]
@@ -5806,26 +5806,26 @@
     },
     "my.containers.monitoring.ntfy.enable": {
       "type": "bool",
-      "declared": ["nix-presets/containers/monitoring.nix:90"],
+      "declared": ["nix-presets/containers/monitoring.nix:89"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {},
       "true_on": ["container-factory", "container-factory-aarch64", "mac-mini", "nasbook", "nixos-nvme"]
     },
     "my.containers.monitoring.ntfy.topic": {
       "type": "str",
-      "declared": ["nix-presets/containers/monitoring.nix:100"],
+      "declared": ["nix-presets/containers/monitoring.nix:99"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {}
     },
     "my.containers.monitoring.ntfy.url": {
       "type": "str",
-      "declared": ["nix-presets/containers/monitoring.nix:95"],
+      "declared": ["nix-presets/containers/monitoring.nix:94"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {}
     },
     "my.containers.monitoring.ollamaTargets": {
       "type": "listOf",
-      "declared": ["nix-presets/containers/monitoring.nix:40"],
+      "declared": ["nix-presets/containers/monitoring.nix:39"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {
         "nix-config/hosts/nixos-nvme/ai.nix": ["nixos-nvme"]
@@ -5833,7 +5833,7 @@
     },
     "my.containers.monitoring.vllmTargets": {
       "type": "listOf",
-      "declared": ["nix-presets/containers/monitoring.nix:35"],
+      "declared": ["nix-presets/containers/monitoring.nix:34"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {}
     },
