@@ -2049,11 +2049,11 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1798188021,
-        "narHash": "sha256-gmJHm37BPJ2bBKMCkjaWcyT+u3SS5+1kq4sRsANeBvc=",
+        "lastModified": 1798199657,
+        "narHash": "sha256-1QZmbTDhDU8wK3VrLlw30gmzurHpTq4XoKApPyn1MZ4=",
         "owner": "kleinbem",
         "repo": "nix-devshells",
-        "rev": "b6f67876684997c1e20b9187a8c816cb8950c387",
+        "rev": "a85a7bafe6a7ce50748da293e5335aa5b7ca4478",
         "type": "github"
       },
       "original": {
