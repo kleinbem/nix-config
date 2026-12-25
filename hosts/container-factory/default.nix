@@ -31,6 +31,7 @@ let
       ip = "${myInventory.network.nodes.attic.ip}/24"; # core-pi
       hostDataDir = dataDir "attic";
       secretsFile = "/run/secrets/factory-dummy";
+      autoReap.enable = true;
       # Baked into the closure (the container applies it to the cache on
       # start), so it is set here, not on core-pi.
       inherit (import ../../modules/nixos/keys.nix) upstreamCacheKeyNames;
@@ -50,7 +51,7 @@ let
       ip = "${myInventory.network.nodes.open-webui.ip}/24"; # mac-mini
       hostDataDir = dataDir "open-webui";
       secretsFile = "/run/secrets/factory-dummy";
-      openaiUrl = "http://${myInventory.hosts.orin-nano.ip}:11434/v1";
+      openaiUrl = "http://${myInventory.hosts.orin-nano.ip}:9337/v1";
       oidc.enable = true;
     };
     qdrant = {
@@ -137,6 +138,15 @@ let
     monitoring = {
       ip = "${myInventory.network.nodes.monitoring.ip}/24"; # mac-mini
       hostDataDir = dataDir "monitoring";
+      nodeTargets = [
+        myInventory.hosts.nixos-nvme.ip
+        myInventory.hosts.core-gateway.ip
+        myInventory.hosts.ap-upstairs.ip
+        myInventory.hosts.core-pi.ip
+        myInventory.hosts.hass-pi.ip
+        "10.85.50.1"
+      ];
+      grafanaEnvFile = "/run/secrets/factory-dummy";
       # Non-null so the cached closure includes the auth.generic_oauth block.
       grafanaOidc = {
         enable = true;
@@ -174,7 +184,9 @@ let
     hermes = {
       ip = "${myInventory.network.nodes.hermes.ip}/24"; # mac-mini
       hostDataDir = dataDir "hermes";
+      ollamaUrl = "https://litellm.internal/v1";
       secretsFile = "/run/secrets/factory-dummy";
+      discord.enable = true;
       # A host-side nftables table, not part of the closure; the factory
       # has no nftables and never boots (nix-presets asserts it).
       egress.restrictLan = false;
