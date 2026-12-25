@@ -138,15 +138,6 @@ let
     monitoring = {
       ip = "${myInventory.network.nodes.monitoring.ip}/24"; # mac-mini
       hostDataDir = dataDir "monitoring";
-      nodeTargets = [
-        myInventory.hosts.nixos-nvme.ip
-        myInventory.hosts.core-gateway.ip
-        myInventory.hosts.ap-upstairs.ip
-        myInventory.hosts.core-pi.ip
-        myInventory.hosts.hass-pi.ip
-        "10.85.50.1"
-      ];
-      grafanaEnvFile = "/run/secrets/factory-dummy";
       # Non-null so the cached closure includes the auth.generic_oauth block.
       grafanaOidc = {
         enable = true;

@@ -5,6 +5,7 @@
   "core-pi/attic"
   "core-pi/dashboard-foyer"
   "core-pi/gatus"
+  "mac-mini/monitoring"
   "nixos-nvme/backup"
   "nixos-nvme/buzz"
   "orin-nano/frigate"
