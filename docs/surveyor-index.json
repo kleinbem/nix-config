@@ -5730,7 +5730,6 @@
       "declared": ["nix-presets/containers/monitoring.nix:20"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {
-        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"]
       }
     },
@@ -5794,7 +5793,6 @@
       "declared": ["nix-presets/containers/monitoring.nix:30"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring"],
       "set_by": {
-        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"],
         "nix-config/hosts/nasbook/default.nix": ["nasbook"],
         "nix-config/hosts/nixos-nvme/ai.nix": ["nixos-nvme"],
