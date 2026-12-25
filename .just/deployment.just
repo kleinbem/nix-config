@@ -1225,7 +1225,7 @@ router-provision:
 
 
 [group("Provisioning")]
-[doc("Re-bind the LUKS volume on an installed core-pi SSD to the Tang cluster.")]
+[doc("Re-bind the LUKS volume on an installed core-pi SSD to the Tang cluster and refresh its initrd JWE.")]
 core-rebind-tang device="/dev/sdf":
     #!/usr/bin/env bash
     set -euo pipefail
@@ -1260,4 +1260,6 @@ core-rebind-tang device="/dev/sdf":
     sudo umount -l /mnt/core-pi/nix/persist 2>/dev/null || true
     sudo umount -l /mnt/core-pi/nix 2>/dev/null || true
     sudo cryptsetup close core_crypt || true
+    echo "🔑 Refreshing initrd Tang JWE (kleinbem-secrets/initrd/cryptroot_core-pi.jwe)..."
+    ./scripts/generate-jwe.sh core-pi
     echo "✅ Tang Cluster Re-binding complete."
