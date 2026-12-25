@@ -248,6 +248,7 @@ in
       };
     };
     monitoring.node.enable = true;
+    services.tang.enable = true;
   };
 
   systemd = {
@@ -365,5 +366,4 @@ in
   };
 
   system.stateVersion = "25.11"; # Or whatever the current state version is
-  my.services.tang.enable = true;
 }
