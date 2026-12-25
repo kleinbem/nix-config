@@ -531,7 +531,7 @@ orin-install-usb device="/dev/sdb":
     pc_teardown "$MNT" "$CRYPT" "$VG"
     echo ""
     echo "✅ Orin Nano SSD installation complete!"
-    echo "   1. Commit secrets + config:  just jj::save-all 'feat: orin-nano install' orin-nano kleinbem-secrets"
+    echo "   1. Commit secrets:           just jj::save-all 'feat: orin-nano install' kleinbem-secrets"
     echo "   2. Update the flake lock:    nix flake update kleinbem-secrets (from nix-config) and commit"
     echo "   3. Plug SSD into the Jetson, connect ethernet, and boot"
     echo ""
