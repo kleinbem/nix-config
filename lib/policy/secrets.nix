@@ -21,12 +21,25 @@ let
     hindsight_api_key = "MCP client key for the Hindsight memory server on mac-mini (modules.mcp.hindsight)";
   };
 
+  # Optional client credentials (only declared when present in sops files, so
+  # absent in CI dummy secrets and not flagged as unused).
+  optionalClientSecrets = {
+    ntfy_agents_topic = "agent alert topic on ntfy.kleinbem.dev (hosts/nixos-nvme/herdr.nix)";
+    ntfy_alert_token = "write token for ntfy.kleinbem.dev alerts (audit.nix, backup.nix)";
+  };
+
   # Declared by every host that imports the module tier, nothing to enable:
   # each host must provision these keys.
   baseline = {
     nix_signing_key = "core.nix: fleet build-signing key";
     ntfy_alert_topic = "audit.nix: security alerts from every workstation-tier host";
     root_password_hash = "users.nix: root password on workstation-tier hosts";
+  };
+
+  # Optional baseline credentials declared by default-off modules only when the
+  # key exists in kleinbem-secrets/nix/shared.yaml.
+  optionalBaseline = {
+    ntfy_alert_token = "audit.nix: optional write token for ntfy.kleinbem.dev";
   };
 
   # A feature enabled here must declare this secret, or the default-off
@@ -154,19 +167,22 @@ in
       off = defaultOff { };
       feats = features off;
       found = orphans feats hosts;
+      allDeclared = lib.unique (lib.concatMap declared (lib.attrValues hosts));
       got = declared off;
+      allowedClient = clientSecrets // optionalClientSecrets;
+      allowedBaseline = baseline // optionalBaseline;
     in
     map (
       o:
       "${o.host}: sops.${o.kind}.\"${o.name}\" is declared but `${o.owner}` is disabled there; gate it on that feature's enable"
-    ) (lib.filter (o: !(clientSecrets ? ${o.name})) found)
+    ) (lib.filter (o: !(allowedClient ? ${o.name})) found)
     ++ map (n: "clientSecrets.\"${n}\" in lib/policy/secrets.nix matches no host; drop it") (
-      lib.subtractLists (map (o: o.name) found) (lib.attrNames clientSecrets)
+      lib.subtractLists allDeclared (lib.attrNames clientSecrets)
     )
     ++ map (
       n:
       "default-off config declares sops \"${n}\" with nothing enabled; gate it on its module's enable, or add it to `baseline` in lib/policy/secrets.nix"
-    ) (lib.subtractLists (lib.attrNames baseline) got)
+    ) (lib.subtractLists (lib.attrNames allowedBaseline) got)
     ++ map (n: "baseline.\"${n}\" in lib/policy/secrets.nix is no longer declared; drop it") (
       lib.subtractLists got (lib.attrNames baseline)
     )

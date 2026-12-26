@@ -80,6 +80,10 @@ in
           # Format: nftset=/<domain>/[<domain>/...]<family>#<table>#<set>
           nftset = map (domain: "/${domain}/4#inet#ai-airlock#ai_whitelisted_ips") allDomains;
 
+          # Cap cache TTL to the 1h ai_whitelisted_ips set timeout so dnsmasq
+          # never serves cached answers after the nftables element expires.
+          max-cache-ttl = 3600;
+
           # Hardened DNS Resolution: Don't read /etc/resolv.conf (avoid loops)
           # Use explicit privacy-focused upstreams
           no-resolv = true;

@@ -2,8 +2,9 @@
 # OVERRIDES point nix-config's sibling inputs at their local checkouts.
 
 # nix-config directory (parent of this .just/ dir), or <repo>.ws/<name>/ in a
-# jj workspace.
-ROOT := parent_directory(justfile())
+# jj workspace. source_directory() stays pinned to .just/ even when imported
+# from nested host justfiles like hosts/orin-nano/justfile.
+ROOT := parent_directory(source_directory())
 
 # Workspace root holding the sibling repos: ROOT's parent, or one level higher
 # when ROOT is a jj workspace (its parent dir ends in `.ws`).

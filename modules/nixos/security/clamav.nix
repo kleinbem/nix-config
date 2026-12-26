@@ -113,7 +113,13 @@ in
             -not -path "*/.cargo/registry/*" \
             > "$list" || true # files vanishing mid-walk must not abort the scan
           if [ -s "$list" ]; then
-            ${pkgs.clamav}/bin/clamdscan -c ${scanConfig} --multiscan --fdpass --infected --file-list="$list" || true
+            rc=0
+            ${pkgs.clamav}/bin/clamdscan -c ${scanConfig} --multiscan --fdpass --infected --file-list="$list" || rc=$?
+            # clamdscan exits 0 (clean) or 1 (infected); 2+ is an operational error (e.g. dead daemon socket).
+            if [ "$rc" -gt 1 ]; then
+              echo "clamav-smart-scan: clamdscan operational error (exit $rc)" >&2
+              exit "$rc"
+            fi
           fi
         '';
       };

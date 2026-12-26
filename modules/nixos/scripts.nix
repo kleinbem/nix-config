@@ -53,8 +53,8 @@
           FLAKE_PATH=$(readlink -f "$TARGET")
           DRY_OUTPUT=$(nixos-rebuild dry-build --flake "$FLAKE_PATH" 2>&1 || true)
 
-          if echo "$DRY_OUTPUT" | grep -q "will be built:"; then
-              REAL_COUNT=$(echo "$DRY_OUTPUT" | grep -c ".*\.drv")
+          if grep -q "will be built:" <<<"$DRY_OUTPUT"; then
+              REAL_COUNT=$(grep -c ".*\.drv" <<<"$DRY_OUTPUT" || true)
           else
               REAL_COUNT=0
           fi
