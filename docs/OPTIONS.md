@@ -869,5 +869,5 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 - **Declared:** `nix-config/modules/nixos/zero-trust.nix:201`
 - **Sub-options:** `bridge`, `extraFlows`, `extraFlows.*.comment`, `extraFlows.*.dport`, `extraFlows.*.dst`, `extraFlows.*.proto`, `extraFlows.*.src`
-- **Configured in:** `host:core-pi`
+- **Configured in:** `host:core-pi`, `host:hass-pi`, `host:nasbook`
 

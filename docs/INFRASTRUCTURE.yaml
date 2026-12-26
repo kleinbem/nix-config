@@ -537,6 +537,8 @@ hosts:
       - serverIp
       services:
       - tang.enable
+      zeroTrust:
+      - extraFlows
     containers_hosted:
     - home-assistant
     - music-assistant
@@ -867,6 +869,8 @@ hosts:
       - enable
       - libvirtd.enable
       - podman.enable
+      zeroTrust:
+      - extraFlows
     containers_hosted:
     - coderabbit-steward
     - forgejo

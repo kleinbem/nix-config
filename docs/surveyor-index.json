@@ -9291,7 +9291,9 @@
       "declared": ["nix-config/modules/nixos/zero-trust.nix:201"],
       "modules": ["nix-config/modules/nixos/zero-trust.nix"],
       "set_by": {
-        "nix-config/hosts/core-pi/default.nix": ["core-pi"]
+        "nix-config/hosts/core-pi/default.nix": ["core-pi"],
+        "nix-config/hosts/hass-pi/default.nix": ["hass-pi"],
+        "nix-config/hosts/nasbook/default.nix": ["nasbook"]
       }
     },
     "my.zeroTrust.extraFlows.*.comment": {
