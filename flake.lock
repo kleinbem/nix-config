@@ -2314,11 +2314,11 @@
         "treefmt-nix": "treefmt-nix_5"
       },
       "locked": {
-        "lastModified": 1798293802,
-        "narHash": "sha256-EsAhCMYGXmrKfRERvMvM9v3Xp3jPW68LyBqPgIKBzYY=",
+        "lastModified": 1798312748,
+        "narHash": "sha256-s9CGIT1iXd+eO6p6sInlwHjJrhitM10nkxRbCOVMhtM=",
         "owner": "kleinbem",
         "repo": "nix-packages",
-        "rev": "5db73b1b79be05f9b51521c424a66e5f5bbb09cc",
+        "rev": "7a77a37c030159df1a231e38b419ab2c3ac62d0e",
         "type": "github"
       },
       "original": {
@@ -2377,11 +2377,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798293734,
-        "narHash": "sha256-N2u/mNglrrjsgFmnLOT4VKoKlIamrbgczBUJ3wH/gH4=",
+        "lastModified": 1798306921,
+        "narHash": "sha256-2Sf0jOOS/LR1/Hrnz33MN3BsIUxHvA4QYN5ChKomOXg=",
         "owner": "kleinbem-dev",
         "repo": "nix-surveyor",
-        "rev": "1fcfcb039fb0672940c3f732c16cc8a3327673f6",
+        "rev": "a40feb20f8bf9663450a7bf0686bc932d862f6af",
         "type": "github"
       },
       "original": {
