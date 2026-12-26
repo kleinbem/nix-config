@@ -2,6 +2,7 @@
 let
   inherit (inputs.nixpkgs) lib;
   myInventory = import ../../inventory.nix;
+  mkBaseModules = import ../../lib/host-base-modules.nix { inherit inputs myInventory; };
 
   # Helper to create a nixosSystem for any host
   mkHost =
@@ -17,44 +18,19 @@ let
         inherit inputs self;
       }
       // extraSpecialArgs;
-      modules = [
-        {
-          _module.args = {
-            inherit myInventory;
-            secretFile = import ../../lib/secret-file.nix { inherit inputs; };
-          }
-          // extraArgs;
-        }
-        inputs.nix-flatpak.nixosModules.nix-flatpak
-        {
-          nixpkgs = {
-            hostPlatform = system;
-            config = {
-              allowUnfree = true;
-              allowUnfreePredicate = _: true;
-              android_sdk.accept_license = true;
-              # No insecure-package acks here: they sit next to what needs them
-              # (openclaw's in nix-presets flake.nix, the container's own
-              # nixpkgs), so a stray host-level reference still fails to eval.
-            };
-          };
-        }
-      ]
-      ++ (if builtins.isList modules then modules else [ modules ]);
+      modules =
+        mkBaseModules { inherit system extraArgs; }
+        ++ (if builtins.isList modules then modules else [ modules ]);
     };
 
   # ── Deployment-driven factory enables (ADR 002) ──────────────────────────
   # Factories build the containers that real hosts of the same arch register
-  # with services.nix-gantry.updater, plus a pre-warm list. Only this fixed
-  # list is scanned; scanning the factories would recurse into themselves.
-  deploySources = [
-    "nixos-nvme"
-    "core-pi"
-    "hass-pi"
-    "orin-nano"
-    "nasbook"
-    "mac-mini"
-  ];
+  # with services.nix-gantry.updater, plus a pre-warm list. Derive from
+  # nixosConfigurations (excluding factories and throwaway bootstrap images) so
+  # adding a host never needs a second list update.
+  deploySources = lib.filter (
+    name: !(lib.hasPrefix "container-factory" name) && name != "orin-nano-bootstrap"
+  ) (builtins.attrNames self.nixosConfigurations);
   deployedContainers =
     system: extras:
     lib.unique (
@@ -124,10 +100,6 @@ in
         modules = [ ../../hosts/container-factory/arm.nix ];
         extraArgs.deployedContainers = deployedContainers "aarch64-linux" preWarm.aarch64-linux;
       };
-    };
-
-    diskoConfigurations = {
-      inherit (self.nixosConfigurations.nixos-nvme.config) disko;
     };
   };
 }

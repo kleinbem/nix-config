@@ -290,10 +290,12 @@ jobs:
       - name: Build pull-deploy host toplevels from the committed lock (blocking)
         if: steps.cache.outputs.push_cache == 'true'
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NIX_CONFIG: "access-tokens = github.com=${{ steps.app-token.outputs.token }}"
         run: |
           set -o pipefail
           SYSTEM="${{ matrix.system }}"
+          SHA="${{ github.sha }}"
           COMMON=(
             "--no-nom"
             "--skip-cached"
@@ -308,15 +310,29 @@ jobs:
           read -ra HOSTS <<<"${{ matrix.deploy-hosts }}"
           rc=0
           for h in "${HOSTS[@]}"; do
+            host_rc=0
             if grep -qxF "$h" .github/local-assembly-hosts; then
               echo "::group::packages (committed lock) $h"
-              .github/scripts/build-host-packages.sh "$h" --push || rc=1
+              .github/scripts/build-host-packages.sh "$h" --push || host_rc=1
             else
               echo "::group::nix-fast-build (committed lock) $h"
               nix run github:Mic92/nix-fast-build -- "${COMMON[@]}" \
-                --flake ".#nixosConfigurations.$h.config.system.build.toplevel" || rc=1
+                --flake ".#nixosConfigurations.$h.config.system.build.toplevel" || host_rc=1
             fi
             echo "::endgroup::"
+            if [ "$host_rc" -eq 0 ]; then
+              state="success"
+              desc="Committed-lock build succeeded"
+            else
+              state="failure"
+              desc="Committed-lock build failed"
+              rc=1
+            fi
+            gh api "repos/${{ github.repository }}/statuses/$SHA" \
+              -f state="$state" \
+              -f context="CI/$h" \
+              -f description="$desc" \
+              -f target_url="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true
           done
           exit $rc
 

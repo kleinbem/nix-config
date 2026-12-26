@@ -35,7 +35,7 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
           persist-credentials: false
 
-      - uses: kleinbem/actions/nix-setup@d5aec5d8fbed30867e0b2c1d781992844240ee1e # v1.10.0
+      - uses: kleinbem/actions/nix-setup@e6fb58d67f88231ccadea2062131172928107064 # v1.12.1
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           nix-path: nixpkgs=channel:nixos-unstable
@@ -100,14 +100,18 @@ jobs:
           🤖 Opened automatically by the update-obsidian-excalidraw workflow.
           EOF
 
-          gh pr create \
-            --title "chore: update obsidian-excalidraw-plugin to ${{ steps.update.outputs.version }}" \
-            --body-file "$BODY_FILE" \
-            --head "$BRANCH_NAME" \
-            --base main \
-            --label dependencies || true
+          PR_NUM=$(gh pr list --head "$BRANCH_NAME" --state open --json number --jq '.[0].number // empty')
+          if [ -z "$PR_NUM" ]; then
+            gh pr create \
+              --title "chore: update obsidian-excalidraw-plugin to ${{ steps.update.outputs.version }}" \
+              --body-file "$BODY_FILE" \
+              --head "$BRANCH_NAME" \
+              --base main \
+              --label dependencies
+            PR_NUM=$(gh pr list --head "$BRANCH_NAME" --state open --json number --jq '.[0].number')
+          fi
 
-          echo "pull-request-number=$(gh pr view "$BRANCH_NAME" --json number --jq .number)" >> "$GITHUB_OUTPUT"
+          echo "pull-request-number=$PR_NUM" >> "$GITHUB_OUTPUT"
 
       # Fully hands-off: nix-prefetch-url downloading + hashing each asset in
       # the updater script is the gate, so squash-merge immediately.

@@ -6,6 +6,10 @@ on:
       - main
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -20,7 +24,7 @@ jobs:
       with:
         persist-credentials: false
 
-    - uses: kleinbem/actions/actionlint@d5aec5d8fbed30867e0b2c1d781992844240ee1e # v1.10.0
+    - uses: kleinbem/actions/actionlint@e6fb58d67f88231ccadea2062131172928107064 # v1.12.1
 
     - name: Mint GitHub App installation token
       id: app-token
@@ -32,7 +36,7 @@ jobs:
         # Only feeds Nix's github access-token.
         permission-contents: read
 
-    - uses: kleinbem/actions/nix-setup@d5aec5d8fbed30867e0b2c1d781992844240ee1e # v1.10.0
+    - uses: kleinbem/actions/nix-setup@e6fb58d67f88231ccadea2062131172928107064 # v1.12.1
       with:
         github-token: ${{ steps.app-token.outputs.token || github.token }}
         nix-path: nixpkgs=channel:nixos-unstable
@@ -42,19 +46,8 @@ jobs:
 
     - name: Set Nix input overrides
       run: |
-        OVERRIDES=""
-        OVERRIDES="$OVERRIDES --override-input kleinbem-secrets /tmp/dummy-secrets"
-        OVERRIDES="$OVERRIDES --override-input nix-devshells github:kleinbem/nix-devshells"
-        OVERRIDES="$OVERRIDES --override-input nix-hardware github:kleinbem/nix-hardware"
-        OVERRIDES="$OVERRIDES --override-input nix-hardware/nix-devshells github:kleinbem/nix-devshells"
-        OVERRIDES="$OVERRIDES --override-input nix-packages github:kleinbem/nix-packages"
-        OVERRIDES="$OVERRIDES --override-input nix-packages/nix-devshells github:kleinbem/nix-devshells"
-        OVERRIDES="$OVERRIDES --override-input nix-presets github:kleinbem/nix-presets"
-        OVERRIDES="$OVERRIDES --override-input nix-presets/nix-devshells github:kleinbem/nix-devshells"
-        OVERRIDES="$OVERRIDES --override-input nix-presets/nix-packages github:kleinbem/nix-packages"
-        OVERRIDES="$OVERRIDES --override-input nix-presets/nix-packages/nix-devshells github:kleinbem/nix-devshells"
-        OVERRIDES="$OVERRIDES --override-input nix-templates github:kleinbem/nix-templates"
-        OVERRIDES="$OVERRIDES --override-input nix-templates/nix-devshells github:kleinbem/nix-devshells"
+        REVS=$(./.github/scripts/sibling-overrides.sh resolve)
+        OVERRIDES=$(./.github/scripts/sibling-overrides.sh flags "$REVS")
         echo "NIX_OVERRIDES=$OVERRIDES" >> "$GITHUB_ENV"
 
     - name: Check Flake structure
@@ -82,7 +75,3 @@ jobs:
       run: |
         # shellcheck disable=SC2086 # NIX_OVERRIDES is a list of flags
         nix fmt $NIX_OVERRIDES -- --fail-on-change
-
-  # build-and-cache removed — kleinbem/nix `.github/workflows/build-system.yaml`
-  # owns the matrix host build + Attic push on hosted runners (x86 + ARM, via
-  # NetBird). Keeping this job here would double-build every host on every push.

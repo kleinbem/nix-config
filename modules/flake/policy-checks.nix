@@ -70,9 +70,12 @@ in
       checks = lib.optionalAttrs (system == "x86_64-linux") (
         let
           pkgs = inputs.nixpkgs.legacyPackages.${system};
+          isDummy = builtins.pathExists (inputs.kleinbem-secrets + "/.ci-dummy");
         in
         {
-          policy-secrets-gated = common.mkCheck pkgs "secrets-gated" (secrets.violations hosts defaultOff);
+          policy-secrets-gated = common.mkCheck pkgs "secrets-gated" (
+            secrets.violations hosts defaultOff ++ lib.optionals (!isDummy) (secrets.missingFiles hosts)
+          );
           policy-state-persisted = common.mkCheck pkgs "state-persisted" (state.violations hosts);
           policy-key-dir-modes = common.mkCheck pkgs "key-dir-modes" (
             lib.concatLists (lib.mapAttrsToList modes hosts)
