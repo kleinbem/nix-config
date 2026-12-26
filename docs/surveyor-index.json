@@ -960,7 +960,7 @@
     },
     "modules.herdr.enable": {
       "type": "bool",
-      "declared": ["nix-presets/herdr.nix:263"],
+      "declared": ["nix-presets/herdr.nix:268"],
       "modules": ["nix-config/modules/home-manager/default.nix"],
       "set_by": {
         "nix-config/users/martin/home.nix": ["martin@nixos-nvme"]
@@ -969,72 +969,72 @@
     },
     "modules.herdr.fleetRoot": {
       "type": "str",
-      "declared": ["nix-presets/herdr.nix:265"],
+      "declared": ["nix-presets/herdr.nix:270"],
       "modules": ["nix-config/modules/home-manager/default.nix"],
       "set_by": {}
     },
     "modules.herdr.ntfy.tokenFile": {
       "type": "nullOr",
-      "declared": ["nix-presets/herdr.nix:283"],
+      "declared": ["nix-presets/herdr.nix:288"],
       "modules": ["nix-config/modules/home-manager/default.nix"],
       "set_by": {}
     },
     "modules.herdr.ntfy.topicFile": {
       "type": "nullOr",
-      "declared": ["nix-presets/herdr.nix:278"],
+      "declared": ["nix-presets/herdr.nix:283"],
       "modules": ["nix-config/modules/home-manager/default.nix"],
       "set_by": {}
     },
     "modules.herdr.ntfy.url": {
       "type": "nullOr",
-      "declared": ["nix-presets/herdr.nix:272"],
+      "declared": ["nix-presets/herdr.nix:277"],
       "modules": ["nix-config/modules/home-manager/default.nix"],
       "set_by": {}
     },
     "modules.mcp.agentTaskQueue.enable": {
       "type": "bool",
-      "declared": ["nix-presets/mcp.nix:76"],
+      "declared": ["nix-presets/mcp.nix:93"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {
         "nix-config/users/martin/home.nix": ["martin@nixos-nvme"]
       },
       "true_on": ["martin@nixos-nvme"]
     },
-    "modules.mcp.bambu.accessCode": {
+    "modules.mcp.bambu.accessCodeFile": {
       "type": "str",
-      "declared": ["nix-presets/mcp.nix:27"],
+      "declared": ["nix-presets/mcp.nix:44"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {}
     },
     "modules.mcp.bambu.enable": {
       "type": "bool",
-      "declared": ["nix-presets/mcp.nix:12"],
+      "declared": ["nix-presets/mcp.nix:29"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {},
       "true_on": []
     },
     "modules.mcp.bambu.printerIp": {
       "type": "str",
-      "declared": ["nix-presets/mcp.nix:17"],
+      "declared": ["nix-presets/mcp.nix:34"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {}
     },
     "modules.mcp.bambu.serialNumber": {
       "type": "str",
-      "declared": ["nix-presets/mcp.nix:22"],
+      "declared": ["nix-presets/mcp.nix:39"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {}
     },
     "modules.mcp.blender.enable": {
       "type": "bool",
-      "declared": ["nix-presets/mcp.nix:34"],
+      "declared": ["nix-presets/mcp.nix:51"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {},
       "true_on": []
     },
     "modules.mcp.buzz.enable": {
       "type": "bool",
-      "declared": ["nix-presets/mcp.nix:69"],
+      "declared": ["nix-presets/mcp.nix:86"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {
         "nix-config/users/martin/home.nix": ["martin@nixos-nvme"]
@@ -1052,21 +1052,21 @@
     },
     "modules.mcp.filesystem.enable": {
       "type": "bool",
-      "declared": ["nix-presets/mcp.nix:94"],
+      "declared": ["nix-presets/mcp.nix:111"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {},
       "true_on": []
     },
     "modules.mcp.freecad.enable": {
       "type": "bool",
-      "declared": ["nix-presets/mcp.nix:41"],
+      "declared": ["nix-presets/mcp.nix:58"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {},
       "true_on": []
     },
     "modules.mcp.gimp.enable": {
       "type": "bool",
-      "declared": ["nix-presets/mcp.nix:48"],
+      "declared": ["nix-presets/mcp.nix:65"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {
         "nix-config/users/martin/home.nix": ["martin@nixos-nvme"]
@@ -1075,20 +1075,20 @@
     },
     "modules.mcp.github.enable": {
       "type": "bool",
-      "declared": ["nix-presets/mcp.nix:87"],
+      "declared": ["nix-presets/mcp.nix:104"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {},
       "true_on": []
     },
     "modules.mcp.hindsight.bank": {
       "type": "str",
-      "declared": ["nix-presets/mcp.nix:121"],
+      "declared": ["nix-presets/mcp.nix:143"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {}
     },
     "modules.mcp.hindsight.enable": {
       "type": "bool",
-      "declared": ["nix-presets/mcp.nix:115"],
+      "declared": ["nix-presets/mcp.nix:137"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {
         "nix-config/users/martin/home.nix": ["martin@nixos-nvme"]
@@ -1097,13 +1097,13 @@
     },
     "modules.mcp.hindsight.tokenFile": {
       "type": "str",
-      "declared": ["nix-presets/mcp.nix:126"],
+      "declared": ["nix-presets/mcp.nix:148"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {}
     },
     "modules.mcp.hindsight.url": {
       "type": "str",
-      "declared": ["nix-presets/mcp.nix:116"],
+      "declared": ["nix-presets/mcp.nix:138"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {
         "nix-config/users/martin/home.nix": ["martin@nixos-nvme"]
@@ -1111,7 +1111,7 @@
     },
     "modules.mcp.homeAssistant.enable": {
       "type": "bool",
-      "declared": ["nix-presets/mcp.nix:133"],
+      "declared": ["nix-presets/mcp.nix:155"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {
         "nix-config/users/martin/home.nix": ["martin@nixos-nvme"]
@@ -1120,34 +1120,46 @@
     },
     "modules.mcp.homeAssistant.urlFile": {
       "type": "str",
-      "declared": ["nix-presets/mcp.nix:145"],
+      "declared": ["nix-presets/mcp.nix:167"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {}
     },
     "modules.mcp.memory.enable": {
       "type": "bool",
-      "declared": ["nix-presets/mcp.nix:101"],
+      "declared": ["nix-presets/mcp.nix:118"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {},
       "true_on": ["martin@nixos-nvme"]
     },
+    "modules.mcp.memory.filePath": {
+      "type": "str",
+      "declared": ["nix-presets/mcp.nix:123"],
+      "modules": ["nix-presets/mcp.nix"],
+      "set_by": {}
+    },
     "modules.mcp.openscad.enable": {
       "type": "bool",
-      "declared": ["nix-presets/mcp.nix:55"],
+      "declared": ["nix-presets/mcp.nix:72"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {},
       "true_on": []
     },
+    "modules.mcp.projectDir": {
+      "type": "nullOr",
+      "declared": ["nix-presets/mcp.nix:11"],
+      "modules": ["nix-presets/mcp.nix"],
+      "set_by": {}
+    },
     "modules.mcp.sequentialThinking.enable": {
       "type": "bool",
-      "declared": ["nix-presets/mcp.nix:108"],
+      "declared": ["nix-presets/mcp.nix:130"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {},
       "true_on": []
     },
     "modules.mcp.servers": {
       "type": "attrsOf",
-      "declared": ["nix-presets/mcp.nix:155"],
+      "declared": ["nix-presets/mcp.nix:177"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {
         "nix-presets/mcp.nix": ["martin@nixos-nvme"]
@@ -1155,28 +1167,41 @@
     },
     "modules.mcp.servers.<name>.args": {
       "type": "listOf",
-      "declared": ["nix-presets/mcp.nix:163"],
+      "declared": ["nix-presets/mcp.nix:185"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": null
     },
     "modules.mcp.servers.<name>.command": {
       "type": "str",
-      "declared": ["nix-presets/mcp.nix:159"],
+      "declared": ["nix-presets/mcp.nix:181"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": null
     },
     "modules.mcp.servers.<name>.env": {
       "type": "attrsOf",
-      "declared": ["nix-presets/mcp.nix:168"],
+      "declared": ["nix-presets/mcp.nix:190"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": null
     },
     "modules.mcp.svelte.enable": {
       "type": "bool",
-      "declared": ["nix-presets/mcp.nix:62"],
+      "declared": ["nix-presets/mcp.nix:79"],
       "modules": ["nix-presets/mcp.nix"],
       "set_by": {},
       "true_on": []
+    },
+    "modules.mcp.workspaceAtlas.enable": {
+      "type": "bool",
+      "declared": ["nix-presets/mcp.nix:17"],
+      "modules": ["nix-presets/mcp.nix"],
+      "set_by": {},
+      "true_on": ["martin@nixos-nvme"]
+    },
+    "modules.mcp.workspaceAtlas.scriptPath": {
+      "type": "nullOr",
+      "declared": ["nix-presets/mcp.nix:22"],
+      "modules": ["nix-presets/mcp.nix"],
+      "set_by": {}
     },
     "modules.opencode.enable": {
       "type": "bool",
@@ -1215,6 +1240,12 @@
       "type": "str",
       "declared": ["nix-config/modules/home-manager/syncthing.nix:10"],
       "modules": ["nix-config/modules/home-manager/syncthing.nix"],
+      "set_by": {}
+    },
+    "modules.vcs.jjToolboxBin": {
+      "type": "str",
+      "declared": ["nix-presets/vcs.nix:23"],
+      "modules": ["nix-config/modules/home-manager/default.nix"],
       "set_by": {}
     },
     "my.android.autoShizuku": {
