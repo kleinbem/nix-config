@@ -19,7 +19,7 @@ let
     443
   ]
   ++ (lib.mapAttrsToList (_: node: node.externalPort) (
-    lib.filterAttrs (_: v: v ? externalPort) myInventory.network.nodes
+    lib.filterAttrs (_: v: v ? externalPort && (v.enabled or true)) myInventory.network.nodes
   ));
   caddyPortsStr = lib.concatMapStringsSep ", " toString (lib.unique caddyPortsList);
 
@@ -158,13 +158,6 @@ let
       conditions = [ "[STATUS] == 200" ];
     }
     {
-      name = "n8n";
-      group = "Apps";
-      url = "https://n8n.kleinbem.dev";
-      interval = "3m";
-      conditions = answers;
-    }
-    {
       name = "Chat";
       group = "Apps";
       url = "https://chat.kleinbem.dev";
@@ -293,11 +286,17 @@ in
 
   _module.args.luksName = luksVolumeName;
 
-  # A public node without a Caddy vhost would get a tunnel route that dead-ends.
-  assertions = lib.mapAttrsToList (name: n: {
-    assertion = n ? domain && n ? externalPort;
-    message = "inventory node `${name}` is public = true but lacks `domain` or `externalPort`: Caddy would have no vhost for its tunnel route.";
-  }) cloudflareIngress.publicNodes;
+  # A public or meshOnly node without a Caddy vhost would get a tunnel route or
+  # NetBird DNS record that dead-ends.
+  assertions =
+    lib.mapAttrsToList (name: n: {
+      assertion = n ? domain && n ? externalPort;
+      message = "inventory node `${name}` is public = true but lacks `domain` or `externalPort`: Caddy would have no vhost for its tunnel route.";
+    }) cloudflareIngress.publicNodes
+    ++ lib.mapAttrsToList (name: n: {
+      assertion = n ? domain && n ? externalPort;
+      message = "inventory node `${name}` is meshOnly = true but lacks `domain` or `externalPort`: NetBird DNS would resolve it to Caddy with no vhost.";
+    }) (lib.filterAttrs (_: n: (n.meshOnly or false) && (n.enabled or true)) myInventory.network.nodes);
 
   # Read by the foyer-config flake check (modules/flake/checks.nix).
   system.build.foyerConfig = foyerConfigFile;
@@ -410,7 +409,7 @@ in
               }
             )
             (
-              (lib.filterAttrs (_: v: v ? externalPort) myInventory.network.nodes)
+              (lib.filterAttrs (_: v: v ? externalPort && (v.enabled or true)) myInventory.network.nodes)
               // {
                 attic = myInventory.network.nodes.attic // {
                   spa = {

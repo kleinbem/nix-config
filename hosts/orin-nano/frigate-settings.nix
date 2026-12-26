@@ -8,7 +8,7 @@
     # MQTT → Home Assistant. Off during the smoke test (hass-pi broker not
     # wired yet); the target values are kept here for when it goes on.
     mqtt = {
-      host = "10.85.46.10"; # hass-pi
+      host = "10.85.49.10"; # hass-pi
       enabled = false;
     };
 
