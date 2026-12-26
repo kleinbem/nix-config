@@ -192,6 +192,8 @@ let
     ];
     text = ''
       [ "''${COMIN_STATUS:-}" = "done" ] || exit 0
+      # Skip ephemeral testingBranch deploys; only sync containers on the main deploy branch.
+      [ "''${COMIN_GIT_REF:-}" = "origin/${cfg.branch}" ] || exit 0
       if [ "$(systemctl show -p LoadState --value update-containers.service 2>/dev/null || true)" = "loaded" ]; then
         systemctl start --no-block update-containers.service
       fi
