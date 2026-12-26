@@ -99,6 +99,8 @@
       freerdp
       remmina
 
+      file-roller # Archive manager backend for thunar-archive-plugin
+
       inputs.strata.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
@@ -108,9 +110,21 @@
   ];
 
   # Firefox keeps its own certificate store, so the fleet CA goes in by policy.
-  programs.firefox = {
-    enable = true;
-    policies.Certificates.Install = [ "${../../pki/caddy-root.crt}" ];
+  programs = {
+    firefox = {
+      enable = true;
+      policies.Certificates.Install = [ "${../../pki/caddy-root.crt}" ];
+    };
+
+    thunar = {
+      enable = true;
+      plugins = with pkgs; [
+        thunar-archive-plugin
+        thunar-volman
+        thunar-media-tags-plugin
+        thunar-vcs-plugin
+      ];
+    };
   };
 
   my = {
@@ -203,6 +217,7 @@
         };
     pcscd.enable = true;
     fprintd.enable = true;
+    tumbler.enable = true; # Thumbnailer service for Thunar
     revue = {
       enable = true;
       user = "martin";
