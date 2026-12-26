@@ -201,7 +201,7 @@ jobs:
               fi
               mapfile -t unknown < <(awk '/know how to build these paths/ {f = 1; next}
                 f && /^  \/nix\/store\// {print $1; next} {f = 0}' <<<"$out")
-              if [ "${#unknown[@]}" -eq 0 ] && grep -qE 'do.?n.?t know how to build' <<<"$out"; then
+              if [ "${#unknown[@]}" -eq 0 ] && grep -qiE 'do.?n.?t know how to build' <<<"$out"; then
                 echo "::error::$h: dry-run names unbuildable paths, but none could be parsed. Blocking promotion."
                 fail=1
                 host_fail=1
@@ -241,7 +241,7 @@ jobs:
               elif [ "$host_fail" -eq 0 ]; then
                 echo "✅ $h: all packages cached; $(grep -c '^small ' <<<"$classified" || true) assembly steps left to the host."
               fi
-            elif echo "$out" | grep -qE 'will be built|do.?n.?t know how to build'; then
+            elif grep -qiE 'will be built|do.?n.?t know how to build' <<<"$out"; then
               echo "::error::$h closure is NOT fully cached — the device's --max-jobs 0 upgrade would fail. Blocking promotion."
               fail=1
             else

@@ -736,7 +736,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.pki`
 
-- **Declared:** `nix-config/modules/nixos/pki.nix:148`
+- **Declared:** `nix-config/modules/nixos/pki.nix:162`
 - **Sub-options:** `enable`
 - **Configured in:** _(not set anywhere)_
 - **Enabled on:** core-pi

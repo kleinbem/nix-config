@@ -8843,7 +8843,7 @@
     },
     "my.pki.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/pki.nix:148"],
+      "declared": ["nix-config/modules/nixos/pki.nix:162"],
       "modules": ["nix-config/modules/nixos/pki.nix"],
       "set_by": {},
       "true_on": ["core-pi"]
