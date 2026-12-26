@@ -9,18 +9,49 @@ TARGET_USER="dhirujaan"
 
 echo "🚀 Preparing nested session for $TARGET_USER..."
 
-# 1. Grant X11 access only to TARGET_USER and revoke on exit if we added it.
+# 1. Grant X11 access only to TARGET_USER, refcounted per (DISPLAY, TARGET_USER)
+# so overlapping sessions keep the grant until the last one exits and pre-existing
+# grants are preserved.
 XHOST_ENTRY="SI:localuser:$TARGET_USER"
-ADDED_XHOST=0
-if ! xhost 2>/dev/null | grep -Fqx "$XHOST_ENTRY"; then
-  xhost "+si:localuser:$TARGET_USER" >/dev/null
-  ADDED_XHOST=1
-fi
-cleanup() {
-  if [ "$ADDED_XHOST" -eq 1 ]; then
-    xhost "-si:localuser:$TARGET_USER" >/dev/null 2>&1 || true
-  fi
+DISPLAY_KEY="$(printf '%s' "${DISPLAY:-none}" | tr -c 'A-Za-z0-9._-' '_')"
+STATE_BASE="${XDG_RUNTIME_DIR:-/tmp}/launch-nested-${TARGET_USER}-${DISPLAY_KEY}"
+LOCK_FILE="${STATE_BASE}.lock"
+COUNT_FILE="${STATE_BASE}.count"
+OWNED_FILE="${STATE_BASE}.owned"
+
+acquire_xhost() {
+  (
+    umask 077
+    exec 9>"$LOCK_FILE"
+    flock -x 9
+    count=0
+    [ -f "$COUNT_FILE" ] && count=$(cat "$COUNT_FILE" 2>/dev/null || echo 0)
+    if [ "$count" -eq 0 ] && ! xhost 2>/dev/null | grep -Fqx "$XHOST_ENTRY"; then
+      xhost "+si:localuser:$TARGET_USER" >/dev/null
+      : >"$OWNED_FILE"
+    fi
+    printf '%d\n' "$((count + 1))" >"$COUNT_FILE"
+  )
 }
+cleanup() {
+  (
+    umask 077
+    exec 9>"$LOCK_FILE"
+    flock -x 9
+    count=0
+    [ -f "$COUNT_FILE" ] && count=$(cat "$COUNT_FILE" 2>/dev/null || echo 0)
+    if [ "$count" -gt 1 ]; then
+      printf '%d\n' "$((count - 1))" >"$COUNT_FILE"
+    else
+      if [ -f "$OWNED_FILE" ]; then
+        xhost "-si:localuser:$TARGET_USER" >/dev/null 2>&1 || true
+        rm -f "$OWNED_FILE"
+      fi
+      rm -f "$COUNT_FILE"
+    fi
+  ) || true
+}
+acquire_xhost
 trap cleanup EXIT
 
 # 2. Launch the nested session

@@ -96,7 +96,7 @@ if yq -e '.id_ed25519_pub' "$WORK/persona.yaml" >/dev/null 2>&1; then
   PUBKEY="$(yq '.id_ed25519_pub' "$WORK/persona.yaml")"
 elif yq -e '.id_ed25519' "$WORK/persona.yaml" >/dev/null 2>&1; then
   echo "  🔑 Deriving missing public signing key from existing private key in $PERSONA_YAML..."
-  (umask 077 && yq -r '.id_ed25519' "$WORK/persona.yaml" >"$WORK/id_ed25519")
+  (umask 077 && yq '.id_ed25519' "$WORK/persona.yaml" >"$WORK/id_ed25519")
   PUBKEY="$(ssh-keygen -y -f "$WORK/id_ed25519") $PERSONA_EMAIL"
   printf '%s\n' "$PUBKEY" >"$WORK/id_ed25519.pub"
   PUB_PATH="$WORK/id_ed25519.pub" \
@@ -138,7 +138,7 @@ fi
 # the same attribute to Nix, so match it too or the insert duplicates it.
 PUBKEY_BLOB=$(awk '{print $2}' <<<"$PUBKEY")
 if existing_line=$(grep -Em1 "^[[:space:]]*\"?$NAME\"? = \"[^\"]+\";" "$KEYS_NIX"); then
-  existing_val=$(awk -F'"' '{print $(NF-1)}' <<<"$existing_line")
+  existing_val=$(sed -E 's/^[[:space:]]*"?[^"=]+"?[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/' <<<"$existing_line")
   existing_blob=$(awk '{print $2}' <<<"$existing_val")
   if [[ $existing_blob != "$PUBKEY_BLOB" ]]; then
     echo "❌ keys.nix ssh.personas.$NAME has a different key than $PERSONA_YAML — reconcile manually." >&2
@@ -203,19 +203,27 @@ fi
 STALWART_YAML="$SECRETS_REPO/nix/per-container/stalwart.yaml"
 HASH_KEY="stalwart_mailbox_${NAME}_hash"
 EMAIL_KEY="stalwart_mailbox_${NAME}_email"
-# A new password (step 3) or a mismatched hash always gets a new hash.
+# A new password (step 3) or missing hash gets a new hash. If an existing hash
+# disagrees with mailbox_password, refuse to overwrite it silently (it may have
+# been rotated via `just personas::mailbox-passwd`).
 existing_hash="$(sops -d --extract "[\"$HASH_KEY\"]" "$STALWART_YAML" 2>/dev/null || true)"
-hash_matches=0
-if [[ $MB_NEW -eq 0 && $existing_hash == \$6\$* ]]; then
-  salt="${existing_hash#\$6\$}"
-  salt="${salt%%\$*}"
-  if [[ -n $salt ]]; then
-    computed_hash="$(yq '.mailbox_password' "$WORK/persona.yaml" | tr -d '\n' | openssl passwd -6 -salt "$salt" -stdin 2>/dev/null | tr -d '\n' || true)"
-    [[ $computed_hash == "$existing_hash" ]] && hash_matches=1
+if [[ $MB_NEW -eq 0 && -n $existing_hash ]]; then
+  hash_matches=0
+  if [[ $existing_hash == \$6\$* ]]; then
+    salt="${existing_hash#\$6\$}"
+    salt="${salt%%\$*}"
+    if [[ -n $salt ]]; then
+      computed_hash="$(yq '.mailbox_password' "$WORK/persona.yaml" | tr -d '\n' | openssl passwd -6 -salt "$salt" -stdin 2>/dev/null | tr -d '\n' || true)"
+      [[ $computed_hash == "$existing_hash" ]] && hash_matches=1
+    fi
   fi
-fi
-if [[ $hash_matches -eq 1 ]]; then
-  echo "  ✓ $HASH_KEY already in stalwart.yaml and matches saved password"
+  if [[ $hash_matches -eq 1 ]]; then
+    echo "  ✓ $HASH_KEY already in stalwart.yaml and matches saved password"
+  else
+    echo "❌ $HASH_KEY in $STALWART_YAML does not match mailbox_password in $PERSONA_YAML" >&2
+    echo "   (it may have been rotated via 'just personas::mailbox-passwd') — reconcile manually." >&2
+    exit 1
+  fi
 else
   echo "  📬 Storing mailbox password hash in stalwart.yaml..."
   # No trailing newline: Stalwart reads the file verbatim.

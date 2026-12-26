@@ -21,10 +21,11 @@ if [ ! -f "$API_KEY_FILE" ]; then
   exit 0
 fi
 
-# Header and scan list in 0600 temp files, so the token isn't in curl's argv.
+# Header, scan list, and upload snapshot in 0600 temp files, so the token isn't in curl's argv.
 hdr=$(umask 077 && mktemp -p "${XDG_RUNTIME_DIR:-/tmp}")
 scan_list=$(umask 077 && mktemp -p "${XDG_RUNTIME_DIR:-/tmp}")
-trap 'rm -f "$hdr" "$scan_list"' EXIT
+snap=$(umask 077 && mktemp -p "${XDG_RUNTIME_DIR:-/tmp}")
+trap 'rm -f "$hdr" "$scan_list" "$snap"' EXIT
 if ! api_key=$(cat "$API_KEY_FILE"); then
   echo "anythingllm-vault-sync: cannot read API key at $API_KEY_FILE" >&2
   exit 1
@@ -71,22 +72,28 @@ fi
 while IFS= read -r -d '' f; do
   rel="${f#"$VAULT_PATH"/}"
   seen["$rel"]=1
-  # Use content fingerprint so sub-second edits after an upload are never skipped.
-  sha=$(sha256sum "$f" | awk '{print $1}')
+  # Copy to a private snapshot so the hashed bytes and uploaded bytes are identical.
+  cp "$f" "$snap"
+  sha=$(sha256sum "$snap" | awk '{print $1}')
   mtime=$(stat -c '%.Y' "$f")
   prev_sha=$(jq -r --arg k "$rel" '.[$k].sha256 // empty' <<<"$state")
   prev_loc=$(jq -r --arg k "$rel" '.[$k].location // empty' <<<"$state")
 
   [ -n "$prev_sha" ] && [ "$prev_sha" = "$sha" ] && continue
 
-  # Keep the old entry on failure, so the next run retries instead of
-  # orphaning the old copy.
-  if [ -n "$prev_loc" ] && ! remove_document "$prev_loc"; then
-    echo "anythingllm-vault-sync: removing old copy failed for $rel" >&2
-    continue
+  # Invalidate the saved fingerprint before deleting the remote copy, keeping
+  # prev_loc so a failed upload retries (and remove_document accepts 404).
+  if [ -n "$prev_loc" ]; then
+    new_state=$(jq --arg k "$rel" --arg loc "$prev_loc" \
+      '.[$k] = ((.[$k] // {}) + {location: $loc, sha256: null})' <<<"$new_state")
+    save_state
+    if ! remove_document "$prev_loc"; then
+      echo "anythingllm-vault-sync: removing old copy failed for $rel" >&2
+      continue
+    fi
   fi
 
-  upload=(-F "file=@${f}" -F "addToWorkspaces=${WORKSPACE_SLUG}")
+  upload=(-F "file=@${snap};filename=$(basename "$f")" -F "addToWorkspaces=${WORKSPACE_SLUG}")
   if ! resp=$(curl -fsS "${auth[@]}" "${upload[@]}" "${BASE_URL}/api/v1/document/upload/${FOLDER}"); then
     echo "anythingllm-vault-sync: upload request failed for $rel" >&2
     continue
