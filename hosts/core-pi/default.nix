@@ -410,7 +410,7 @@ in
             )
             (
               (lib.filterAttrs (_: v: v ? externalPort && (v.enabled or true)) myInventory.network.nodes)
-              // {
+              // lib.optionalAttrs (myInventory.network.nodes.attic.enabled or true) {
                 attic = myInventory.network.nodes.attic // {
                   spa = {
                     root = atticUiRoot;
