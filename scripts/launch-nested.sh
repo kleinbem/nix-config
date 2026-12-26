@@ -61,6 +61,9 @@ cleanup() {
 }
 acquire_xhost
 trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # 2. Launch the nested session
 # We use sudo to switch user, and dbus-run-session to ensure a fresh D-Bus bus

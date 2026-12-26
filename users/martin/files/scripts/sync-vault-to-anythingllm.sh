@@ -74,6 +74,10 @@ while IFS= read -r -d '' f; do
   # Copy to a private snapshot so the hashed bytes and uploaded bytes are identical;
   # skip vanished files without aborting the sync so the deletion loop cleans them up.
   if ! cp "$f" "$snap" 2>/dev/null || ! mtime=$(stat -c '%.Y' "$f" 2>/dev/null); then
+    if [ -e "$f" ]; then
+      echo "anythingllm-vault-sync: failed to snapshot $rel; keeping remote copy" >&2
+      seen["$rel"]=1
+    fi
     continue
   fi
   seen["$rel"]=1
