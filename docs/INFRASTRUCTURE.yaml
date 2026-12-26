@@ -1603,7 +1603,7 @@ services:
     ip: 10.85.46.133
     port: 8080
     external_port: null
-    domain: caido.kleinbem.dev
+    domain: null
     public: false
     auth: Default
     mtls: false
@@ -2162,7 +2162,7 @@ services:
     host: nasbook
     ip: 10.85.47.134
     port: 8080
-    external_port: null
+    external_port: 443
     domain: torrents.kleinbem.dev
     public: false
     auth: Default

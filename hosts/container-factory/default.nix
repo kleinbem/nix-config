@@ -196,7 +196,9 @@ let
     caddy = {
       ip = "${myInventory.network.nodes.caddy.ip}/24"; # core-pi
       hostIP = myInventory.network.nodes.caddy.ip;
-      proxyTargets = lib.filterAttrs (_: v: v ? externalPort) myInventory.network.nodes;
+      proxyTargets = lib.filterAttrs (
+        _: v: v ? externalPort && (v.enabled or true)
+      ) myInventory.network.nodes;
       authUpstream = "${myInventory.network.nodes.authentik.ip}:${toString myInventory.network.nodes.authentik.port}";
       globalMaintenance = myInventory.network.globalMaintenance;
       # Must match core-pi's staticSites: the vhosts are built here, core-pi

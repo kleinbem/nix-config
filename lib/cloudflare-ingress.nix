@@ -8,7 +8,9 @@
 }:
 let
   caddy = "https://${myInventory.network.nodes.caddy.ip}:443";
-  publicNodes = lib.filterAttrs (_: n: n.public or false) myInventory.network.nodes;
+  publicNodes = lib.filterAttrs (
+    _: n: (n.public or false) && (n.enabled or true)
+  ) myInventory.network.nodes;
 in
 {
   inherit publicNodes;

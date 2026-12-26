@@ -62,7 +62,9 @@
         enable = false;
         ip = "${myInventory.network.nodes.caddy.ip}/24";
         hostIP = myInventory.network.nodes.caddy.ip;
-        proxyTargets = lib.filterAttrs (_: v: v ? externalPort) myInventory.network.nodes;
+        proxyTargets = lib.filterAttrs (
+          _: v: v ? externalPort && (v.enabled or true)
+        ) myInventory.network.nodes;
         globalMaintenance = myInventory.network.globalMaintenance;
         hostDataDir = "/var/lib/caddy";
         memoryLimit = "512M";

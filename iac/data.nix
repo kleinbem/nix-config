@@ -36,7 +36,9 @@ let
   # by modules/nixos/ai-hardening.nix's dnsmasq forwards.
   meshOnlyFqdns = lib.sort lib.lessThan (
     lib.concatMap (n: [ n.domain ] ++ n.extraDomains or [ ]) (
-      lib.filter (n: n.meshOnly or false) (lib.attrValues inventory.network.nodes)
+      lib.filter (n: (n.meshOnly or false) && (n.enabled or true)) (
+        lib.attrValues inventory.network.nodes
+      )
     )
   );
 
