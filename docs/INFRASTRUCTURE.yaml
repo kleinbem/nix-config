@@ -356,6 +356,7 @@ hosts:
       - dashboard.configFile
       - dashboard.enable
       - dashboard.feedDir
+      - dashboard.gatusUrl
       - dashboard.hostBridgeIp
       - dashboard.ip
       - dashboard.memoryLimit
@@ -379,6 +380,7 @@ hosts:
       - gatus.alerting.ntfy
       - gatus.alerting.ntfy.tokenFile
       - gatus.alerting.ntfy.topicFile
+      - gatus.alerting.ntfy.url
       - gatus.enable
       - gatus.endpointsFile
       - gatus.ip
@@ -1303,41 +1305,6 @@ hosts:
       - initrd-fan.pwm
       containers:
       - frigate
-      - frigate.detector
-      - frigate.enable
-      - frigate.enableGPU
-      - frigate.environmentFile
-      - frigate.hostDataDir
-      - frigate.innerConfig.services.frigate.settings
-      - frigate.innerConfig.services.frigate.settings.birdseye
-      - frigate.innerConfig.services.frigate.settings.birdseye.enabled
-      - frigate.innerConfig.services.frigate.settings.birdseye.height
-      - frigate.innerConfig.services.frigate.settings.birdseye.mode
-      - frigate.innerConfig.services.frigate.settings.birdseye.width
-      - frigate.innerConfig.services.frigate.settings.cameras
-      - frigate.innerConfig.services.frigate.settings.mqtt
-      - frigate.innerConfig.services.frigate.settings.mqtt.enabled
-      - frigate.innerConfig.services.frigate.settings.mqtt.host
-      - frigate.innerConfig.services.frigate.settings.objects.track
-      - frigate.innerConfig.services.frigate.settings.record
-      - frigate.innerConfig.services.frigate.settings.record.enabled
-      - frigate.innerConfig.services.frigate.settings.record.events
-      - frigate.innerConfig.services.frigate.settings.record.events.retain
-      - frigate.innerConfig.services.frigate.settings.record.events.retain.default
-      - frigate.innerConfig.services.frigate.settings.record.events.retain.mode
-      - frigate.innerConfig.services.frigate.settings.record.retain
-      - frigate.innerConfig.services.frigate.settings.record.retain.days
-      - frigate.innerConfig.services.frigate.settings.record.retain.mode
-      - frigate.innerConfig.services.frigate.settings.snapshots
-      - frigate.innerConfig.services.frigate.settings.snapshots.bounding_box
-      - frigate.innerConfig.services.frigate.settings.snapshots.enabled
-      - frigate.innerConfig.services.frigate.settings.snapshots.retain.default
-      - frigate.innerConfig.services.frigate.settings.snapshots.timestamp
-      - frigate.ip
-      - frigate.jetson
-      - frigate.jetsonDevices
-      - frigate.mediaDir
-      - frigate.memoryLimit
       - llama-cpp
       - llama-cpp.contextSize
       - llama-cpp.enable
