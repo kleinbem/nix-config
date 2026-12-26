@@ -130,6 +130,10 @@
       "loaded_by": ["nixos-nvme"],
       "disabled_by": []
     },
+    "nix-config/hosts/nixos-nvme/fleet-housekeeping.nix": {
+      "loaded_by": ["martin@nixos-nvme"],
+      "disabled_by": []
+    },
     "nix-config/hosts/nixos-nvme/garage.nix": {
       "loaded_by": ["nixos-nvme"],
       "disabled_by": []
