@@ -34,6 +34,9 @@ in
   nixpkgs = {
     hostPlatform = "aarch64-linux";
     config.allowUnfree = true;
+    # Apply fleet-wide package holds so nixos-unstable regressions don't break
+    # the bootstrap image evaluation.
+    overlays = [ inputs.nix-detour-fleet.overlays.default ];
   };
 
   hardware.nvidia-jetpack.firmware.autoUpdate = false;
