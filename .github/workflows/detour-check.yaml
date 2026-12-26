@@ -43,6 +43,11 @@ jobs:
         uses: kleinbem/actions/nix-setup@e6fb58d67f88231ccadea2062131172928107064 # v1.12.1
         with:
           github-token: ${{ steps.app-token.outputs.token }}
+          netbird-setup-key: ${{ secrets.NETBIRD_SETUP_KEY_EPHEMERAL }}
+          attic-token: ${{ secrets.ATTIC_PULL_TOKEN }}
+          configure-auto-gc: 'true'
+          free-disk-space: 'true'
+          ca-cert: nix-config/pki/caddy-root.crt
 
       - name: Dummy secrets
         run: ./nix-config/.github/scripts/setup-dummy-secrets.sh
