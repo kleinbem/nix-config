@@ -218,6 +218,27 @@
                   known = import ../../hosts/container-factory/known-mismatches.nix;
                 }
               );
+
+          script-tests =
+            let
+              pkgs = inputs.nixpkgs.legacyPackages.${system};
+            in
+            pkgs.runCommand "script-tests"
+              {
+                nativeBuildInputs = [
+                  self.legacyPackages.${system}.agent-python
+                  pkgs.ruff
+                  pkgs.go
+                ];
+              }
+              ''
+                cd ${../..}
+                python3 -m pytest -o cache_dir="$TMPDIR/pytest" ./scripts/tests/
+                RUFF_CACHE_DIR="$TMPDIR/ruff" ruff check ./scripts/
+                (cd scripts/gen-ansible-inventory && GOCACHE="$TMPDIR/go" go test ./...)
+                nix-surveyor lint
+                touch "$out"
+              '';
         };
     };
 }

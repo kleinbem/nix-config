@@ -84,6 +84,8 @@ pkgs.testers.nixosTest {
           systemd.services.init-data = {
             description = "Initialize data for backup";
             wantedBy = [ "multi-user.target" ];
+            before = [ "container@backup.service" ];
+            serviceConfig.Type = "oneshot";
             script = ''
               mkdir -p /srv/important-data
               echo "SECRET_MESSAGE_12345" > /srv/important-data/secret.txt

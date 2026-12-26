@@ -2,6 +2,15 @@
 let
   myInventory = import ../../inventory.nix;
   hostMeta = myInventory.hosts;
+  mkBaseModules = import ../../lib/host-base-modules.nix { inherit inputs myInventory; };
+
+  mkNode = name: deployment: {
+    inherit deployment;
+    imports = mkBaseModules { system = hostMeta.${name}.system; } ++ [
+      ../../hosts/${name}/default.nix
+      ../nixos/colmena-version-metadata.nix
+    ];
+  };
 in
 {
   # Direct flake evaluation: the getFlake evaluator breaks Attic substitution
@@ -12,91 +21,48 @@ in
     meta = {
       nixpkgs = import inputs.nixpkgs { system = "x86_64-linux"; };
       specialArgs = {
-        inherit inputs self myInventory;
-        secretFile = import ../../lib/secret-file.nix { inherit inputs; };
+        inherit inputs self;
       };
     };
 
     # Main workstation (deploy locally)
-    nixos-nvme = {
-      deployment = {
-        allowLocalDeployment = true;
-        targetHost = null; # Local deployment
-      };
-      imports = [
-        ../../hosts/nixos-nvme/default.nix
-        ../nixos/colmena-version-metadata.nix
-      ];
-      nixpkgs.hostPlatform = hostMeta.nixos-nvme.system;
+    nixos-nvme = mkNode "nixos-nvme" {
+      allowLocalDeployment = true;
+      targetHost = null; # Local deployment
     };
 
     # NVIDIA Jetson Orin Nano
-    orin-nano = {
-      deployment = {
-        targetHost = hostMeta.orin-nano.ip;
-        targetUser = "martin";
-        buildOnTarget = true; # Build natively on the Orin Nano itself to avoid slow QEMU cross-compilation on the workstation
-        inherit (hostMeta.orin-nano) tags;
-      };
-      imports = [
-        ../../hosts/orin-nano/default.nix
-        ../nixos/colmena-version-metadata.nix
-      ];
-      nixpkgs.hostPlatform = hostMeta.orin-nano.system;
+    orin-nano = mkNode "orin-nano" {
+      targetHost = hostMeta.orin-nano.ip;
+      targetUser = "martin";
+      buildOnTarget = true; # Build natively on the Orin Nano itself to avoid slow QEMU cross-compilation on the workstation
+      inherit (hostMeta.orin-nano) tags;
     };
 
     # Raspberry Pi 5 nodes
-    core-pi = {
-      deployment = {
-        targetHost = hostMeta.core-pi.ip;
-        targetUser = "martin";
-        buildOnTarget = false; # Evaluates on workstation, fetches from Attic, pushes via SSH
-        inherit (hostMeta.core-pi) tags;
-      };
-      imports = [
-        ../../hosts/core-pi/default.nix
-        ../nixos/colmena-version-metadata.nix
-      ];
-      nixpkgs.hostPlatform = hostMeta.core-pi.system;
+    core-pi = mkNode "core-pi" {
+      targetHost = hostMeta.core-pi.ip;
+      targetUser = "martin";
+      buildOnTarget = false; # Evaluates on workstation, fetches from Attic, pushes via SSH
+      inherit (hostMeta.core-pi) tags;
     };
-    hass-pi = {
-      deployment = {
-        targetHost = hostMeta.hass-pi.ip;
-        targetUser = "martin";
-        buildOnTarget = false;
-        inherit (hostMeta.hass-pi) tags;
-      };
-      imports = [
-        ../../hosts/hass-pi/default.nix
-        ../nixos/colmena-version-metadata.nix
-      ];
-      nixpkgs.hostPlatform = hostMeta.hass-pi.system;
+    hass-pi = mkNode "hass-pi" {
+      targetHost = hostMeta.hass-pi.ip;
+      targetUser = "martin";
+      buildOnTarget = false;
+      inherit (hostMeta.hass-pi) tags;
     };
-    nasbook = {
-      deployment = {
-        targetHost = hostMeta.nasbook.ip;
-        targetUser = "martin";
-        inherit (hostMeta.nasbook) tags;
-      };
-      imports = [
-        ../../hosts/nasbook/default.nix
-        ../nixos/colmena-version-metadata.nix
-      ];
-      nixpkgs.hostPlatform = hostMeta.nasbook.system;
+    nasbook = mkNode "nasbook" {
+      targetHost = hostMeta.nasbook.ip;
+      targetUser = "martin";
+      inherit (hostMeta.nasbook) tags;
     };
 
-    mac-mini = {
-      deployment = {
-        targetHost = hostMeta.mac-mini.ip;
-        targetUser = "martin";
-        buildOnTarget = false; # same x86_64 arch as nixos-nvme — fast native build, push via SSH
-        inherit (hostMeta.mac-mini) tags;
-      };
-      imports = [
-        ../../hosts/mac-mini/default.nix
-        ../nixos/colmena-version-metadata.nix
-      ];
-      nixpkgs.hostPlatform = hostMeta.mac-mini.system;
+    mac-mini = mkNode "mac-mini" {
+      targetHost = hostMeta.mac-mini.ip;
+      targetUser = "martin";
+      buildOnTarget = false; # same x86_64 arch as nixos-nvme — fast native build, push via SSH
+      inherit (hostMeta.mac-mini) tags;
     };
   };
 }

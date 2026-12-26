@@ -44,8 +44,15 @@ jobs:
         run: |
           set -uo pipefail
           TOP=$(readlink -f result)
-          # vulnix exits non-zero when it finds CVEs; this scan is informational.
-          nix run nixpkgs#vulnix -- --whitelist .github/vulnix-whitelist.toml "$TOP" > vulnix.txt 2>&1 || true
+          # vulnix exits 0 (clean), 1 (all whitelisted), 2 (CVEs found), 3+ (error).
+          # Keep the scan informational on CVEs (0-2) while failing on real errors.
+          rc=0
+          nix run nixpkgs#vulnix -- --whitelist .github/vulnix-whitelist.toml "$TOP" > vulnix.txt 2>&1 || rc=$?
+          if [ "$rc" -gt 2 ]; then
+            cat vulnix.txt >&2
+            echo "::error::vulnix failed with exit code $rc"
+            exit "$rc"
+          fi
           {
             echo "## 🔒 vulnix CVE scan — nixos-nvme closure"
             echo ""

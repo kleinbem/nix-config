@@ -100,12 +100,14 @@ jobs:
           🤖 Opened automatically by the update-obsidian-excalidraw workflow.
           EOF
 
-          gh pr create \
-            --title "chore: update obsidian-excalidraw-plugin to ${{ steps.update.outputs.version }}" \
-            --body-file "$BODY_FILE" \
-            --head "$BRANCH_NAME" \
-            --base main \
-            --label dependencies || true
+          if ! gh pr view "$BRANCH_NAME" --json number >/dev/null 2>&1; then
+            gh pr create \
+              --title "chore: update obsidian-excalidraw-plugin to ${{ steps.update.outputs.version }}" \
+              --body-file "$BODY_FILE" \
+              --head "$BRANCH_NAME" \
+              --base main \
+              --label dependencies
+          fi
 
           echo "pull-request-number=$(gh pr view "$BRANCH_NAME" --json number --jq .number)" >> "$GITHUB_OUTPUT"
 
