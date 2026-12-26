@@ -1305,6 +1305,13 @@ hosts:
       - initrd-fan.pwm
       containers:
       - frigate
+      - frigate.enable
+      - frigate.environmentFile
+      - frigate.hostDataDir
+      - frigate.ip
+      - frigate.jetsonDevices
+      - frigate.mediaDir
+      - frigate.memoryLimit
       - llama-cpp
       - llama-cpp.contextSize
       - llama-cpp.enable
