@@ -188,6 +188,19 @@ jobs:
           # (validated) when it continues that PR, else main's.
           base: ${{ steps.lock-pr.outputs.head || 'main' }}
 
+      # Eval + nix-detour fetch builds can exceed the 1h installation token TTL;
+      # mint a fresh token before reporting, base selection, and PR publication.
+      - name: Refresh GitHub App installation token
+        id: app-token-post
+        if: always() && github.ref == 'refs/heads/main' && (steps.validate.outcome == 'failure' || steps.validate.outcome == 'success')
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+
       # One issue for a nightly update that fails validation: opened or
       # commented with the error (for a broken package, a ready
       # nix-detour-fleet entry), closed when an update validates again.
@@ -196,7 +209,7 @@ jobs:
       - name: Report validation result
         if: always() && github.ref == 'refs/heads/main' && (steps.validate.outcome == 'failure' || steps.validate.outcome == 'success')
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_TOKEN: ${{ steps.app-token-post.outputs.token }}
           GH_REPO: ${{ github.repository }}
           OUTCOME: ${{ steps.validate.outcome }}
           HOLDS_REPORT: ${{ steps.holds.outputs.report || '(no report, see the run)' }}
@@ -256,7 +269,7 @@ jobs:
         id: pr-base
         if: github.ref == 'refs/heads/main'
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_TOKEN: ${{ steps.app-token-post.outputs.token }}
           # Only for re-queueing this workflow (see below).
           DISPATCH_TOKEN: ${{ github.token }}
           BRANCH_NAME: ${{ env.LOCK_BRANCH }}
@@ -313,7 +326,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && steps.pr-base.outputs.skip != 'true'
         uses: kleinbem/actions/lock-pr@e6fb58d67f88231ccadea2062131172928107064 # v1.12.1
         with:
-          token: ${{ steps.app-token.outputs.token }}
+          token: ${{ steps.app-token-post.outputs.token }}
           working-directory: nix-config
           branch: ${{ env.LOCK_BRANCH }}
           base-sha: ${{ steps.pr-base.outputs.sha }}

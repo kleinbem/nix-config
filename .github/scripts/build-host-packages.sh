@@ -99,8 +99,15 @@ if $push; then
   # pushing it, and the dry-run counts that as present. Attic skips what it
   # already has; assembly outputs are never built here, so never pushed.
   [ -n "$drv" ] || drv=$(nix path-info --derivation "$attr" "$@")
-  mapfile -t paths < <(nix-store --query --requisites "$drv" | grep '\.drv$' |
-    xargs nix-store --query --outputs | while read -r p; do [ -e "$p" ] && echo "$p"; done)
+  reqs=$(nix-store --query --requisites "$drv")
+  drv_list=$(grep '\.drv$' <<<"$reqs" || true)
+  paths=()
+  if [ -n "$drv_list" ]; then
+    outs=$(xargs nix-store --query --outputs <<<"$drv_list")
+    while IFS= read -r p; do
+      [ -n "$p" ] && [ -e "$p" ] && paths+=("$p")
+    done <<<"$outs"
+  fi
   [ "${#paths[@]}" -eq 0 ] || retry attic push system "${paths[@]}"
 fi
 exit $rc
