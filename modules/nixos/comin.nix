@@ -180,6 +180,23 @@ let
       done
     '';
   };
+
+  # Sync standalone container closures right after a successful host switch
+  # instead of waiting up to a day for the nightly update-containers.timer.
+  # Runs --no-block so comin returns immediately; update-containers.service
+  # only restarts containers whose closure changed.
+  postDeploy = pkgs.writeShellApplication {
+    name = "comin-post-deploy";
+    runtimeInputs = [
+      pkgs.systemd
+    ];
+    text = ''
+      [ "''${COMIN_STATUS:-}" = "done" ] || exit 0
+      if [ "$(systemctl show -p LoadState --value update-containers.service 2>/dev/null || true)" = "loaded" ]; then
+        systemctl start --no-block update-containers.service
+      fi
+    '';
+  };
 in
 {
   imports = [ inputs.comin.nixosModules.comin ];
@@ -330,6 +347,7 @@ in
           ];
           gpgPublicKeyPaths = lib.mkIf cfg.verifySignatures [ "${../../pki/github-web-flow.asc}" ];
           sshAllowedSignersPath = lib.mkIf cfg.verifySignatures "${allowedSigners}";
+          postDeploymentCommand = lib.getExe postDeploy;
           exporter.port = cfg.exporter.port;
         };
 

@@ -318,6 +318,33 @@ jobs:
           # Moves the production tag and branch, publishes the manifest release.
           permission-contents: write
 
+      # Rolling release asset read by services.nix-gantry.updater. Published
+      # before moving the production branch so comin's postDeploymentCommand
+      # sees the new closures immediately after the host switches. If the
+      # manifest step failed, the previous asset stays and containers hold.
+      - name: Download manifest artifact
+        id: dl-manifest
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: container-manifest
+          path: /tmp
+
+      - name: Publish container manifest
+        if: steps.dl-manifest.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          gh release view container-manifest --repo "${{ github.repository }}" >/dev/null 2>&1 || \
+            gh release create container-manifest --repo "${{ github.repository }}" \
+              --title "Container manifest (rolling)" \
+              --notes "Rolling manifest consumed by services.nix-gantry.updater. Regenerated on every production promotion." \
+              --latest=false
+          gh release upload container-manifest /tmp/manifest.json --clobber --repo "${{ github.repository }}"
+          echo "📦 container manifest published for $(jq -r .rev /tmp/manifest.json)" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Move production tag
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
@@ -379,28 +406,3 @@ jobs:
             -d "production → $SHA" \
             "https://ntfy.kleinbem.dev/$NTFY_TOPIC"
           echo "📣 Fleet notified via ntfy — subscribed hosts upgrade now." >> "$GITHUB_STEP_SUMMARY"
-
-      # Rolling release asset read by services.nix-gantry.updater. If the
-      # manifest step failed, the previous asset stays and containers hold.
-      - name: Download manifest artifact
-        id: dl-manifest
-        continue-on-error: true
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: container-manifest
-          path: /tmp
-
-      - name: Publish container manifest
-        if: steps.dl-manifest.outcome == 'success'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          gh release view container-manifest --repo "${{ github.repository }}" >/dev/null 2>&1 || \
-            gh release create container-manifest --repo "${{ github.repository }}" \
-              --title "Container manifest (rolling)" \
-              --notes "Rolling manifest consumed by services.nix-gantry.updater. Regenerated on every production promotion." \
-              --latest=false
-          gh release upload container-manifest /tmp/manifest.json --clobber --repo "${{ github.repository }}"
-          echo "📦 container manifest published for $(jq -r .rev /tmp/manifest.json)" >> "$GITHUB_STEP_SUMMARY"
