@@ -210,7 +210,7 @@ if [[ $MB_NEW -eq 0 && $existing_hash == \$6\$* ]]; then
   salt="${existing_hash#\$6\$}"
   salt="${salt%%\$*}"
   if [[ -n $salt ]]; then
-    computed_hash="$(yq '.mailbox_password' "$WORK/persona.yaml" | tr -d '\n' | openssl passwd -6 -salt "$salt" -stdin | tr -d '\n')"
+    computed_hash="$(yq '.mailbox_password' "$WORK/persona.yaml" | tr -d '\n' | openssl passwd -6 -salt "$salt" -stdin 2>/dev/null | tr -d '\n' || true)"
     [[ $computed_hash == "$existing_hash" ]] && hash_matches=1
   fi
 fi
