@@ -71,11 +71,13 @@ fi
 
 while IFS= read -r -d '' f; do
   rel="${f#"$VAULT_PATH"/}"
+  # Copy to a private snapshot so the hashed bytes and uploaded bytes are identical;
+  # skip vanished files without aborting the sync so the deletion loop cleans them up.
+  if ! cp "$f" "$snap" 2>/dev/null || ! mtime=$(stat -c '%.Y' "$f" 2>/dev/null); then
+    continue
+  fi
   seen["$rel"]=1
-  # Copy to a private snapshot so the hashed bytes and uploaded bytes are identical.
-  cp "$f" "$snap"
   sha=$(sha256sum "$snap" | awk '{print $1}')
-  mtime=$(stat -c '%.Y' "$f")
   prev_sha=$(jq -r --arg k "$rel" '.[$k].sha256 // empty' <<<"$state")
   prev_loc=$(jq -r --arg k "$rel" '.[$k].location // empty' <<<"$state")
 
