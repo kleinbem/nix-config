@@ -40,6 +40,7 @@ let
     target_issue=""
     target_title=""
     queue_full="false"
+    any_queue_full="false"
 
     for repo in ${pkgs.lib.escapeShellArgs repos}; do
       name="''${repo#*/}"
@@ -50,6 +51,9 @@ let
         exit 1
       }
       queue_full=$(printf '%s\n' "$payload" | "$JQ" -r '.queue_full')
+      if [ "$queue_full" = "true" ]; then
+        any_queue_full="true"
+      fi
 
       if [ "$queue_full" = "true" ]; then
         chosen=$(printf '%s\n' "$payload" | "$JQ" -r '[.issues[] | select(.automerge == true)][0] // empty')
@@ -66,7 +70,7 @@ let
     done
 
     if [ -z "$target_repo" ]; then
-      echo "unattended-work: no qualifying collaborator issues found (queue_full=$queue_full)"
+      echo "unattended-work: no qualifying collaborator issues found (any_queue_full=$any_queue_full)"
       exit 0
     fi
 
