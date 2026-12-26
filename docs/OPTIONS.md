@@ -591,7 +591,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.deploy.comin`
 
-- **Declared:** `nix-config/modules/nixos/comin.nix:188`
+- **Declared:** `nix-config/modules/nixos/comin.nix:205`
 - **Sub-options:** `branch`, `buildTimeout`, `deployAt`, `enable`, `exporter.enable`, `exporter.port`, `hostName`, `localAssembly`, `pollPeriod`, `requireCache`, `testingBranch`, `url`, `verifySignatures`
 - **Configured in:** `host:core-pi`, `host:hass-pi`, `host:mac-mini`, `host:nasbook`, `host:nixos-nvme`, `host:orin-nano`
 - **Enabled on:** core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
