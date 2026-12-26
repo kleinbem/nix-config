@@ -522,6 +522,7 @@ in
         # centrally (ADR-002), so inline endpoints would never reach core-pi.
         endpointsFile = gatusEndpointsFile;
         alerting.ntfy = {
+          url = "https://${myInventory.network.nodes.ntfy.domain}";
           topicFile = config.sops.secrets.ntfy_alert_topic.path;
           tokenFile = config.sops.secrets.ntfy_alert_token.path or null;
         };
@@ -552,6 +553,7 @@ in
         hostBridgeIp = "10.0.0.22"; # core-pi IP
         memoryLimit = "128M";
         configFile = foyerConfigFile;
+        gatusUrl = "http://${myInventory.network.nodes.gatus.ip}:${toString myInventory.network.nodes.gatus.port}";
       };
 
       cups = {
@@ -567,6 +569,7 @@ in
         # atticd marks superseded chunks deleted but never unlinks them here;
         # weekly reaper reclaims the dead files (Sun 05:30, post-autoUpgrade).
         autoReap.enable = true;
+        inherit (import ../../modules/nixos/keys.nix) upstreamCacheKeyNames;
       };
 
     };
