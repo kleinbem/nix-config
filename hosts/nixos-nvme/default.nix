@@ -38,7 +38,6 @@
     ./network.nix
     ./containers.nix
     ./garage.nix
-    "${self}/modules/nixos/services/vault-anythingllm-sync.nix"
     ./monitors.nix
     ./herdr.nix
     inputs.revue.nixosModules.default
