@@ -6,6 +6,9 @@ name: "VM Tests (KVM)"
 
 on:
   workflow_dispatch:
+  schedule:
+    # Weekly run so floating sibling changes still get VM-tested even without a PR.
+    - cron: '15 5 * * 0'
   pull_request:
     paths:
       - 'tests/**'

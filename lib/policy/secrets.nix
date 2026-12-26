@@ -125,8 +125,27 @@ let
     );
 
   declared = cfg: lib.attrNames cfg.sops.secrets ++ lib.attrNames cfg.sops.templates;
+
+  missingFiles =
+    hosts:
+    lib.concatLists (
+      lib.mapAttrsToList (
+        host: cfg:
+        lib.concatLists (
+          lib.mapAttrsToList (
+            name: s:
+            let
+              f = toString (s.sopsFile or "");
+            in
+            lib.optional (lib.hasPrefix "/run/missing-secret/" f) "${host}: sops.secrets.\"${name}\".sopsFile points to missing file ${f}"
+          ) cfg.sops.secrets
+        )
+      ) hosts
+    );
 in
 {
+  inherit missingFiles;
+
   # hosts: { name = config; }; defaultOff: extra module → config with every
   # nix-config module imported.
   violations =

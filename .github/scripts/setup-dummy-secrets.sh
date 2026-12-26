@@ -13,9 +13,12 @@ set -euo pipefail
 
 out="${1:-/tmp/dummy-secrets}"
 mkdir -p "$out/initrd" "$out/nix/per-host" "$out/personas"
+# Marker read by policy checks so real secrets trees fail on missing sopsFile paths
+# while CI's synthetic dummy tree is allowed to omit unreferenced files.
+touch "$out/.ci-dummy"
 echo "{}" >"$out/nix/shared.yaml"
 
-for host in nixos-nvme core-pi orin-nano mac-mini; do
+for host in nixos-nvme core-pi hass-pi orin-nano mac-mini nasbook; do
   echo "{}" >"$out/nix/per-host/${host}.yaml"
 done
 # core-pi asserts that the Caddy DNS-01 token exists whenever an inventory
@@ -27,15 +30,26 @@ cat >"$out/nix/per-host/core-pi.yaml" <<'EOF'
 caddy_acme_cloudflare_token: dummy
 ntfy_fallback_topic: dummy
 EOF
+# hass-pi gates ESPHome dashboard auth and device keys on these keys.
+cat >"$out/nix/per-host/hass-pi.yaml" <<'EOF'
+esphome_api_key_hmi_8in_1: dummy
+esphome_dashboard_password: dummy
+esphome_ota_password: dummy
+EOF
 # mac-mini gates cloudflare-dyndns on its token; carry it so CI evaluates the
 # service and policy-state-persisted sees its StateDirectory.
 echo "cloudflare_dyndns_token: dummy" >"$out/nix/per-host/mac-mini.yaml"
 # mac-mini's hindsight container asserts its API key, and nixos-nvme's MCP
 # client key is a policy clientSecret that must match a host.
-# nixos-nvme sets my.security.loginPinHashFile only when its PIN hash exists.
-# Without the key CI evaluates a login without the PIN, and the generated
-# docs (sync-docs runs on this tree) say nobody sets the option.
-echo "martin_login_pin_hash: dummy" >"$out/nix/per-host/nixos-nvme.yaml"
+# nixos-nvme gates loginPinHashFile, hass-cli, skills-refresh and revue on
+# their provisioned keys; mirror them so CI evaluates the deployed branches.
+cat >"$out/nix/per-host/nixos-nvme.yaml" <<'EOF'
+hass_cli_token: dummy
+martin_login_pin_hash: dummy
+revue_api_key: dummy
+revue_webhook_secret: dummy
+skills_refresh_token: dummy
+EOF
 mkdir -p "$out/nix/per-container"
 echo "hindsight_api_key: dummy" >"$out/nix/per-container/hindsight.yaml"
 # mac-mini gates openwebui.env (open-webui.secretsFile) and grafana.env

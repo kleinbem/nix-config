@@ -25,16 +25,12 @@ let
 
   # ── Deployment-driven factory enables (ADR 002) ──────────────────────────
   # Factories build the containers that real hosts of the same arch register
-  # with services.nix-gantry.updater, plus a pre-warm list. Only this fixed
-  # list is scanned; scanning the factories would recurse into themselves.
-  deploySources = [
-    "nixos-nvme"
-    "core-pi"
-    "hass-pi"
-    "orin-nano"
-    "nasbook"
-    "mac-mini"
-  ];
+  # with services.nix-gantry.updater, plus a pre-warm list. Derive from
+  # nixosConfigurations (excluding factories and throwaway bootstrap images) so
+  # adding a host never needs a second list update.
+  deploySources = lib.filter (
+    name: !(lib.hasPrefix "container-factory" name) && name != "orin-nano-bootstrap"
+  ) (builtins.attrNames self.nixosConfigurations);
   deployedContainers =
     system: extras:
     lib.unique (
