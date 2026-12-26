@@ -1305,13 +1305,13 @@
     },
     "my.backup.bulk.checkOpts": {
       "type": "listOf",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:409"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:550"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {}
     },
     "my.backup.bulk.passwordFile": {
       "type": "nullOr",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:392"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:533"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {
         "nix-config/modules/nixos/backup.nix": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"]
@@ -1319,19 +1319,19 @@
     },
     "my.backup.bulk.pruneOpts": {
       "type": "listOf",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:401"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:542"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {}
     },
     "my.backup.bulk.schedule": {
       "type": "str",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:397"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:538"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {}
     },
     "my.backup.destinations": {
       "type": "attrsOf",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:364"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:505"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {
         "nix-config/modules/nixos/backup.nix": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"]
@@ -1375,7 +1375,7 @@
     },
     "my.backup.enable": {
       "type": "bool",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:338"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:479"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -1389,19 +1389,19 @@
     },
     "my.backup.freshness.maxAgeHours": {
       "type": "positiveInt",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:447"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:588"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {}
     },
     "my.backup.freshness.schedule": {
       "type": "str",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:451"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:592"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {}
     },
     "my.backup.heartbeat.baseUrl": {
       "type": "str",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:434"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:575"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {
         "nix-config/modules/nixos/heartbeat.nix": ["core-pi", "hass-pi", "mac-mini", "nasbook", "orin-nano"]
@@ -1409,7 +1409,7 @@
     },
     "my.backup.heartbeat.pingKeyFile": {
       "type": "nullOr",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:423"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:564"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {
         "nix-config/modules/nixos/heartbeat.nix": ["core-pi", "hass-pi", "mac-mini", "nasbook", "orin-nano"]
@@ -1417,13 +1417,13 @@
     },
     "my.backup.hostName": {
       "type": "str",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:346"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:487"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {}
     },
     "my.backup.items": {
       "type": "attrsOf",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:358"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:499"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {
         "nix-config/hosts/hass-pi/default.nix": ["hass-pi"],
@@ -1518,7 +1518,7 @@
     },
     "my.backup.jobs": {
       "type": "listOf",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:440"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:581"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {
         "nix-presets/nixosModules/backup-engine/default.nix": ["container-factory", "container-factory-aarch64", "core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"]
@@ -1526,7 +1526,7 @@
     },
     "my.backup.notify.command": {
       "type": "nullOr",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:416"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:557"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {
         "nix-config/modules/nixos/backup.nix": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"]
@@ -1534,13 +1534,13 @@
     },
     "my.backup.secure.agePlugins": {
       "type": "listOf",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:375"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:516"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {}
     },
     "my.backup.secure.recipients": {
       "type": "listOf",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:370"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:511"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {
         "nix-config/modules/nixos/backup.nix": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"]
@@ -1548,19 +1548,19 @@
     },
     "my.backup.secure.schedule": {
       "type": "str",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:385"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:526"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {}
     },
     "my.backup.stateDir": {
       "type": "str",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:353"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:494"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {}
     },
     "my.backup.warnIfDisabled": {
       "type": "bool",
-      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:340"],
+      "declared": ["nix-presets/nixosModules/backup-engine/default.nix:481"],
       "modules": ["nix-presets/nixosModules/backup-engine/default.nix"],
       "set_by": {
         "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"]
@@ -8518,7 +8518,7 @@
     },
     "my.desktop.claude.enable": {
       "type": "bool",
-      "declared": ["nix-presets/nixosModules/claude.nix:53"],
+      "declared": ["nix-presets/nixosModules/claude.nix:54"],
       "modules": ["nix-presets/flake.nix#nixosModules.all"],
       "set_by": {
         "nix-config/hosts/nixos-nvme/default.nix": ["nixos-nvme"]
@@ -8614,8 +8614,16 @@
       }
     },
     "my.desktop.sandboxedApps.extraBindRw": {
-      "type": "attrsOf",
+      "type": "submodule",
       "declared": ["nix-presets/nixosModules/sandboxed-apps.nix:51"],
+      "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.sandboxed-apps"],
+      "set_by": {
+        "nix-config/hosts/nixos-nvme/default.nix": ["nixos-nvme"]
+      }
+    },
+    "my.desktop.sandboxedApps.extraBindRw.lmstudio": {
+      "type": "listOf",
+      "declared": ["nix-presets/nixosModules/sandboxed-apps.nix:53"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.sandboxed-apps"],
       "set_by": {
         "nix-config/hosts/nixos-nvme/default.nix": ["nixos-nvme"]
@@ -8782,7 +8790,7 @@
     },
     "my.monitoring": {
       "type": "submodule",
-      "declared": ["nix-config/modules/nixos/options.nix:88", "nix-presets/nixosModules/monitoring-node.nix:90"],
+      "declared": ["nix-config/modules/nixos/options.nix:88", "nix-presets/nixosModules/monitoring-node.nix:93"],
       "modules": ["nix-config/modules/nixos/options.nix", "nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring-node"],
       "set_by": {
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"],
@@ -8794,7 +8802,7 @@
     },
     "my.monitoring.node.enable": {
       "type": "bool",
-      "declared": ["nix-presets/nixosModules/monitoring-node.nix:91"],
+      "declared": ["nix-presets/nixosModules/monitoring-node.nix:94"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.monitoring-node"],
       "set_by": {
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"],

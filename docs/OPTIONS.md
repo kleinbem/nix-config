@@ -6,7 +6,7 @@
 
 Use this index to find (1) where an option is declared, (2) which files set it (any value, `enable = false` included) and (3) where it is enabled. Before editing a module, grep this file for the namespace to see the blast radius. Read from the evaluated hosts; `nix-config/docs/surveyor-index.json` has the same per option. An option that only a module no host loads declares is not listed.
 
-**Options indexed:** 1153 in 115 groups  
+**Options indexed:** 1154 in 115 groups  
 **Hosts evaluated:** 9
 
 ---
@@ -598,7 +598,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.desktop.claude`
 
-- **Declared:** `nix-presets/nixosModules/claude.nix:53`
+- **Declared:** `nix-presets/nixosModules/claude.nix:54`
 - **Sub-options:** `enable`
 - **Configured in:** `host:nixos-nvme`
 - **Enabled on:** nixos-nvme
@@ -634,7 +634,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 ### `my.desktop.sandboxedApps`
 
 - **Declared:** `nix-presets/nixosModules/sandboxed-apps.nix:23`
-- **Sub-options:** `apps`, `enable`, `extraApps`, `extraBindRw`
+- **Sub-options:** `apps`, `enable`, `extraApps`, `extraBindRw.lmstudio`
 - **Configured in:** `host:mac-mini`, `host:nixos-nvme`, `nix-config/modules/nixos/desktop.nix`
 - **Enabled on:** mac-mini, nixos-nvme
 
@@ -719,7 +719,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.monitoring.node`
 
-- **Declared:** `nix-presets/nixosModules/monitoring-node.nix:91`
+- **Declared:** `nix-presets/nixosModules/monitoring-node.nix:94`
 - **Sub-options:** `enable`
 - **Configured in:** `host:mac-mini`, `host:nasbook`, `host:nixos-nvme`, `host:orin-nano`, `nix-config/modules/nixos/rpi5-node.nix`
 - **Enabled on:** core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
