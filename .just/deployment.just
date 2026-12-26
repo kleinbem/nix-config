@@ -363,7 +363,7 @@ orin-install-bootstrap device="/dev/sdb":
         for holder in "/sys/class/block/${kname}/holders/"*; do
             [ -e "$holder" ] && sudo cryptsetup close "$(basename "$(readlink "$holder")")" 2>/dev/null || true
         done
-    done < <(lsblk -nrpo KNAME,TYPE {{quote(device)}} 2>/dev/null | awk '$2 == "disk" || $2 == "part" { print $1 }')
+    done < <(lsblk -nro KNAME,TYPE {{quote(device)}} 2>/dev/null | awk '$2 == "disk" || $2 == "part" { print $1 }')
     sudo cryptsetup close orin_crypt 2>/dev/null || true
     echo "💿 Wiping {{device}}..."
     # Enumerate actual child partitions via lsblk (avoiding ${device}* matching /dev/sdaa for /dev/sda).
@@ -1211,7 +1211,7 @@ pi-update-usb host device="/dev/sdc":
         for holder in "/sys/class/block/${kname}/holders/"*; do
             [ -e "$holder" ] && sudo cryptsetup close "$(basename "$(readlink "$holder")")" 2>/dev/null || true
         done
-    done < <(lsblk -nrpo KNAME,TYPE {{quote(device)}} 2>/dev/null | awk '$2 == "disk" || $2 == "part" { print $1 }')
+    done < <(lsblk -nro KNAME,TYPE {{quote(device)}} 2>/dev/null | awk '$2 == "disk" || $2 == "part" { print $1 }')
     sudo cryptsetup close "$CRYPT_NAME" 2>/dev/null || true
 
     # Forcefully unmount any auto-mounted partitions from the host OS
