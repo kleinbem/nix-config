@@ -8410,19 +8410,19 @@
     },
     "my.deploy.comin.branch": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/comin.nix:216"],
+      "declared": ["nix-config/modules/nixos/comin.nix:218"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.buildTimeout": {
       "type": "int",
-      "declared": ["nix-config/modules/nixos/comin.nix:297"],
+      "declared": ["nix-config/modules/nixos/comin.nix:299"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.deployAt": {
       "type": "nullOr",
-      "declared": ["nix-config/modules/nixos/comin.nix:284"],
+      "declared": ["nix-config/modules/nixos/comin.nix:286"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {
         "nix-config/hosts/nixos-nvme/default.nix": ["nixos-nvme"]
@@ -8430,7 +8430,7 @@
     },
     "my.deploy.comin.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/comin.nix:205"],
+      "declared": ["nix-config/modules/nixos/comin.nix:207"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -8444,26 +8444,26 @@
     },
     "my.deploy.comin.exporter.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/comin.nix:304"],
+      "declared": ["nix-config/modules/nixos/comin.nix:306"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {},
       "true_on": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"]
     },
     "my.deploy.comin.exporter.port": {
       "type": "unsignedInt16",
-      "declared": ["nix-config/modules/nixos/comin.nix:309"],
+      "declared": ["nix-config/modules/nixos/comin.nix:311"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.hostName": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/comin.nix:237"],
+      "declared": ["nix-config/modules/nixos/comin.nix:239"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.localAssembly": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/comin.nix:271"],
+      "declared": ["nix-config/modules/nixos/comin.nix:273"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -8477,13 +8477,13 @@
     },
     "my.deploy.comin.pollPeriod": {
       "type": "int",
-      "declared": ["nix-config/modules/nixos/comin.nix:243"],
+      "declared": ["nix-config/modules/nixos/comin.nix:245"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.requireCache": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/comin.nix:259"],
+      "declared": ["nix-config/modules/nixos/comin.nix:261"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -8497,19 +8497,19 @@
     },
     "my.deploy.comin.testingBranch": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/comin.nix:227"],
+      "declared": ["nix-config/modules/nixos/comin.nix:229"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.url": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/comin.nix:210"],
+      "declared": ["nix-config/modules/nixos/comin.nix:212"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.verifySignatures": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/comin.nix:249"],
+      "declared": ["nix-config/modules/nixos/comin.nix:251"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {},
       "true_on": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"]
