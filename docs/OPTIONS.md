@@ -6,7 +6,7 @@
 
 Use this index to find (1) where an option is declared, (2) which files set it (any value, `enable = false` included) and (3) where it is enabled. Before editing a module, grep this file for the namespace to see the blast radius. Read from the evaluated hosts; `nix-config/docs/surveyor-index.json` has the same per option. An option that only a module no host loads declares is not listed.
 
-**Options indexed:** 1154 in 115 groups  
+**Options indexed:** 1159 in 116 groups  
 **Hosts evaluated:** 9
 
 ---
@@ -60,7 +60,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `modules.herdr`
 
-- **Declared:** `nix-presets/herdr.nix:263`
+- **Declared:** `nix-presets/herdr.nix:268`
 - **Sub-options:** `enable`, `fleetRoot`, `ntfy.tokenFile`, `ntfy.topicFile`, `ntfy.url`
 - **Configured in:** `user:martin`
 - **Enabled on:** hm: martin@nixos-nvme
@@ -70,7 +70,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 ### `modules.mcp`
 
 - **Declared:** `nix-presets/mcp.nix:10`
-- **Sub-options:** `agentTaskQueue.enable`, `bambu.accessCode`, `bambu.enable`, `bambu.printerIp`, `bambu.serialNumber`, `blender.enable`, `buzz.enable`, `enable`, `filesystem.enable`, `freecad.enable`, `gimp.enable`, `github.enable`, `hindsight.bank`, `hindsight.enable`, `hindsight.tokenFile`, `hindsight.url`, `homeAssistant.enable`, `homeAssistant.urlFile`, `memory.enable`, `openscad.enable`, `sequentialThinking.enable`, `servers`, `servers.<name>.args`, `servers.<name>.command`, `servers.<name>.env`, `svelte.enable`
+- **Sub-options:** `agentTaskQueue.enable`, `bambu.accessCodeFile`, `bambu.enable`, `bambu.printerIp`, `bambu.serialNumber`, `blender.enable`, `buzz.enable`, `enable`, `filesystem.enable`, `freecad.enable`, `gimp.enable`, `github.enable`, `hindsight.bank`, `hindsight.enable`, `hindsight.tokenFile`, `hindsight.url`, `homeAssistant.enable`, `homeAssistant.urlFile`, `memory.enable`, `memory.filePath`, `openscad.enable`, `projectDir`, `sequentialThinking.enable`, `servers`, `servers.<name>.args`, `servers.<name>.command`, `servers.<name>.env`, `svelte.enable`, `workspaceAtlas.enable`, `workspaceAtlas.scriptPath`
 - **Configured in:** `preset:nix-presets/mcp.nix`, `user:martin`
 - **Enabled on:** hm: martin@nixos-nvme
 
@@ -100,6 +100,14 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 - **Sub-options:** `enable`, `vaultPath`
 - **Configured in:** `user:martin`
 - **Enabled on:** _(nowhere)_
+
+## `modules.vcs`
+
+### `modules.vcs`
+
+- **Declared:** `nix-presets/vcs.nix:23`
+- **Sub-options:** `jjToolboxBin`
+- **Configured in:** _(not set anywhere)_
 
 ## `my.android`
 
