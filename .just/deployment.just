@@ -359,18 +359,20 @@ orin-install-bootstrap device="/dev/sdb":
     echo "🔍 Ensuring clean state before install..."
     sudo umount -R /mnt/orin-bootstrap 2>/dev/null || true
     sudo vgchange -an vg_orin 2>/dev/null || true
-    disk_name=$(basename {{device}})
-    for part in /sys/class/block/${disk_name}*/holders/*; do
-        [ -e "$part" ] && sudo cryptsetup close "$(basename "$(readlink "$part")")" 2>/dev/null || true
-    done
+    while IFS= read -r kname; do
+        for holder in "/sys/class/block/${kname}/holders/"*; do
+            [ -e "$holder" ] && sudo cryptsetup close "$(basename "$(readlink "$holder")")" 2>/dev/null || true
+        done
+    done < <(lsblk -nrpo KNAME,TYPE {{quote(device)}} 2>/dev/null | awk '$2 == "disk" || $2 == "part" { print $1 }')
     sudo cryptsetup close orin_crypt 2>/dev/null || true
     echo "💿 Wiping {{device}}..."
-    sudo dd if=/dev/zero of={{device}} bs=1M count=1200 status=none
-    sudo wipefs -a {{device}} 2>/dev/null || true
-    for part in $(ls {{device}}* 2>/dev/null | grep -v "^{{device}}$"); do
-        sudo wipefs -a "$part" 2>/dev/null || true
-    done
-    sudo partprobe {{device}} 2>/dev/null || true
+    # Enumerate actual child partitions via lsblk (avoiding ${device}* matching /dev/sdaa for /dev/sda).
+    while IFS= read -r part; do
+        [ -b "$part" ] && sudo wipefs -a "$part" 2>/dev/null || true
+    done < <(lsblk -nrpo NAME,TYPE {{quote(device)}} 2>/dev/null | awk '$2 == "part" { print $1 }')
+    sudo dd if=/dev/zero of={{quote(device)}} bs=1M count=1200 status=none
+    sudo wipefs -a {{quote(device)}} 2>/dev/null || true
+    sudo partprobe {{quote(device)}} 2>/dev/null || true
     echo "🗂️  Partitioning and formatting via disko..."
     sudo nix run github:nix-community/disko -- --mode destroy,format,mount --argstr device {{device}} --root-mountpoint /mnt/orin-bootstrap ./hosts/orin-nano-bootstrap/disko.nix
     echo "🔨 Building aarch64 closure (sandbox disabled for QEMU JIT, skipping offline remote builder)..."
@@ -1205,10 +1207,11 @@ pi-update-usb host device="/dev/sdc":
         sudo fuser -km "$mp" 2>/dev/null || true
         sudo umount "$mp" 2>/dev/null || sudo umount -l "$mp" 2>/dev/null || true
     done
-    disk_name=$(basename {{device}})
-    for part in /sys/class/block/${disk_name}*/holders/*; do
-        [ -e "$part" ] && sudo cryptsetup close "$(basename "$(readlink "$part")")" 2>/dev/null || true
-    done
+    while IFS= read -r kname; do
+        for holder in "/sys/class/block/${kname}/holders/"*; do
+            [ -e "$holder" ] && sudo cryptsetup close "$(basename "$(readlink "$holder")")" 2>/dev/null || true
+        done
+    done < <(lsblk -nrpo KNAME,TYPE {{quote(device)}} 2>/dev/null | awk '$2 == "disk" || $2 == "part" { print $1 }')
     sudo cryptsetup close "$CRYPT_NAME" 2>/dev/null || true
 
     # Forcefully unmount any auto-mounted partitions from the host OS

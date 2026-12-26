@@ -289,6 +289,7 @@ in
     # "${self}/modules/nixos/base.nix"
     # "${self}/modules/nixos/headless.nix"
     # "${self}/modules/nixos/hosts.nix"
+    # "${self}/modules/nixos/clevis-initrd.nix"  # required for my.boot.clevis-initrd below
 
     # 2. Device-specific setup
     inputs.disko.nixosModules.disko
@@ -333,7 +334,7 @@ Every NixOS host deploys itself from the `production` branch (comin). `just depl
 
 ### Bootstrap (new device)
 1. Create `hosts/<device-name>/` with `default.nix`, a disko layout and `secrets.nix`, and add it to `inventory.nix` and `modules/flake/hosts.nix`.
-2. Install from USB with the matching recipe (`just deployment::pi-install-usb <host>`, `nasbook-install-usb`, `mac-mini-install-usb`, `orin-install-usb`), or `sudo nixos-install --flake .#<device-name>` from an installer.
+2. Partition/format with Disko and install from a NixOS installer with `sudo nixos-install --flake .#<device-name>` (or add a dedicated recipe in `.just/deployment.just` — the existing `pi-install-usb`, `nasbook-install-usb`, `mac-mini-install-usb`, and `orin-install-usb` recipes target those specific existing hosts only).
 3. Add the host's age key to `kleinbem-secrets/.sops.yaml` and run `sops updatekeys` on its files.
 4. Reboot, verify SSH, services and Tang unlock.
 

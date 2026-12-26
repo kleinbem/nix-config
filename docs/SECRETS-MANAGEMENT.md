@@ -70,6 +70,10 @@ cd ~/Develop/github.com/kleinbem/kleinbem-secrets
 sops nix/per-host/<device>.yaml   # or shared.yaml / per-container/<name>.yaml
 just save-all "chore: rotate <service> credentials" kleinbem-secrets && just push-all kleinbem-secrets
 
+# Bump kleinbem-secrets in nix-config's flake.lock and land it so locked fleet deploys pick it up
+cd ~/Develop/github.com/kleinbem/nix-config
+NIX_CONFIG="access-tokens = github.com=$(gh auth token)" nix flake update kleinbem-secrets
+# commit & open/merge PR, or for immediate local switch:
 cd ~/Develop/github.com/kleinbem/nix
 just apply   # or: just in nix-config nixos::switch
 ```
@@ -322,12 +326,14 @@ sops.templates."app-env".content = ''
 
 ## Key Rotation Strategy
 
-Same mechanics for every cadence — edit the right `kleinbem-secrets` file, push, redeploy:
+Same mechanics for every cadence — edit the right `kleinbem-secrets` file, push, bump `kleinbem-secrets` in `nix-config/flake.lock`, and redeploy:
 
 ```bash
 cd ~/Develop/github.com/kleinbem/kleinbem-secrets
 sops nix/shared.yaml   # or per-host/<device>.yaml, per-container/<name>.yaml
 just save-all "chore: rotate <service> credentials" kleinbem-secrets && just push-all kleinbem-secrets
+cd ~/Develop/github.com/kleinbem/nix-config && NIX_CONFIG="access-tokens = github.com=$(gh auth token)" nix flake update kleinbem-secrets
+# commit & merge the lock bump PR for fleet comin deploys, or for immediate local switch:
 cd ~/Develop/github.com/kleinbem/nix && just apply
 ```
 

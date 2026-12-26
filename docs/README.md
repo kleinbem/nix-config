@@ -26,7 +26,7 @@
 | [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md) | Backup engine, restore, rebuilding a host |
 | [HOME-MANAGER-SETUP.md](HOME-MANAGER-SETUP.md) | User environments |
 | [HOME-ASSISTANT.md](HOME-ASSISTANT.md) | Home Assistant on hass-pi |
-| [STALWART.md](STALWART.md) | Persona mail server on mac-mini |
+| [STALWART.md](STALWART.md) | Persona mail server on nasbook |
 | [QUICK-REFERENCE.md](QUICK-REFERENCE.md) | Common commands |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Diagnosing common problems |
 

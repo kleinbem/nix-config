@@ -235,12 +235,12 @@ pc_cleanup() {
 pc_wipe() {
   local dev="$1" ddmib="${2:-100}" p
   echo "💿 Wiping $dev (dd ${ddmib}MiB + zap GPT + wipefs)..."
-  # wipefs partitions FIRST, while the nodes still exist (glob, not ls|grep).
-  for p in "${dev}"*; do
-    [ "$p" = "$dev" ] && continue
+  # wipefs child partitions FIRST via lsblk, while the nodes still exist
+  # (avoids "${dev}"* matching unrelated disks like /dev/sdaa for /dev/sda).
+  while IFS= read -r p; do
     [ -b "$p" ] || continue
     sudo wipefs -a "$p" 2>/dev/null || true
-  done
+  done < <(lsblk -nrpo NAME,TYPE "$dev" 2>/dev/null | awk '$2 == "part" { print $1 }')
   sudo dd if=/dev/zero of="$dev" bs=1M count="$ddmib" status=none || true
   sudo sgdisk --zap-all "$dev" 2>/dev/null || true
   sudo wipefs -a "$dev" 2>/dev/null || true

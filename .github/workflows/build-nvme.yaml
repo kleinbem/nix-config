@@ -98,6 +98,10 @@ jobs:
             echo "$out"
             exit 1
           }
+          if grep -qiE "do.?n.?t know how to build" <<<"$out"; then
+            echo "$out"
+            exit 1
+          fi
           classified=$(scripts/heavy-drvs.sh <<<"$out")
           echo "$(grep -c '^heavy ' <<<"$classified" || true) packages to build," \
             "$(grep -c '^small ' <<<"$classified" || true) assembly steps left to the host."
