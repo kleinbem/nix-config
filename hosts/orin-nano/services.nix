@@ -95,7 +95,13 @@
         memoryLimit = "5G";
       };
       # Closure settings shared with container-factory (./frigate-settings.nix).
-      frigate = import ./frigate-settings.nix // {
+      frigate = {
+        inherit (import ./frigate-settings.nix)
+          detector
+          enableGPU
+          jetson
+          innerConfig
+          ;
         # Camera-less, CPU-only smoke test. For GPU detection: enableGPU,
         # jetson, detector = "tensorrt" (engine built on-device), add cameras,
         # create frigate_rtsp_env and set environmentFile.
