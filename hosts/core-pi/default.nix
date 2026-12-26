@@ -391,6 +391,12 @@ in
         dport = 443;
         comment = "cloudflared -> Caddy (tunnel ingress)";
       }
+      {
+        src = nodes.dashboard.ip;
+        dst = nodes.gatus.ip;
+        dport = nodes.gatus.port;
+        comment = "Foyer dashboard -> Gatus health proxy";
+      }
     ];
 
     # ─── Containers ──────────────────────────────────────────────

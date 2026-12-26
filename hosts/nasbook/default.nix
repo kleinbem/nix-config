@@ -247,6 +247,27 @@ in
         privateKeyFile = lib.mkIf config.my.containers.coderabbit-steward.enable config.sops.secrets.coderabbit_steward_app_private_key.path;
       };
     };
+    zeroTrust.extraFlows = [
+      {
+        src = myInventory.network.nodes.roundcube.ip;
+        dst = myInventory.network.nodes.stalwart.ip;
+        dport = 143;
+        comment = "Roundcube -> Stalwart IMAP";
+      }
+      {
+        src = myInventory.network.nodes.roundcube.ip;
+        dst = myInventory.network.nodes.stalwart.ip;
+        dport = 587;
+        comment = "Roundcube -> Stalwart SMTP submission";
+      }
+      {
+        src = myInventory.network.nodes.roundcube.ip;
+        dst = myInventory.network.nodes.stalwart.ip;
+        dport = 993;
+        comment = "Roundcube -> Stalwart IMAPS";
+      }
+    ];
+
     monitoring.node.enable = true;
     services.tang.enable = true;
   };
