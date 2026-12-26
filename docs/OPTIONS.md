@@ -6,7 +6,7 @@
 
 Use this index to find (1) where an option is declared, (2) which files set it (any value, `enable = false` included) and (3) where it is enabled. Before editing a module, grep this file for the namespace to see the blast radius. Read from the evaluated hosts; `nix-config/docs/surveyor-index.json` has the same per option. An option that only a module no host loads declares is not listed.
 
-**Options indexed:** 1155 in 116 groups  
+**Options indexed:** 1153 in 115 groups  
 **Hosts evaluated:** 9
 
 ---
@@ -109,15 +109,6 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 - **Sub-options:** `autoShizuku`, `enable`, `loopbackCam`, `weylus`
 - **Configured in:** `host:nixos-nvme`
 - **Enabled on:** nixos-nvme
-
-## `my.anythingllmVaultSync`
-
-### `my.anythingllmVaultSync`
-
-- **Declared:** `nix-config/modules/nixos/services/vault-anythingllm-sync.nix:25`
-- **Sub-options:** `enable`, `workspaceSlug`
-- **Configured in:** _(not set anywhere)_
-- **Enabled on:** _(nowhere)_
 
 ## `my.attic-push`
 

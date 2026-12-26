@@ -458,10 +458,6 @@
       "loaded_by": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"],
       "disabled_by": []
     },
-    "nix-config/modules/nixos/services/langfuse.nix": {
-      "loaded_by": ["nixos-nvme"],
-      "disabled_by": []
-    },
     "nix-config/modules/nixos/services/mesh-llm-gpu-runner.nix": {
       "loaded_by": ["core-pi", "hass-pi", "mac-mini", "nasbook", "orin-nano"],
       "disabled_by": []
@@ -476,10 +472,6 @@
     },
     "nix-config/modules/nixos/services/timesync.nix": {
       "loaded_by": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"],
-      "disabled_by": []
-    },
-    "nix-config/modules/nixos/services/vault-anythingllm-sync.nix": {
-      "loaded_by": ["nixos-nvme"],
       "disabled_by": []
     },
     "nix-config/modules/nixos/snapper.nix": {
@@ -1250,19 +1242,6 @@
       "modules": ["nix-config/modules/nixos/android.nix"],
       "set_by": {},
       "true_on": ["nixos-nvme"]
-    },
-    "my.anythingllmVaultSync.enable": {
-      "type": "bool",
-      "declared": ["nix-config/modules/nixos/services/vault-anythingllm-sync.nix:25"],
-      "modules": ["nix-config/modules/nixos/services/vault-anythingllm-sync.nix"],
-      "set_by": {},
-      "true_on": []
-    },
-    "my.anythingllmVaultSync.workspaceSlug": {
-      "type": "str",
-      "declared": ["nix-config/modules/nixos/services/vault-anythingllm-sync.nix:26"],
-      "modules": ["nix-config/modules/nixos/services/vault-anythingllm-sync.nix"],
-      "set_by": {}
     },
     "my.attic-push.enable": {
       "type": "bool",
