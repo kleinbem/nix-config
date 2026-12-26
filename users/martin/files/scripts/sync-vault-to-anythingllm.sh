@@ -93,7 +93,10 @@ while IFS= read -r -d '' f; do
     fi
   fi
 
-  upload=(-F "file=@${snap};filename=$(basename "$f")" -F "addToWorkspaces=${WORKSPACE_SLUG}")
+  base=$(basename "$f")
+  base_esc=${base//\\/\\\\}
+  base_esc=${base_esc//\"/\\\"}
+  upload=(-F "file=@${snap};filename=\"${base_esc}\"" -F "addToWorkspaces=${WORKSPACE_SLUG}")
   if ! resp=$(curl -fsS "${auth[@]}" "${upload[@]}" "${BASE_URL}/api/v1/document/upload/${FOLDER}"); then
     echo "anythingllm-vault-sync: upload request failed for $rel" >&2
     continue
