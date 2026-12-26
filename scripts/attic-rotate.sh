@@ -99,7 +99,7 @@ cat <<'NEXT'
 
 ✅ Done. Old tokens die when core-pi restarts Attic with the new key. Next:
    1. Commit kleinbem-secrets; bump it in nix-config (nix flake update kleinbem-secrets).
-   2. Deploy core-pi, then the other hosts (new pull token).
+   2. Deploy core-pi, then restart Attic on core-pi (`sudo systemctl restart container@attic.service`). Then deploy the other hosts (new pull token).
    3. nix: tools/tf-apply.sh  (ATTIC_PUSH_TOKEN and ATTIC_PULL_TOKEN for CI)
    4. just nixos::attic cache configure system --private
    5. rm ~/.config/attic/config.toml   (push-cache reads its token from sops now)

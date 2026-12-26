@@ -47,7 +47,7 @@ echo "🔑 $HOST → Tang: $(echo "$CFG" | jq -r '[.pins.tang[].url | sub("http:
 tmp="$JWE_FILE.new"
 trap 'rm -f "$tmp"' EXIT
 
-if [ -z "$NEW_PASSPHRASE" ] && [ -f "$JWE_FILE" ] && old_hash=$(clevis decrypt <"$JWE_FILE" 2>/dev/null | sha256sum) &&
+if [ -z "$NEW_PASSPHRASE" ] && [ -z "${LUKS_PASSPHRASE:-}" ] && [ -f "$JWE_FILE" ] && old_hash=$(clevis decrypt <"$JWE_FILE" 2>/dev/null | sha256sum) &&
   [ "$old_hash" != "$(printf '' | sha256sum)" ]; then
   echo "   Re-wrapping the current JWE content (no prompt, LUKS unchanged)."
   clevis decrypt <"$JWE_FILE" | clevis encrypt sss "$CFG" -y >"$tmp"
