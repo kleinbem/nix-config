@@ -89,7 +89,7 @@ let
   journalArg = "(-u [A-Za-z0-9@._-]+|-f|-b|-b -?[0-9]+|-e|-x|-xe|-k|-n [0-9]+|-p [0-7a-z]+|-o (short|short-iso|cat|json)|--no-pager)";
 
   readOnly = [
-    "${sw}/nft list table *"
+    "${sw}/nft ^list table (ip|ip6|inet|arp|bridge|netdev) [A-Za-z0-9][A-Za-z0-9_-]*$"
     "${sw}/nft list ruleset"
     "${sw}/machinectl show *"
     "${sw}/machinectl status *"

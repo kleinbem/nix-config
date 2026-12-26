@@ -1,4 +1,9 @@
-{ secretFile, ... }:
+{
+  config,
+  lib,
+  secretFile,
+  ...
+}:
 
 {
   sops = {
@@ -15,12 +20,12 @@
         mode = "0440";
         group = "wheel";
       };
-      netbird_setup_key = { };
+      netbird_setup_key = lib.mkIf config.services.netbird.enable { };
       # Read-only Attic pull token — activates modules/nixos/attic-pull.nix so
       # nightly upgrades substitute the CI-built closure instead of compiling
       # jetpack/l4t packages on-device.
       attic_pull_token = { };
-      attic_push_token = {
+      attic_push_token = lib.mkIf config.my.attic-push.enable {
         sopsFile = secretFile "nix/per-host/orin-nano.yaml";
         # attic-login stores the token once for the post-build hook.
         restartUnits = [ "attic-login.service" ];

@@ -21,10 +21,13 @@ let
       dirs = lib.filter (s: s != "") (
         lib.concatMap (lib.splitString " ") (if builtins.isList raw then raw else [ raw ])
       );
-      dynamic = lib.elem (sc.DynamicUser or false) [
-        true
+      dynamic = lib.elem (lib.toLower (toString (sc.DynamicUser or false))) [
+        "1"
         "yes"
+        "y"
         "true"
+        "t"
+        "on"
       ];
       # "a:b" makes a and links b to it; the data lives in a.
       base = s: lib.head (lib.splitString ":" s);

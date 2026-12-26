@@ -19,9 +19,12 @@
   # RTSP creds for Frigate, gated on environmentFile so a camera-less Frigate
   # runs without the key. Create it before setting environmentFile.
   # Format: FRIGATE_RTSP_USER=… / FRIGATE_RTSP_PASSWORD=…
-  sops.secrets.frigate_rtsp_env = lib.mkIf (config.my.containers.frigate.environmentFile != null) {
-    sopsFile = secretFile "nix/per-host/orin-nano.yaml";
-  };
+  sops.secrets.frigate_rtsp_env =
+    lib.mkIf
+      (config.my.containers.frigate.enable && config.my.containers.frigate.environmentFile != null)
+      {
+        sopsFile = secretFile "nix/per-host/orin-nano.yaml";
+      };
 
   # ─── Frigate data disk (second SSD, nvme1n1) ────────────────
   # Stage-2 unlock for orin_frigate_crypt: with initrdUnlock = false disko

@@ -112,8 +112,21 @@ in
             -not -path "*/.cache/*" -not -path "*/.git/*" -not -path "*/node_modules/*" \
             -not -path "*/.cargo/registry/*" \
             > "$list" || true # files vanishing mid-walk must not abort the scan
+          # Verify clamd is reachable before scanning so a dead daemon/socket fails the unit.
+          ${pkgs.clamav}/bin/clamdscan -c ${scanConfig} --ping 1
           if [ -s "$list" ]; then
-            ${pkgs.clamav}/bin/clamdscan -c ${scanConfig} --multiscan --fdpass --infected --file-list="$list" || true
+            err=$(mktemp)
+            rc=0
+            ${pkgs.clamav}/bin/clamdscan -c ${scanConfig} --multiscan --fdpass --infected --file-list="$list" 2>"$err" || rc=$?
+            cat "$err" >&2
+            # clamdscan exits 0 (clean) or 1 (infected); 2+ is an error.
+            # Tolerate vanished-file errors during live home walks, but fail on other operational errors.
+            if [ "$rc" -gt 1 ]; then
+              if [ ! -s "$err" ] || grep -qvE "Can't access file|No such file or directory|File path check failure|^$" "$err"; then
+                echo "clamav-smart-scan: clamdscan operational error (exit $rc)" >&2
+                exit "$rc"
+              fi
+            fi
           fi
         '';
       };

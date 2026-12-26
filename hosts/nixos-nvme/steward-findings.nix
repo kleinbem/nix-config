@@ -39,8 +39,8 @@ let
       for repo in $repos; do
         name="''${repo#*/}"
         [ -d "${workspace}/$name" ] || continue
-        open_fix=$("$GH" pr list --repo "$repo" --state open --json headRefName \
-          --jq '[.[] | select(.headRefName | startswith("fix/cr-findings-"))] | length')
+        open_fix=$("$GH" api --paginate --slurp "repos/$repo/pulls?state=open&per_page=100" \
+          --jq '[.[][] | select(.head.ref | startswith("fix/cr-findings-"))] | length')
         if [ "$open_fix" = "0" ]; then
           target_repo="$repo"
           target_status="$status"
