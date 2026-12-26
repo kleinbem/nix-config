@@ -1,6 +1,6 @@
 # 🏗️ System Reference (Auto-generated)
 
-*Pin: nixpkgs `23bf3288` · home-manager `46141248` · sops-nix `031cadb3`*
+*Pin: nixpkgs `cdaea047` · home-manager `b6cc56a6` · sops-nix `031cadb3`*
 
 > [!IMPORTANT]
 > This file contains the "ground truth" for the current NixOS infrastructure.
@@ -8,12 +8,12 @@
 
 ## 📦 Core Revisions
 
-- **nixpkgs**: [`23bf3288`](https://github.com/NixOS/nixpkgs/commit/23bf3288)
-- **home-manager**: `46141248`
+- **nixpkgs**: [`cdaea047`](https://github.com/NixOS/nixpkgs/commit/cdaea047)
+- **home-manager**: `b6cc56a6`
 - **sops-nix**: `031cadb3`
-- **devenv**: `1ed5c621`
+- **devenv**: `2653c61e`
 - **nix-packages**: `7a77a37c`
-- **nix-hardware**: `2f51c1e7`
+- **nix-hardware**: `72fc3f64`
 - **nix-presets**: `18e6bcc9`
 - **nix-devshells**: `eeeaac7c`
 - **nix-gantry**: `f0943b28`
