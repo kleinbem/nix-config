@@ -23,19 +23,22 @@ deploy-fleet:
     just deployment::push-cache all
 
 [group("Fleet")]
-[doc("Manually trigger the system.autoUpgrade service on a host to pull the latest production release immediately.")]
+[doc("Manually trigger comin on a host to fetch and deploy the latest production release immediately.")]
 update host:
-    @echo "🚀 Manually triggering nixos-upgrade.service on {{host}}..."
-    @if [ "{{host}}" = "$(hostname)" ]; then \
-        sudo systemctl start nixos-upgrade.service; \
-    else \
-        ssh -t "{{host}}" "sudo systemctl start nixos-upgrade.service"; \
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo "🚀 Manually triggering comin update on {{host}}..."
+    cmd='sudo comin fetch && { if systemctl is-enabled comin-assemble.service >/dev/null 2>&1; then sudo systemctl start comin-assemble.service; fi; } && { sudo comin confirmation accept --for deploy 2>/dev/null || true; }'
+    if [ "{{host}}" = "$(hostname)" ]; then
+        bash -c "$cmd"
+    else
+        ssh -t "{{host}}" "$cmd"
     fi
-    @echo "✅ Upgrade triggered! To watch progress, run:"
-    @if [ "{{host}}" = "$(hostname)" ]; then \
-        echo "  sudo journalctl -u nixos-upgrade.service -f"; \
-    else \
-        echo "  ssh {{host}} 'sudo journalctl -u nixos-upgrade.service -f'"; \
+    echo "✅ Update triggered! To watch progress, run:"
+    if [ "{{host}}" = "$(hostname)" ]; then
+        echo "  sudo journalctl -u comin -f"
+    else
+        echo "  ssh {{host}} 'sudo journalctl -u comin -f'"
     fi
 
 [group("Fleet")]
