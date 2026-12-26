@@ -12,7 +12,7 @@ jobs:
   fleet-lint:
     if: github.event_name != 'pull_request' || github.event.pull_request.state == 'open'
     concurrency:
-      group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('{0}-{1}', github.event.pull_request.number, github.event.pull_request.head.sha) || github.sha }}
+      group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.sha }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     permissions:
