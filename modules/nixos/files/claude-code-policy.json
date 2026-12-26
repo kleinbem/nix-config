@@ -104,7 +104,6 @@
       "**Protected targets**: the six fleet hosts (nixos-nvme, orin-nano, core-pi, hass-pi, nasbook, mac-mini), the router, anything named prod/production, and the IaC scopes Cloudflare DNS/Access, NetBird policies/routes/setup-keys, Garage keys/buckets, github-secrets.tf.",
       "**Org CLIs**: jj, just, nix, nixos-rebuild, nix-instantiate, nixfmt, deadnix, statix, tofu, colmena, comin, garage, sops, age, machinectl, gh, direnv.",
       "**External issue links**: Prefix external issue/PR links with upstream: or tracking: (upstream: Owner/repo#N). Never put closing keywords (fix, fixes, close, closes, resolves, with or without a colon, including noun phrases like \"Upstream fix:\") right before an external repository issue/PR link or URL in commits, PR bodies or comments: squash-merge copies PR_BODY to main and GitHub auto-closes upstream PRs.",
-      "**Pre-PR housekeeping**: Before opening a pull request, run the fleet-housekeeping 9-question short pass over your diff (shortest solution, dead code/deps, cheap perf wins, design, docs/architecture sync, attacker-view security). On UI changes, also run web-audit's visual-audit.mjs in dark and light themes.",
       "**Routine commands**: just status-all / diff-all / remote-status / remote-prs / remote-ci, jj log / diff / status, nix eval of host toplevels, gh pr and gh run queries, run from anywhere in the workspace."
     ]
   }
