@@ -46,6 +46,8 @@ let
       active_ws_dir=""
     }
     trap cleanup_ws EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
 
     for repo in ${pkgs.lib.escapeShellArgs repos}; do
       name="''${repo#*/}"

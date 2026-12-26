@@ -83,7 +83,7 @@ let
     4. Implement the minimal fix with tests covering the behavior change, run the repo's real checks/tests, and run the fleet-housekeeping 9-question short pass over your diff.
     5. Run ~/.agents/skills/steward-findings/scripts/classify-diff.sh --repo $target_repo:
        - Exit 0: push, open ready PR with Closes #$target_issue and 'Unattended: auto-merge eligible', wait via pr-wait, resolve verified review threads, and arm gh pr merge --auto --squash.
-       - Exit 1: if queue_full=$queue_full is false, push and open --draft without auto-merge listing the gate reasons; if queue_full=true and issue lacks automerge, stop and unassign without opening a draft.
+       - Exit 1: if queue_full=$queue_full is false, push and open --draft without auto-merge listing the gate reasons; if queue_full=true, stop and unassign without opening a draft.
        - Exit 2: fail closed and report.
     6. Stop after 2 failed CI/review rounds (convert to --draft and comment what failed). Clean up the jj workspace once merged."
 
