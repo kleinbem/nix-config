@@ -341,7 +341,7 @@ in
           IdentityFile = "~/.ssh/id_ed25519_sk_rk_GitHubNoTouchV2";
           IdentityAgent = "none";
           ControlMaster = "auto";
-          ControlPath = "~/.ssh/cm-%r@%h:%p";
+          ControlPath = "~/.ssh/cm-nasbook-auto-%r@%h:%p";
           ControlPersist = "1h";
         };
         # nasbook has no FIDO2 unlock (see hosts/nasbook/disko.nix) — its

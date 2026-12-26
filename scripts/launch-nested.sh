@@ -9,8 +9,19 @@ TARGET_USER="dhirujaan"
 
 echo "🚀 Preparing nested session for $TARGET_USER..."
 
-# 1. Allow the user to access the current Wayland/X11 display
-xhost "+local:$TARGET_USER" >/dev/null
+# 1. Grant X11 access only to TARGET_USER and revoke on exit if we added it.
+XHOST_ENTRY="SI:localuser:$TARGET_USER"
+ADDED_XHOST=0
+if ! xhost 2>/dev/null | grep -Fqx "$XHOST_ENTRY"; then
+  xhost "+si:localuser:$TARGET_USER" >/dev/null
+  ADDED_XHOST=1
+fi
+cleanup() {
+  if [ "$ADDED_XHOST" -eq 1 ]; then
+    xhost "-si:localuser:$TARGET_USER" >/dev/null 2>&1 || true
+  fi
+}
+trap cleanup EXIT
 
 # 2. Launch the nested session
 # We use sudo to switch user, and dbus-run-session to ensure a fresh D-Bus bus

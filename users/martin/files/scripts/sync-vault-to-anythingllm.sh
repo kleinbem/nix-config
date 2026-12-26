@@ -21,9 +21,10 @@ if [ ! -f "$API_KEY_FILE" ]; then
   exit 0
 fi
 
-# Header from a 0600 file, so the token isn't in curl's argv.
+# Header and scan list in 0600 temp files, so the token isn't in curl's argv.
 hdr=$(umask 077 && mktemp -p "${XDG_RUNTIME_DIR:-/tmp}")
-trap 'rm -f "$hdr"' EXIT
+scan_list=$(umask 077 && mktemp -p "${XDG_RUNTIME_DIR:-/tmp}")
+trap 'rm -f "$hdr" "$scan_list"' EXIT
 if ! api_key=$(cat "$API_KEY_FILE"); then
   echo "anythingllm-vault-sync: cannot read API key at $API_KEY_FILE" >&2
   exit 1
@@ -58,14 +59,25 @@ updated=0
 removed=0
 declare -A seen
 
+# Complete the vault scan before processing or deleting any remote document,
+# so a failed/partial find never deletes unscanned notes from AnythingLLM.
+if ! find "$VAULT_PATH" -type f -name '*.md' \
+  ! -path '*/.obsidian/*' ! -path '*/.trash/*' ! -name '*sync-conflict*' \
+  -print0 >"$scan_list"; then
+  echo "anythingllm-vault-sync: vault scan failed; leaving remote documents and state unchanged" >&2
+  exit 1
+fi
+
 while IFS= read -r -d '' f; do
   rel="${f#"$VAULT_PATH"/}"
   seen["$rel"]=1
-  mtime=$(stat -c %Y "$f")
-  prev_mtime=$(jq -r --arg k "$rel" '.[$k].mtime // empty' <<<"$state")
+  # Use content fingerprint so sub-second edits after an upload are never skipped.
+  sha=$(sha256sum "$f" | awk '{print $1}')
+  mtime=$(stat -c '%.Y' "$f")
+  prev_sha=$(jq -r --arg k "$rel" '.[$k].sha256 // empty' <<<"$state")
   prev_loc=$(jq -r --arg k "$rel" '.[$k].location // empty' <<<"$state")
 
-  [ "$prev_mtime" = "$mtime" ] && continue
+  [ -n "$prev_sha" ] && [ "$prev_sha" = "$sha" ] && continue
 
   # Keep the old entry on failure, so the next run retries instead of
   # orphaning the old copy.
@@ -91,12 +103,10 @@ while IFS= read -r -d '' f; do
   else
     added=$((added + 1))
   fi
-  new_state=$(jq --arg k "$rel" --arg loc "$loc" --arg mt "$mtime" \
-    '.[$k] = {location: $loc, mtime: ($mt | tonumber)}' <<<"$new_state")
+  new_state=$(jq --arg k "$rel" --arg loc "$loc" --arg mt "$mtime" --arg sha "$sha" \
+    '.[$k] = {location: $loc, mtime: $mt, sha256: $sha}' <<<"$new_state")
   save_state
-done < <(find "$VAULT_PATH" -type f -name '*.md' \
-  ! -path '*/.obsidian/*' ! -path '*/.trash/*' ! -name '*sync-conflict*' \
-  -print0)
+done <"$scan_list"
 
 while IFS= read -r rel; do
   [ -n "$rel" ] || continue

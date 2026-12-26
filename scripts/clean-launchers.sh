@@ -48,8 +48,18 @@ for file in "$APP_DIR"/*.desktop; do
     [[ " $exec_line " == *" -profile "* || " $exec_line " == *" -profile="* ||
       " $exec_line " == *" --profile "* || " $exec_line " == *" --profile="* ]]; then
 
-    # Extract the path, ensuring it doesn't start with a dash (which would be another flag)
-    profile_path=$(echo "$exec_line" | sed -E -n 's/.* --?profile[ =]+"??([^ "-][^ "]*)"??.*/\1/p')
+    # Extract the path (preserving spaces inside quotes, and skipping flags starting with '-')
+    profile_path=""
+    re_dq='[[:space:]]--?profile[[:space:]=]+"([^"-][^"]*)"'
+    re_sq="[[:space:]]--?profile[[:space:]=]+'([^'-][^']*)'"
+    re_uq='[[:space:]]--?profile[[:space:]=]+([^[:space:]"'"'"'-][^[:space:]"'"'"']*)'
+    if [[ $exec_line =~ $re_dq ]]; then
+      profile_path="${BASH_REMATCH[1]}"
+    elif [[ $exec_line =~ $re_sq ]]; then
+      profile_path="${BASH_REMATCH[1]}"
+    elif [[ $exec_line =~ $re_uq ]]; then
+      profile_path="${BASH_REMATCH[1]}"
+    fi
 
     if [ -n "$profile_path" ] && [ ! -d "$profile_path" ]; then
       is_broken=true

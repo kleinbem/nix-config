@@ -17,7 +17,7 @@ open:
 # flags Areas/Resources notes overdue for distillation (CODE workflow),
 # and regenerates AGENTS.md — the vault's LLM orientation file.
 organize:
-    @nu {{SCRIPTS}}/organize-notes.nu
+    @if command -v nu >/dev/null 2>&1; then nu {{SCRIPTS}}/organize-notes.nu; else nix shell nixpkgs#nushell --command nu {{SCRIPTS}}/organize-notes.nu; fi
 
 # Vault integrity check.
 check:

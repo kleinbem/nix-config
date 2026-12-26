@@ -28,7 +28,7 @@ hierarchy, restraint.
 
 - Role-tags: `ui-specialist` + `trusted`. No deployment authority,
   no secrets — by design, you operate on user-facing surfaces only.
-- Frequent collaborators: Michael (who you back up; he is yours).
+- Frequent collaborators: Michael (your backup; Thomas covers Michael) and Juan (whom you back up).
 
 ## Tools
 

@@ -72,6 +72,12 @@ persona_field() {
 PERSONA_EMAIL=$(persona_field email)
 PERSONA_FULLNAME=$(persona_field '"full-name"')
 
+if [[ -z $PERSONA_EMAIL || $PERSONA_EMAIL == "(private)" || -z $PERSONA_FULLNAME || $PERSONA_FULLNAME == "(private)" ]]; then
+  echo "❌ Persona '$NAME' is missing contact details (full-name/email) in $SECRETS_REPO/personas/contact.nix." >&2
+  echo "   Add the entry to contact.nix before scaffolding credentials." >&2
+  exit 1
+fi
+
 echo "🎭 Scaffolding persona: $PERSONA_FULLNAME <$PERSONA_EMAIL>"
 
 # Decrypt the persona's existing kleinbem-secrets content (if any) once, so
@@ -88,6 +94,14 @@ CHANGED=0
 if yq -e '.id_ed25519_pub' "$WORK/persona.yaml" >/dev/null 2>&1; then
   echo "  ✓ Signing key already present in $PERSONA_YAML"
   PUBKEY="$(yq '.id_ed25519_pub' "$WORK/persona.yaml")"
+elif yq -e '.id_ed25519' "$WORK/persona.yaml" >/dev/null 2>&1; then
+  echo "  🔑 Deriving missing public signing key from existing private key in $PERSONA_YAML..."
+  (umask 077 && yq -r '.id_ed25519' "$WORK/persona.yaml" >"$WORK/id_ed25519")
+  PUBKEY="$(ssh-keygen -y -f "$WORK/id_ed25519") $PERSONA_EMAIL"
+  printf '%s\n' "$PUBKEY" >"$WORK/id_ed25519.pub"
+  PUB_PATH="$WORK/id_ed25519.pub" \
+    yq -i '.id_ed25519_pub = load_str(strenv(PUB_PATH))' "$WORK/persona.yaml"
+  CHANGED=1
 else
   echo "  🔑 Generating ed25519 signing key..."
   ssh-keygen -t ed25519 -C "$PERSONA_EMAIL" -N "" -f "$WORK/id_ed25519" -q
@@ -122,15 +136,30 @@ fi
 # --- 4. Patch keys.nix with the public key ---
 # keys.nix holds `<name> = "ssh-…";` inside `personas = {`; a quoted name is
 # the same attribute to Nix, so match it too or the insert duplicates it.
-if grep -Eq "^[[:space:]]*\"?$NAME\"? = \"[^\"]+\";" "$KEYS_NIX"; then
-  echo "  ✓ keys.nix ssh.personas.$NAME already populated"
+PUBKEY_BLOB=$(awk '{print $2}' <<<"$PUBKEY")
+if existing_line=$(grep -Em1 "^[[:space:]]*\"?$NAME\"? = \"[^\"]+\";" "$KEYS_NIX"); then
+  existing_val=$(awk -F'"' '{print $(NF-1)}' <<<"$existing_line")
+  existing_blob=$(awk '{print $2}' <<<"$existing_val")
+  if [[ $existing_blob != "$PUBKEY_BLOB" ]]; then
+    echo "❌ keys.nix ssh.personas.$NAME has a different key than $PERSONA_YAML — reconcile manually." >&2
+    exit 1
+  fi
+  echo "  ✓ keys.nix ssh.personas.$NAME already matches provisioned key"
 else
   echo "  📝 Updating keys.nix ssh.personas.$NAME..."
+  KEYS_TMP="$(mktemp "$KEYS_NIX.XXXXXX")"
   if grep -Eq "^[[:space:]]*\"?$NAME\"? = \"\";" "$KEYS_NIX"; then
-    sed -i -E "s|^([[:space:]]*\"?$NAME\"?) = \"\";|\1 = \"$PUBKEY\";|" "$KEYS_NIX"
+    NAME="$NAME" PUBKEY="$PUBKEY" awk '
+      !done && $0 ~ "^[[:space:]]*\"?" ENVIRON["NAME"] "\"? = \"\";" {
+        match($0, /^[[:space:]]*("?[A-Za-z0-9_.-]+"?)/)
+        prefix = substr($0, RSTART, RLENGTH)
+        printf "%s = \"%s\";\n", prefix, ENVIRON["PUBKEY"]
+        done = 1
+        next
+      }
+      { print }
+    ' "$KEYS_NIX" >"$KEYS_TMP"
   else
-    # Temp file next to keys.nix, renamed only once complete.
-    KEYS_TMP="$(mktemp "$KEYS_NIX.XXXXXX")"
     NAME="$NAME" PUBKEY="$PUBKEY" awk '
       { print }
       /^[[:space:]]*personas = \{/ && !done {
@@ -139,9 +168,9 @@ else
         done = 1
       }
     ' "$KEYS_NIX" >"$KEYS_TMP"
-    chmod --reference="$KEYS_NIX" "$KEYS_TMP"
-    mv "$KEYS_TMP" "$KEYS_NIX"
   fi
+  chmod --reference="$KEYS_NIX" "$KEYS_TMP"
+  mv "$KEYS_TMP" "$KEYS_NIX"
   if ! grep -Fq -e "$NAME = \"$PUBKEY\";" -e "\"$NAME\" = \"$PUBKEY\";" "$KEYS_NIX"; then
     echo "❌ couldn't add $NAME to $KEYS_NIX — add it by hand" >&2
     exit 1
@@ -153,7 +182,6 @@ if command -v gh &>/dev/null && gh auth status &>/dev/null; then
   # Match on key material, not the title: the title embeds the email, so a
   # rename would upload a duplicate. GitHub can't edit a key's title, so a
   # stale one stays (harmless).
-  PUBKEY_BLOB=$(awk '{print $2}' <<<"$PUBKEY")
   EXISTING=$(gh api /user/ssh_signing_keys --jq ".[] | select((.key | split(\" \")[1]) == \"$PUBKEY_BLOB\") | .id" 2>/dev/null || true)
   if [[ -n $EXISTING ]]; then
     echo "  ✓ GitHub already has this signing key (id $EXISTING)"
@@ -175,9 +203,19 @@ fi
 STALWART_YAML="$SECRETS_REPO/nix/per-container/stalwart.yaml"
 HASH_KEY="stalwart_mailbox_${NAME}_hash"
 EMAIL_KEY="stalwart_mailbox_${NAME}_email"
-# A new password (step 3) always gets a new hash.
-if [[ $MB_NEW -eq 0 ]] && sops -d --extract "[\"$HASH_KEY\"]" "$STALWART_YAML" >/dev/null 2>&1; then
-  echo "  ✓ $HASH_KEY already in stalwart.yaml"
+# A new password (step 3) or a mismatched hash always gets a new hash.
+existing_hash="$(sops -d --extract "[\"$HASH_KEY\"]" "$STALWART_YAML" 2>/dev/null || true)"
+hash_matches=0
+if [[ $MB_NEW -eq 0 && $existing_hash == \$6\$* ]]; then
+  salt="${existing_hash#\$6\$}"
+  salt="${salt%%\$*}"
+  if [[ -n $salt ]]; then
+    computed_hash="$(yq '.mailbox_password' "$WORK/persona.yaml" | tr -d '\n' | openssl passwd -6 -salt "$salt" -stdin | tr -d '\n')"
+    [[ $computed_hash == "$existing_hash" ]] && hash_matches=1
+  fi
+fi
+if [[ $hash_matches -eq 1 ]]; then
+  echo "  ✓ $HASH_KEY already in stalwart.yaml and matches saved password"
 else
   echo "  📬 Storing mailbox password hash in stalwart.yaml..."
   # No trailing newline: Stalwart reads the file verbatim.
