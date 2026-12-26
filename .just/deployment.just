@@ -28,7 +28,7 @@ update host:
     #!/usr/bin/env bash
     set -euo pipefail
     echo "🚀 Manually triggering comin update on {{host}}..."
-    cmd='sudo comin fetch && { systemctl is-enabled comin-assemble.service >/dev/null 2>&1 && sudo systemctl start comin-assemble.service || true; } && { sudo comin confirmation accept --for deploy 2>/dev/null || true; }'
+    cmd='sudo comin fetch && { if systemctl is-enabled comin-assemble.service >/dev/null 2>&1; then sudo systemctl start comin-assemble.service; fi; } && { sudo comin confirmation accept --for deploy 2>/dev/null || true; }'
     if [ "{{host}}" = "$(hostname)" ]; then
         bash -c "$cmd"
     else
