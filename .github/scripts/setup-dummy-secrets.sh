@@ -20,8 +20,13 @@ for host in nixos-nvme core-pi orin-nano mac-mini; do
 done
 # core-pi asserts that the Caddy DNS-01 token exists whenever an inventory
 # node has publicCert = true (hosts/core-pi/secrets.nix reads the key name
-# from this file), so the dummy has to carry the key too.
-echo "caddy_acme_cloudflare_token: dummy" >"$out/nix/per-host/core-pi.yaml"
+# from this file), and gates Gatus's fallback alerting route on
+# ntfy_fallback_topic (provisioned in core-pi.yaml); carry both so CI matches
+# container-factory and container-parity-core-pi passes.
+cat >"$out/nix/per-host/core-pi.yaml" <<'EOF'
+caddy_acme_cloudflare_token: dummy
+ntfy_fallback_topic: dummy
+EOF
 # mac-mini gates cloudflare-dyndns on its token; carry it so CI evaluates the
 # service and policy-state-persisted sees its StateDirectory.
 echo "cloudflare_dyndns_token: dummy" >"$out/nix/per-host/mac-mini.yaml"
@@ -33,9 +38,11 @@ echo "cloudflare_dyndns_token: dummy" >"$out/nix/per-host/mac-mini.yaml"
 echo "martin_login_pin_hash: dummy" >"$out/nix/per-host/nixos-nvme.yaml"
 mkdir -p "$out/nix/per-container"
 echo "hindsight_api_key: dummy" >"$out/nix/per-container/hindsight.yaml"
-# mac-mini gates openwebui.env (open-webui.secretsFile) on this key; carry it
-# so CI matches container-factory and container-parity-mac-mini passes.
+# mac-mini gates openwebui.env (open-webui.secretsFile) and grafana.env
+# (monitoring.grafanaEnvFile) on these keys; carry them so CI matches
+# container-factory and container-parity-mac-mini passes.
 echo "open_webui_oauth_client_secret: dummy" >"$out/nix/per-container/open-webui.yaml"
+echo "grafana_secret_key: dummy" >"$out/nix/per-container/monitoring.yaml"
 
 # Every host that enables my.boot.clevis-initrd: mac-mini and nasbook gate it
 # on their JWE existing, so without one CI would evaluate them without it.
