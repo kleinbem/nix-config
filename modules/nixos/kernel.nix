@@ -12,12 +12,11 @@
       "net.ipv4.tcp_fastopen" = 3;
 
       "kernel.nmi_watchdog" = 1; # recover from hard hangs
-      "vm.transparent_hugepage.enabled" = "madvise";
 
-      # Memory: zram-first, MGLRU on, flush dirty pages early.
+      # Memory: zram-first, flush dirty pages early (THP is set via kernelParams,
+      # MGLRU via systemd.tmpfiles.rules since /sys/kernel/mm/* are sysfs, not sysctl).
       "vm.swappiness" = lib.mkDefault 150;
       "vm.vfs_cache_pressure" = lib.mkDefault 50;
-      "kernel.mm.lru_gen.enabled" = 7;
       "vm.watermark_boost_factor" = 0;
       "vm.dirty_ratio" = 5;
       "vm.dirty_background_ratio" = 2;
@@ -43,6 +42,9 @@
 
     crashDump.enable = true;
   };
+
+  # MGLRU lives in sysfs (/sys/kernel/mm/*), not sysctl; `w` is a no-op if absent.
+  systemd.tmpfiles.rules = [ "w /sys/kernel/mm/lru_gen/enabled - - - - 7" ];
 
   # thermald does not compile on aarch64.
   services.thermald.enable = lib.mkDefault pkgs.stdenv.hostPlatform.isx86;

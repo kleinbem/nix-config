@@ -1197,7 +1197,6 @@ hosts:
     - netdata
     - syncthing
     secrets_consumed:
-    - anythingllm_api_key
     - attic_pull_token
     - attic_push_token
     - brave_api_key

@@ -24,6 +24,7 @@ _:
                 type = "filesystem";
                 format = "vfat";
                 mountpoint = "/boot";
+                mountOptions = [ "umask=0077" ];
               };
             };
             # Partition 3: Microsoft Reserved (MSR)
