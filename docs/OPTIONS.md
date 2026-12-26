@@ -347,7 +347,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.containers.hindsight`
 
-- **Declared:** `nix-presets/containers/hindsight.nix:27`, `nix-presets/lib/tls-options.nix:6`
+- **Declared:** `nix-presets/containers/hindsight.nix:28`, `nix-presets/lib/tls-options.nix:6`
 - **Sub-options:** `embeddings.model`, `embeddings.threads`, `enable`, `environment`, `hostDataDir`, `ip`, `llm.baseUrl`, `llm.keyless`, `llm.model`, `llm.provider`, `memoryLimit`, `package`, `port`, `requireApiKey`, `secretsFile`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`
 - **Configured in:** `host:container-factory`, `host:mac-mini`
 - **Enabled on:** container-factory, mac-mini
@@ -501,7 +501,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.containers.playground`
 
-- **Declared:** `nix-presets/containers/playground.nix:15`, `nix-presets/lib/tls-options.nix:6`
+- **Declared:** `nix-presets/containers/playground.nix:28`, `nix-presets/lib/tls-options.nix:6`
 - **Sub-options:** `enable`, `hostDataDir`, `ip`, `memoryLimit`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`, `user`
 - **Configured in:** `host:container-factory`, `host:nixos-nvme`
 - **Enabled on:** _(nowhere)_

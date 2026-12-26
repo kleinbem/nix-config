@@ -14,7 +14,7 @@
 - **devenv**: `1ed5c621`
 - **nix-packages**: `7a77a37c`
 - **nix-hardware**: `2f51c1e7`
-- **nix-presets**: `4deba9a9`
+- **nix-presets**: `18e6bcc9`
 - **nix-devshells**: `eeeaac7c`
 - **nix-gantry**: `f0943b28`
 
@@ -58,7 +58,7 @@
 ### mac-mini
 
 - 🪽 **Hermes Agent** (`hermes`) `10.85.50.7` — Nous Research self-improving agent (Discord gateway, local LLM backend). [AIRLOCK: Restricted Egress] _[src: nix-presets/containers/hermes.nix:14]_
-- 🧠 **Hindsight** (`hindsight`) `10.85.50.10:8888` — Shared agent memory (retain/recall over MCP). _[src: nix-presets/containers/hindsight.nix:26]_
+- 🧠 **Hindsight** (`hindsight`) `10.85.50.10:8888` — Shared agent memory (retain/recall over MCP). _[src: nix-presets/containers/hindsight.nix:27]_
 - 📊 **Monitoring** (`monitoring`) `10.85.50.2:3000` → `grafana.kleinbem.dev` — VictoriaMetrics + Grafana Stack. _[src: nix-presets/containers/monitoring.nix:16]_
 - 🤖 **Open WebUI** (`open-webui`) `10.85.50.3:8080` → `chat.kleinbem.dev` — AI Chat interface via Ollama. _[src: nix-presets/containers/open-webui.nix:20]_
 - 📦 **persona-runtime** (`persona-runtime`) _[src: nix-presets/containers/persona-runtime.nix:155]_
@@ -115,7 +115,7 @@
 - `node-red` — Node-RED _[src: nix-presets/containers/node-red.nix:19]_
 - `ollama` — Ollama _[src: nix-presets/containers/ollama.nix:13]_
 - `ollama-orin` — Ollama Orin Nano
-- `playground` — Playground _[src: nix-presets/containers/playground.nix:14]_
+- `playground` — Playground _[src: nix-presets/containers/playground.nix:27]_
 - `revue` — Revue AI Reviewer _[src: nix-presets/containers/revue.nix:39]_
 - `standalone` _[src: nix-presets/containers/common.nix:3]_
 - `syncthing-orin` — Syncthing (Orin)
