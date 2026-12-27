@@ -41,4 +41,5 @@ Unattended runs must open `--draft` PRs without auto-merge for changes touching:
 - `inventory.nix`, `lib/known-hosts.nix`, `personas.nix`
 - `modules/nixos/clevis-initrd.nix`, `modules/nixos/zero-trust.nix`, `modules/nixos/persistence.nix`, `modules/nixos/security/`
 - `hosts/*/secrets.nix`, `hosts/*/disko.nix`
-- `.github/workflows/`
+- `hosts/nixos-nvme/unattended-work.nix`, `hosts/nixos-nvme/fleet-housekeeping.nix`, `hosts/nixos-nvme/pr-shepherd.nix`, `hosts/nixos-nvme/steward-findings.nix`
+- `.github/workflows/` and `AGENTS.md`

@@ -97,9 +97,9 @@ let
       fi
 
       if [ "$queue_full" = "true" ]; then
-        chosen=$(printf '%s\n' "$payload" | "$JQ" -r '[.issues[] | select(.automerge == true)][0] // empty')
+        chosen=$(printf '%s\n' "$payload" | "$JQ" -r --arg dt "${digestTitle}" '[.issues[] | select(.automerge == true and .title != $dt)][0] // empty')
       else
-        chosen=$(printf '%s\n' "$payload" | "$JQ" -r '.issues[0] // empty')
+        chosen=$(printf '%s\n' "$payload" | "$JQ" -r --arg dt "${digestTitle}" '[.issues[] | select(.title != $dt)][0] // empty')
       fi
 
       [ -n "$chosen" ] || continue
@@ -118,7 +118,7 @@ let
       4. Implement the minimal fix with tests covering the behavior change, run the repo's real checks/tests, and run the fleet-housekeeping 9-question short pass over your diff.
       5. Run ~/.agents/skills/steward-findings/scripts/classify-diff.sh --repo $repo and check the repo's AGENTS.md Protected paths:
          - Exit 0 (and outside AGENTS.md Protected paths): push, open ready PR with Closes #$target_issue and 'Unattended: auto-merge eligible', wait via pr-wait for CI + fleet-lint + Revue, resolve verified review threads (0 unresolved), and arm gh pr merge --auto --squash.
-         - Exit 1 (or touches AGENTS.md Protected paths): if queue_full=$queue_full is false, push and open --draft without auto-merge listing the gate reasons; if queue_full=true, clean up the issue-$target_issue jj workspace, unassign yourself, and stop without opening a draft.
+         - Exit 1 (or touches AGENTS.md Protected paths): if queue_full=$queue_full is false, push and open --draft without auto-merge including the marker 'Unattended: needs review (<reasons>)'; if queue_full=true, clean up the issue-$target_issue jj workspace, unassign yourself, and stop without opening a draft.
          - Exit 2: clean up the issue-$target_issue jj workspace, unassign yourself, fail closed, and report.
       6. Stop after 2 failed CI/review rounds (convert to --draft and comment what failed). Clean up the jj workspace once merged."
 
@@ -159,12 +159,16 @@ let
       fi
     } >"$digest_body"
 
-    issue=$(gh issue list -R ${digestRepo} --state open --limit 200 --json number,title \
-      --jq '[.[] | select(.title == "${digestTitle}")][0].number // empty' 2>/dev/null || true)
-    if [ -n "$issue" ]; then
-      gh issue edit "$issue" -R ${digestRepo} --body-file "$digest_body" >/dev/null 2>&1 || true
+    if issue=$(gh issue list -R ${digestRepo} --state open --limit 200 --json number,title \
+      --jq '[.[] | select(.title == "${digestTitle}")][0].number // empty' 2>/dev/null); then
+      if [ -n "$issue" ]; then
+        gh issue edit "$issue" -R ${digestRepo} --body-file "$digest_body" >/dev/null 2>&1 || true
+      else
+        # Label wontfix so pick-issue.sh never selects this rolling digest as work.
+        gh issue create -R ${digestRepo} --title "${digestTitle}" --label wontfix --body-file "$digest_body" >/dev/null 2>&1 || true
+      fi
     else
-      gh issue create -R ${digestRepo} --title "${digestTitle}" --body-file "$digest_body" >/dev/null 2>&1 || true
+      echo "unattended-work: gh issue list failed; skipping digest update to avoid duplicates" >&2
     fi
 
     exit "$rc"
