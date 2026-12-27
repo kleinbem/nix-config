@@ -7,7 +7,7 @@
 Which hosts (and home-manager `user@host`s) load each module file, read from the evaluated module graph. Unlike `IMPORTS.md` this includes transitive imports. Grep a path to see who a change reaches. nix-on-droid hosts are not covered.
 
 **Hosts evaluated:** 9  
-**Files indexed:** 197
+**Files indexed:** 196
 
 ## Inputs → consumers
 
@@ -109,7 +109,6 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `modules/nixos/claude-code.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/clevis-initrd.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/comin.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
-- `modules/nixos/containers/langgraph.nix` ← nixos-nvme
 - `modules/nixos/core.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/data-disk.nix` ← nasbook, nixos-nvme
 - `modules/nixos/default.nix` ← nixos-nvme

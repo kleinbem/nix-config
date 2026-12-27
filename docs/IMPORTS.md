@@ -7,7 +7,7 @@
 Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md` — that one shows opted-in `my.*` options, this one shows raw module imports (including modules with no `my.*` options).
 
 **Hosts indexed:** 10  
-**Distinct imports:** 104
+**Distinct imports:** 103
 
 ---
 
@@ -49,7 +49,7 @@ Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md
 
 ### `nixos-nvme`
 
-- **Modules:** `modules/nixos/apps.nix`, `modules/nixos/containers/langgraph.nix`, `modules/nixos/data-disk.nix`, `modules/nixos/default.nix`, `modules/nixos/hosts.nix`, `modules/nixos/persistence.nix`, `modules/nixos/workstation.nix`
+- **Modules:** `modules/nixos/apps.nix`, `modules/nixos/data-disk.nix`, `modules/nixos/default.nix`, `modules/nixos/hosts.nix`, `modules/nixos/persistence.nix`, `modules/nixos/workstation.nix`
 - **Presets:** `nix-presets:all`
 - **Hardware:** `nix-hardware:nixos-nvme`
 - **Users:** `user:dhirujaan`, `user:martin`
@@ -104,7 +104,6 @@ Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md
 - `modules/nixos/audit.nix` ← orin-nano
 - `modules/nixos/base.nix` ← mac-mini, nasbook, orin-nano
 - `modules/nixos/clevis-initrd.nix` ← mac-mini, nasbook, orin-nano
-- `modules/nixos/containers/langgraph.nix` ← nixos-nvme
 - `modules/nixos/data-disk.nix` ← nasbook, nixos-nvme
 - `modules/nixos/default.nix` ← nixos-nvme
 - `modules/nixos/desktop.nix` ← mac-mini

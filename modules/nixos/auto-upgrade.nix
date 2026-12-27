@@ -50,6 +50,7 @@ let
     name = "autoupgrade-pinned";
     runtimeInputs = [
       config.nix.package
+      pkgs.coreutils
       pkgs.jq
       pkgs.gnused
       heavyDrvs
@@ -71,6 +72,46 @@ let
         echo "auto-upgrade: skipping this cycle rather than compiling them here"
         exit 1
       fi
+
+      # Keep every non-assembly dependency rooted in /nix/store through the
+      # rebuild (and enforce --max-jobs 0 while realizing them) so weekly GC
+      # cannot evict a package between dry-run and nixos-rebuild and trigger
+      # a local compilation.
+      gcroot=$(mktemp -d /run/autoupgrade-gcroot.XXXXXX)
+      trap 'rm -rf "$gcroot"' EXIT
+      trap 'exit 129' HUP
+      trap 'exit 130' INT
+      trap 'exit 143' TERM
+      mapfile -t small < <(sed -n 's/^small //p' <<<"$classified")
+      if [ "''${#small[@]}" -gt 0 ]; then
+        small_json=$(printf '%s\n' "''${small[@]}" | jq -R . | jq -s .)
+        drv_json=$(nix derivation show "''${small[@]}")
+        deps_out=$(jq -r --argjson small "$small_json" '
+          [
+            (.derivations // .) | to_entries[]
+            | (.value.inputs.drvs // .value.inputDrvs // {}) | to_entries[]
+            | {
+                drv: (if (.key | startswith("/nix/store/")) then .key else "/nix/store/" + .key end),
+                outs: (if (.value | type) == "object" then (.value.outputs // []) else .value end)
+              }
+            | select((.drv as $d | ($small | index($d)) == null) and ((.outs | length) > 0))
+            | .drv as $drv | .outs[] | "\($drv)^\(.)"
+          ] | unique | .[]
+        ' <<<"$drv_json")
+        deps=()
+        if [ -n "$deps_out" ]; then
+          mapfile -t deps <<<"$deps_out"
+        fi
+        if [ "''${#deps[@]}" -gt 0 ]; then
+          nix build --max-jobs 0 --option always-allow-substitutes true \
+            --out-link "$gcroot/dep" "''${deps[@]}"
+        fi
+      else
+        nix build --max-jobs 0 --option always-allow-substitutes true \
+          --out-link "$gcroot/toplevel" \
+          "$pin#nixosConfigurations.${cfg.hostName}.config.system.build.toplevel"
+      fi
+
       ${config.system.build.nixos-rebuild}/bin/nixos-rebuild ${config.system.autoUpgrade.operation} -L \
         --option always-allow-substitutes true --flake "$pin#${cfg.hostName}"
     '';
