@@ -588,7 +588,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.desktop.claude`
 
-- **Declared:** `nix-presets/nixosModules/claude.nix:54`
+- **Declared:** `nix-presets/nixosModules/claude.nix:56`
 - **Sub-options:** `enable`
 - **Configured in:** `host:nixos-nvme`
 - **Enabled on:** nixos-nvme
