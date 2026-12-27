@@ -2314,11 +2314,11 @@
         "treefmt-nix": "treefmt-nix_5"
       },
       "locked": {
-        "lastModified": 1798312748,
-        "narHash": "sha256-s9CGIT1iXd+eO6p6sInlwHjJrhitM10nkxRbCOVMhtM=",
+        "lastModified": 1798335904,
+        "narHash": "sha256-A1GgMho5vEU6fd0uwXCXDT9N8w2sPocjaj0rDrA2Srg=",
         "owner": "kleinbem",
         "repo": "nix-packages",
-        "rev": "7a77a37c030159df1a231e38b419ab2c3ac62d0e",
+        "rev": "b0bc1b057b99f91cd0dde09badcd2ac0d4fc8941",
         "type": "github"
       },
       "original": {
