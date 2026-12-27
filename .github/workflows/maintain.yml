@@ -3,12 +3,15 @@ on:
   workflow_dispatch:
     inputs:
       inputs:
-        description: "Flake inputs to update, space-separated (empty: all except kleinbem-secrets)"
+        description: "Flake inputs to update, space-separated (empty: all except kleinbem-secrets and the self-bumping siblings)"
         required: false
         default: ""
-  # Sibling repos ask for a bump of their own input once their main is green
-  # (dispatch-lock-bump.yaml in each). client_payload.inputs carries the same
-  # list as the manual trigger, client_payload.sha the sibling commit.
+      sibling_bump:
+        description: "Run as a sibling lock-bump (set when one re-queues itself)"
+        type: boolean
+        default: false
+  # Sibling repos ask for a bump once their main is green
+  # (dispatch-lock-bump.yaml or ci.yaml in each).
   repository_dispatch:
     types: [lock-bump]
   schedule:
@@ -18,14 +21,15 @@ on:
 # fast sibling lock-bump lane separate from the nightly/manual nixpkgs lane so
 # sibling bumps can never cancel or overwrite a pending nixpkgs update.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'repository_dispatch' && 'lock-bump' || 'nixpkgs' }}
+  group: ${{ github.workflow }}-${{ (github.event_name == 'repository_dispatch' || inputs.sibling_bump) && 'lock-bump' || 'nixpkgs' }}
   cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
     env:
-      LOCK_BRANCH: ${{ github.event_name == 'repository_dispatch' && 'update-flake-lock' || 'update-nixpkgs' }}
+      SIBLING_BUMP: ${{ github.event_name == 'repository_dispatch' || inputs.sibling_bump == true }}
+      LOCK_BRANCH: ${{ (github.event_name == 'repository_dispatch' || inputs.sibling_bump) && 'update-flake-lock' || 'update-nixpkgs' }}
     permissions:
       contents: read
       actions: write  # re-queue this workflow when the lock PR moved
@@ -88,11 +92,11 @@ jobs:
           cp flake.lock /tmp/flake.lock.before
           echo "head=$head" >> "$GITHUB_OUTPUT"
 
-      - name: Update flake inputs (requested ones, else all but kleinbem-secrets)
+      - name: Update flake inputs (requested ones, else all that no sibling bumps)
         env:
-          # Manual run or sibling dispatch; validated against the flake below,
-          # so a typo or a foreign name fails here instead of in `nix`.
-          REQUESTED: ${{ github.event.inputs.inputs || github.event.client_payload.inputs }}
+          # Manual run; validated against the flake below, so a typo or a
+          # foreign name fails here instead of in `nix`.
+          REQUESTED: ${{ inputs.inputs }}
         run: |
           set -euo pipefail
           cd nix-config
@@ -119,7 +123,16 @@ jobs:
               fi
             done
           else
-            inputs=$(tr '\n' ' ' <<<"$all")
+            # These repos send a lock-bump after every green push. The nightly
+            # run (about 2 h of builds) skips them: both lock PRs would edit
+            # the same lines and it would conflict each time. A lock-bump run
+            # takes all of them, since GitHub drops all but the last queued run.
+            self_bumping="kleinbem-skills nix-devshells nix-gantry nix-hardware nix-omarchy nix-packages nix-presets nix-surveyor nix-templates"
+            if [ "$SIBLING_BUMP" = true ]; then
+              inputs="$self_bumping"
+            else
+              inputs=$(grep -vxF -f <(tr ' ' '\n' <<<"$self_bumping") <<<"$all" | tr '\n' ' ')
+            fi
           fi
           echo "Updating inputs: $inputs"
           # shellcheck disable=SC2086 # inputs is a space-separated list of inputs
@@ -159,9 +172,9 @@ jobs:
         # Also after a failed validation, like the nix-detour step.
         if: always()
         env:
-          REQUESTED: ${{ github.event.inputs.inputs || github.event.client_payload.inputs }}
+          REQUESTED: ${{ inputs.inputs }}
         run: |
-          if [[ -z $REQUESTED || " $REQUESTED " == *" nixpkgs "* ]]; then
+          if [[ $SIBLING_BUMP != true && -z $REQUESTED || " $REQUESTED " == *" nixpkgs "* ]]; then
             echo "build=fetches" >> "$GITHUB_OUTPUT"
           else
             echo "build=false" >> "$GITHUB_OUTPUT"
@@ -264,7 +277,7 @@ jobs:
           fi
 
       # Where the lock commit goes: on the open lock PR it extends, or on main.
-      # Re-queues a full update instead when either moved during validation.
+      # Re-queues itself instead when either moved during validation.
       - name: Choose the lock PR base
         id: pr-base
         if: github.ref == 'refs/heads/main'
@@ -272,10 +285,15 @@ jobs:
           GH_TOKEN: ${{ steps.app-token-post.outputs.token }}
           # Only for re-queueing this workflow (see below).
           DISPATCH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs.inputs }}
           BRANCH_NAME: ${{ env.LOCK_BRANCH }}
           REPO: ${{ github.repository }}
           BASE_SHA: ${{ steps.lock-pr.outputs.head }}
         run: |
+          requeue() {
+            GH_TOKEN="$DISPATCH_TOKEN" gh workflow run maintain.yml --ref main \
+              -f inputs="$REQUESTED" -F sibling_bump="$SIBLING_BUMP"
+          }
           cd nix-config
           if cmp -s flake.lock /tmp/flake.lock.before; then
             echo "flake.lock unchanged — nothing to commit."
@@ -286,7 +304,7 @@ jobs:
             # Validation takes minutes, and the lock PR can merge (deleting its
             # branch), close or move meanwhile. If it landed as-is, main now
             # carries the lock this run started from, so commit on top of main.
-            # Anything else: re-queue a full update, which starts afresh.
+            # Anything else: re-queue this run, which starts afresh.
             open_head="$(gh pr list --head "$BRANCH_NAME" --base main --state open \
               --json headRefOid --jq '.[0].headRefOid // empty')"
             if [ "$open_head" != "$BASE_SHA" ]; then
@@ -296,8 +314,8 @@ jobs:
                 echo "the lock PR at $BASE_SHA landed during validation, committing on main"
                 BASE_SHA=""
               else
-                echo "::warning::the lock PR moved away from $BASE_SHA during validation, re-queueing a full update"
-                GH_TOKEN="$DISPATCH_TOKEN" gh workflow run maintain.yml --ref main
+                echo "::warning::the lock PR moved away from $BASE_SHA during validation, re-queueing this run"
+                requeue
                 echo "skip=true" >> "$GITHUB_OUTPUT"
                 exit 0
               fi
@@ -310,8 +328,8 @@ jobs:
             main_sha=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
             git fetch --depth 1 origin "$main_sha"
             if ! git show "$main_sha:flake.lock" | cmp -s - /tmp/flake.lock.before; then
-              echo "::warning::flake.lock changed on main during validation, re-queueing a full update"
-              GH_TOKEN="$DISPATCH_TOKEN" gh workflow run maintain.yml --ref main
+              echo "::warning::flake.lock changed on main during validation, re-queueing this run"
+              requeue
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
@@ -331,5 +349,5 @@ jobs:
           branch: ${{ env.LOCK_BRANCH }}
           base-sha: ${{ steps.pr-base.outputs.sha }}
           reset-to: ${{ steps.pr-base.outputs.reset-to }}
-          title: "${{ github.event_name == 'repository_dispatch' && 'chore: update flake.lock' || 'chore: update nixpkgs & flake.lock' }}"
+          title: "${{ (github.event_name == 'repository_dispatch' || inputs.sibling_bump) && 'chore: update flake.lock' || 'chore: update nixpkgs & flake.lock' }}"
           body: Automated lockfile update. Check re-validates the new inputs on this PR; auto-merge is enabled and lands this once it's green.
