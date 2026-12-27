@@ -39,15 +39,15 @@ import yaml
 
 # Determine workspace roots
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _fleet import CONFIG, META_ROOT, NIX_CONFIG  # noqa: E402  # sys.path adjusted for sibling scripts/
-from _infra_scanners import (  # noqa: E402  # sys.path adjusted for sibling scripts/
+from _fleet import CONFIG, META_ROOT, NIX_CONFIG
+from _infra_scanners import (
     build_home_manager_catalog,
     build_system_modules,
     scan_host_containers,
     scan_host_disko,
     scan_host_secrets,
 )
-from nix_surveyor.parse import (  # noqa: E402  # sys.path adjusted for sibling scripts/
+from nix_surveyor.parse import (
     consumer_paths_in_file,
     extract_imports_in_file,
 )
