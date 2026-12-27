@@ -4,7 +4,8 @@
 # nix-surveyor.toml),
 # SYSTEM_REFERENCE.md and INFRASTRUCTURE.yaml (generate-*.py here).
 # Paths resolve from the script's location. --no-ci skips the gh calls
-# (faster, but no CI Status section).
+# (faster, but no CI Status section). Exits 3 when a generator failed and its
+# document is stale.
 
 set -euo pipefail
 
@@ -36,6 +37,15 @@ echo "🔍 Generating System Reference for AI assistants…"
   --meta "$META_ROOT" \
   "$@"
 
-# A failing document keeps its old file; the others are still written.
-"$PY_ENV/bin/nix-surveyor" -C "$NIX_CONFIG_ROOT" docs || echo "⚠️  nix-surveyor docs failed (non-fatal)"
-"$PYTHON" "$SCRIPT_DIR/generate-infra-yaml.py" || echo "⚠️  Infrastructure YAML generation failed (non-fatal)"
+# A failing document keeps its old file and the others are still written.
+# Exit 3 then: a stale doc reads like a current one, but the rest can be used.
+failed=0
+"$PY_ENV/bin/nix-surveyor" -C "$NIX_CONFIG_ROOT" docs || {
+  echo "❌ nix-surveyor docs failed" >&2
+  failed=3
+}
+"$PYTHON" "$SCRIPT_DIR/generate-infra-yaml.py" || {
+  echo "❌ Infrastructure YAML generation failed" >&2
+  failed=3
+}
+exit "$failed"

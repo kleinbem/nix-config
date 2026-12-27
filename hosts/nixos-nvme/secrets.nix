@@ -261,17 +261,9 @@ in
       paperless_password = {
         neededForUsers = true;
       };
-    }
-    # AnythingLLM API key (created in its UI, Settings → API Keys) for the
-    # vault sync, which runs as a home-manager user service.
-    // lib.optionalAttrs config.my.anythingllmVaultSync.enable {
-      anythingllm_api_key = {
-        owner = "martin";
-        sopsFile = secretFile "nix/per-host/nixos-nvme.yaml";
-      };
     };
-    # (Stalwart's admin secret lives with the container, on mac-mini —
-    # hosts/mac-mini/secrets.nix, keyed to nix/per-container/stalwart.yaml.)
+    # (Stalwart's admin secret lives with the container, on nasbook —
+    # hosts/nasbook/secrets.nix, keyed to nix/per-container/stalwart.yaml.)
 
     # --- Templated Env Files ---
     # Default mode 0400: each env file is read as root by systemd's

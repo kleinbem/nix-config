@@ -40,7 +40,7 @@ To enable something only on GNOME hosts:
 ```nix
 { osConfig, lib, ... }:
 {
-  modules.gnome.enable = lib.mkDefault osConfig.my.desktop.gnome.enable;
+  modules.gnome.enable = lib.mkDefault (osConfig.my.desktop.gnome.enable or false);
 }
 ```
 

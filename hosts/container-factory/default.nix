@@ -31,8 +31,9 @@ let
       ip = "${myInventory.network.nodes.attic.ip}/24"; # core-pi
       hostDataDir = dataDir "attic";
       secretsFile = "/run/secrets/factory-dummy";
+      autoReap.enable = true;
       # Baked into the closure (the container applies it to the cache on
-      # start), so it is set here, not on core-pi.
+      # start); kept in sync with hosts/core-pi/default.nix.
       inherit (import ../../modules/nixos/keys.nix) upstreamCacheKeyNames;
     };
     code-server = {
@@ -50,7 +51,7 @@ let
       ip = "${myInventory.network.nodes.open-webui.ip}/24"; # mac-mini
       hostDataDir = dataDir "open-webui";
       secretsFile = "/run/secrets/factory-dummy";
-      openaiUrl = "http://${myInventory.hosts.orin-nano.ip}:11434/v1";
+      openaiUrl = "http://${myInventory.hosts.orin-nano.ip}:9337/v1";
       oidc.enable = true;
     };
     qdrant = {
@@ -137,6 +138,17 @@ let
     monitoring = {
       ip = "${myInventory.network.nodes.monitoring.ip}/24"; # mac-mini
       hostDataDir = dataDir "monitoring";
+      # Must match mac-mini: nodeTargets is baked into VictoriaMetrics's scrape config.
+      nodeTargets = [
+        myInventory.hosts.nixos-nvme.ip
+        myInventory.hosts.core-gateway.ip
+        myInventory.hosts.ap-upstairs.ip
+        myInventory.hosts.core-pi.ip
+        myInventory.hosts.hass-pi.ip
+        "10.85.50.1" # mac-mini itself
+      ];
+      # Non-null so the cached closure includes EnvironmentFile=/run/secrets/grafana.env.
+      grafanaEnvFile = "/run/secrets/factory-dummy";
       # Non-null so the cached closure includes the auth.generic_oauth block.
       grafanaOidc = {
         enable = true;
@@ -152,7 +164,7 @@ let
       hostDataDir = dataDir "anythingllm";
     };
     buzz = {
-      ip = ip 48;
+      ip = "${myInventory.network.nodes.buzz.ip}/24"; # nixos-nvme
       hostDataDir = dataDir "buzz";
       secretsFile = "/run/secrets/factory-dummy";
       typesenseApiKeyFile = "/run/secrets/factory-dummy";
@@ -174,7 +186,9 @@ let
     hermes = {
       ip = "${myInventory.network.nodes.hermes.ip}/24"; # mac-mini
       hostDataDir = dataDir "hermes";
+      ollamaUrl = "https://litellm.internal/v1";
       secretsFile = "/run/secrets/factory-dummy";
+      discord.enable = true;
       # A host-side nftables table, not part of the closure; the factory
       # has no nftables and never boots (nix-presets asserts it).
       egress.restrictLan = false;
@@ -182,7 +196,9 @@ let
     caddy = {
       ip = "${myInventory.network.nodes.caddy.ip}/24"; # core-pi
       hostIP = myInventory.network.nodes.caddy.ip;
-      proxyTargets = lib.filterAttrs (_: v: v ? externalPort) myInventory.network.nodes;
+      proxyTargets = lib.filterAttrs (
+        _: v: v ? externalPort && (v.enabled or true)
+      ) myInventory.network.nodes;
       authUpstream = "${myInventory.network.nodes.authentik.ip}:${toString myInventory.network.nodes.authentik.port}";
       globalMaintenance = myInventory.network.globalMaintenance;
       # Must match core-pi's staticSites: the vhosts are built here, core-pi
@@ -192,7 +208,10 @@ let
       };
     };
     cups.ip = "${myInventory.network.nodes.cups.ip}/24"; # core-pi
-    frigate.ip = ip 39;
+    # Settings shared with orin-nano, which runs this closure.
+    frigate = import ../orin-nano/frigate-settings.nix // {
+      ip = "${myInventory.network.nodes.frigate.ip}/24";
+    };
     home-assistant.ip = "${myInventory.network.nodes.home-assistant.ip}/24"; # hass-pi
     paperless.ip = "${myInventory.network.nodes.paperless.ip}/24"; # nasbook
     stalwart = {
@@ -274,7 +293,7 @@ let
       # Non-null so the cached closure includes the config-setup branch.
       endpointsFile = "/run/secrets/factory-dummy";
       alerting.ntfy = {
-        url = "https://ntfy.kleinbem.dev";
+        url = "https://${myInventory.network.nodes.ntfy.domain}";
         topicFile = "/run/secrets/factory-dummy";
       };
       alerting.fallback.topicFile = "/run/secrets/factory-dummy";
@@ -293,8 +312,8 @@ let
     ntfy.ip = "${myInventory.network.nodes.ntfy.ip}/24"; # core-pi
     agent-team.ip = "${myInventory.network.nodes.agent-team.ip}/24"; # nasbook
     netdata = { };
-    syncthing.ip = "${myInventory.network.nodes.syncthing.ip}/24"; # nasbook
-    backup.ip = "${myInventory.network.nodes.backup.ip}/24"; # nasbook
+    syncthing.ip = "${myInventory.network.nodes.syncthing.ip}/24"; # nasbook (arm.nix overrides for orin-nano)
+    backup.ip = "10.85.46.128/24"; # nixos-nvme (only host running the backup container)
     dev-db = {
       ip = "${myInventory.network.nodes.dev-db.ip}/24"; # nixos-nvme
       hostDataDir = dataDir "dev-db";

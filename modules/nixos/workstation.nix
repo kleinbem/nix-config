@@ -20,7 +20,6 @@
   ];
 
   imports = [
-    ./snapper.nix
     inputs.lanzaboote.nixosModules.lanzaboote
   ];
 

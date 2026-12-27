@@ -7,6 +7,7 @@
   pkgs,
   inputs,
   options,
+  myInventory,
   ...
 }:
 let
@@ -78,7 +79,7 @@ let
               if [ -n "$topic" ] && curl -fsS --max-time 15 "''${auth[@]}" \
                 -H "Title: ${cfg.hostName}: deploy stuck" -H "Tags: warning" \
                 -d "comin has waited $((waited / 3600)) h to build $what; see journalctl -u comin-assemble." \
-                "https://ntfy.kleinbem.dev/$topic" >/dev/null; then
+                "https://${myInventory.network.nodes.ntfy.domain}/$topic" >/dev/null; then
                 touch "${stateDir}/$uuid.alerted"
               else
                 echo "comin-assemble: stuck-deploy alert for $what not sent; retrying next run"
@@ -178,6 +179,25 @@ let
         fi
         sleep 30
       done
+    '';
+  };
+
+  # Sync standalone container closures right after a successful host switch
+  # instead of waiting up to a day for the nightly update-containers.timer.
+  # Runs --no-block so comin returns immediately; update-containers.service
+  # only restarts containers whose closure changed.
+  postDeploy = pkgs.writeShellApplication {
+    name = "comin-post-deploy";
+    runtimeInputs = [
+      pkgs.systemd
+    ];
+    text = ''
+      [ "''${COMIN_STATUS:-}" = "done" ] || exit 0
+      # Skip ephemeral testingBranch deploys; only sync containers on the main deploy branch.
+      [ "''${COMIN_GIT_REF:-}" = "origin/${cfg.branch}" ] || exit 0
+      if [ "$(systemctl show -p LoadState --value update-containers.service 2>/dev/null || true)" = "loaded" ]; then
+        systemctl start --no-block update-containers.service
+      fi
     '';
   };
 in
@@ -313,6 +333,8 @@ in
 
         services.comin = {
           enable = true;
+          # comin's module defaults to pkgs.comin, which only its overlay adds.
+          package = inputs.comin.packages.${pkgs.stdenv.hostPlatform.system}.comin;
           hostname = cfg.hostName;
           inherit (cfg) buildTimeout;
           remotes = [
@@ -328,6 +350,7 @@ in
           ];
           gpgPublicKeyPaths = lib.mkIf cfg.verifySignatures [ "${../../pki/github-web-flow.asc}" ];
           sshAllowedSignersPath = lib.mkIf cfg.verifySignatures "${allowedSigners}";
+          postDeploymentCommand = lib.getExe postDeploy;
           exporter.port = cfg.exporter.port;
         };
 
@@ -374,11 +397,6 @@ in
       (lib.mkIf (cfg.deployAt != null) {
         services.comin = {
           deployConfirmer.mode = "manual";
-          # `accept --for`: upstream: nlewo/comin#243. Drop once the comin
-          # input has it.
-          package = inputs.comin.packages.${pkgs.stdenv.hostPlatform.system}.comin.overrideAttrs (old: {
-            patches = (old.patches or [ ]) ++ [ ./comin-confirm-for.patch ];
-          });
         };
         systemd.services.comin-deploy = {
           description = "Switch to the generation comin holds for deployAt";

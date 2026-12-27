@@ -78,7 +78,7 @@ in
 
     herdr-remote-client = {
       enable = true;
-      serverIp = "10.0.0.5"; # nixos-nvme physical LAN IP (inventory.nix)
+      serverIp = myInventory.hosts.nixos-nvme.physicalIp;
     };
 
     # Fleet wiring and required secrets: modules/nixos/backup.nix. tang,
@@ -140,23 +140,6 @@ in
         hostDataDir = "/mnt/data/Archive/Paperless";
         hostConsumptionDir = "/mnt/data/Archive/Inbox";
         passwordFile = config.sops.secrets.paperless_password.path;
-      };
-
-      agent-team = {
-        enable = false;
-        ip = "${myInventory.network.nodes.agent-team.ip}/24";
-      };
-
-      monitoring = {
-        enable = false;
-        ip = "${myInventory.network.nodes.monitoring.ip}/24";
-        hostDataDir = "/var/lib/images/monitoring";
-        # Automatically scrape the host and important infrastructure nodes
-        nodeTargets = [
-          myInventory.hosts.nixos-nvme.ip
-          myInventory.hosts.core-gateway.ip
-          myInventory.hosts.ap-upstairs.ip
-        ];
       };
 
       loki = {
@@ -247,7 +230,29 @@ in
         privateKeyFile = lib.mkIf config.my.containers.coderabbit-steward.enable config.sops.secrets.coderabbit_steward_app_private_key.path;
       };
     };
+    zeroTrust.extraFlows = [
+      {
+        src = myInventory.network.nodes.roundcube.ip;
+        dst = myInventory.network.nodes.stalwart.ip;
+        dport = 143;
+        comment = "Roundcube -> Stalwart IMAP";
+      }
+      {
+        src = myInventory.network.nodes.roundcube.ip;
+        dst = myInventory.network.nodes.stalwart.ip;
+        dport = 587;
+        comment = "Roundcube -> Stalwart SMTP submission";
+      }
+      {
+        src = myInventory.network.nodes.roundcube.ip;
+        dst = myInventory.network.nodes.stalwart.ip;
+        dport = 993;
+        comment = "Roundcube -> Stalwart IMAPS";
+      }
+    ];
+
     monitoring.node.enable = true;
+    services.tang.enable = true;
   };
 
   systemd = {
@@ -268,10 +273,6 @@ in
       "d /mnt/data/Archive 0755 martin users - -"
       "d /mnt/data/Archive/Inbox 0755 martin users - -"
       "d /mnt/data/Archive/Paperless 0755 root root - -"
-      # agent-team's bind-mount sources; the container won't start without them.
-      "d /var/lib/images/agent-team - - - - -"
-      "d /var/lib/images/agent-team/workspace - - - - -"
-      "d /var/lib/images/agent-team/state - - - - -"
     ];
   };
 
@@ -365,5 +366,4 @@ in
   };
 
   system.stateVersion = "25.11"; # Or whatever the current state version is
-  my.services.tang.enable = true;
 }

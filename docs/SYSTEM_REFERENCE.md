@@ -1,6 +1,6 @@
 # 🏗️ System Reference (Auto-generated)
 
-*Pin: nixpkgs `c5553051` · home-manager `8eb1f6c4` · sops-nix `c60841d5`*
+*Pin: nixpkgs `23bf3288` · home-manager `46141248` · sops-nix `031cadb3`*
 
 > [!IMPORTANT]
 > This file contains the "ground truth" for the current NixOS infrastructure.
@@ -8,15 +8,15 @@
 
 ## 📦 Core Revisions
 
-- **nixpkgs**: [`c5553051`](https://github.com/NixOS/nixpkgs/commit/c5553051)
-- **home-manager**: `8eb1f6c4`
-- **sops-nix**: `c60841d5`
-- **devenv**: `8df36949`
-- **nix-packages**: `36f1dac7`
-- **nix-hardware**: `c82949de`
-- **nix-presets**: `b1b4a506`
-- **nix-devshells**: `1ab963c8`
-- **nix-gantry**: `74bf5c22`
+- **nixpkgs**: [`23bf3288`](https://github.com/NixOS/nixpkgs/commit/23bf3288)
+- **home-manager**: `46141248`
+- **sops-nix**: `031cadb3`
+- **devenv**: `1ed5c621`
+- **nix-packages**: `b0bc1b05`
+- **nix-hardware**: `2f51c1e7`
+- **nix-presets**: `0c9c572d`
+- **nix-devshells**: `eeeaac7c`
+- **nix-gantry**: `f0943b28`
 
 ## 🖥️ Managed Hosts
 
@@ -58,7 +58,7 @@
 ### mac-mini
 
 - 🪽 **Hermes Agent** (`hermes`) `10.85.50.7` — Nous Research self-improving agent (Discord gateway, local LLM backend). [AIRLOCK: Restricted Egress] _[src: nix-presets/containers/hermes.nix:14]_
-- 🧠 **Hindsight** (`hindsight`) `10.85.50.10:8888` — Shared agent memory (retain/recall over MCP). _[src: nix-presets/containers/hindsight.nix:26]_
+- 🧠 **Hindsight** (`hindsight`) `10.85.50.10:8888` — Shared agent memory (retain/recall over MCP). _[src: nix-presets/containers/hindsight.nix:27]_
 - 📊 **Monitoring** (`monitoring`) `10.85.50.2:3000` → `grafana.kleinbem.dev` — VictoriaMetrics + Grafana Stack. _[src: nix-presets/containers/monitoring.nix:16]_
 - 🤖 **Open WebUI** (`open-webui`) `10.85.50.3:8080` → `chat.kleinbem.dev` — AI Chat interface via Ollama. _[src: nix-presets/containers/open-webui.nix:20]_
 - 📦 **persona-runtime** (`persona-runtime`) _[src: nix-presets/containers/persona-runtime.nix:155]_
@@ -80,7 +80,7 @@
 
 - 💾 **Restic Backup** (`backup`) `10.85.47.128` — Daily system backup container. _[src: nix-presets/containers/backup.nix:12]_
 - 🐝 **Buzz** (`buzz`) `10.85.46.131:3000` → `buzz.kleinbem.dev` — Block/Nostr team chat + git + AI-agent workspace, self-hosted from source (no Docker). [AIRLOCK: Restricted Egress] _[src: nix-presets/containers/buzz.nix:41]_
-- 🛡️ **Caido Security** (`caido`) `10.85.46.133:8080` → `caido.kleinbem.dev` — Headless web security proxy & auditing daemon. _[src: nix-presets/containers/caido.nix:16]_
+- 🛡️ **Caido Security** (`caido`) `10.85.46.133:8080` — Headless web security proxy & auditing daemon. _[src: nix-presets/containers/caido.nix:16]_
 - 💻 **Code Server** (`code-server`) `10.85.46.22:4444` → `code.kleinbem.dev` — VS Code IDE in a hardened core container. _[src: nix-presets/containers/code-server.nix:14]_
 - 🗄️ **Dev Database** (`dev-db`) `10.85.46.132:5432` — Shared PostgreSQL 17 & Redis instance for devshells. _[src: nix-presets/containers/dev-db.nix:16]_
 - 📊 **Netdata** (`netdata`) `10.85.46.122:19999` — Real-time per-second telemetry. _[src: nix-presets/containers/netdata.nix:13]_
@@ -115,7 +115,7 @@
 - `node-red` — Node-RED _[src: nix-presets/containers/node-red.nix:19]_
 - `ollama` — Ollama _[src: nix-presets/containers/ollama.nix:13]_
 - `ollama-orin` — Ollama Orin Nano
-- `playground` — Playground _[src: nix-presets/containers/playground.nix:14]_
+- `playground` — Playground _[src: nix-presets/containers/playground.nix:27]_
 - `revue` — Revue AI Reviewer _[src: nix-presets/containers/revue.nix:39]_
 - `standalone` _[src: nix-presets/containers/common.nix:3]_
 - `syncthing-orin` — Syncthing (Orin)

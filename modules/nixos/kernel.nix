@@ -12,30 +12,31 @@
       "net.ipv4.tcp_fastopen" = 3;
 
       "kernel.nmi_watchdog" = 1; # recover from hard hangs
-      "vm.transparent_hugepage.enabled" = "madvise";
 
-      # Memory: zram-first, MGLRU on, flush dirty pages early.
+      # Memory: zram-first, flush dirty pages early (THP is set via kernelParams,
+      # MGLRU via systemd.tmpfiles.rules since /sys/kernel/mm/* are sysfs, not sysctl).
       "vm.swappiness" = lib.mkDefault 150;
       "vm.vfs_cache_pressure" = lib.mkDefault 50;
-      "kernel.mm.lru_gen.enabled" = 7;
       "vm.watermark_boost_factor" = 0;
       "vm.dirty_ratio" = 5;
       "vm.dirty_background_ratio" = 2;
     };
 
     kernelParams = [
-      "intel_pstate=active"
       "transparent_hugepage=madvise"
       "nvme_load_type=1"
-      "i915.enable_guc=3" # GuC/HuC on 12th/13th gen Intel
-      "snd_hda_intel.power_save=0"
-      "snd_hda_intel.power_save_controller=N"
       "quiet"
       "loglevel=3"
       "systemd.show_status=auto"
       "rd.udev.log_level=3"
-      "acpi_osi=Linux"
       "audit=1" # auditd events (audit.nix)
+    ]
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isx86 [
+      "intel_pstate=active"
+      "i915.enable_guc=3" # GuC/HuC on 12th/13th gen Intel
+      "snd_hda_intel.power_save=0"
+      "snd_hda_intel.power_save_controller=N"
+      "acpi_osi=Linux"
     ];
 
     # Early KMS for i915; the module does not exist in the Tegra kernel.
@@ -43,6 +44,9 @@
 
     crashDump.enable = true;
   };
+
+  # MGLRU lives in sysfs (/sys/kernel/mm/*), not sysctl; `w` is a no-op if absent.
+  systemd.tmpfiles.rules = [ "w /sys/kernel/mm/lru_gen/enabled - - - - 7" ];
 
   # thermald does not compile on aarch64.
   services.thermald.enable = lib.mkDefault pkgs.stdenv.hostPlatform.isx86;

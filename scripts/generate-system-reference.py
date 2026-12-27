@@ -54,7 +54,6 @@ def run_cmd(args: list[str], cwd: Path | None = None) -> str | None:
 
 def load_inventory(nix_config: Path) -> dict[str, Any]:
     """Read inventory.nix's hosts + network.nodes as JSON."""
-    out: dict[str, Any] = {"hosts": {}, "services": {}}
     h = run_cmd(
         ["nix", "eval", "--json", "--file", str(nix_config / "inventory.nix"), "hosts"]
     )
@@ -68,11 +67,12 @@ def load_inventory(nix_config: Path) -> dict[str, Any]:
             "network.nodes",
         ]
     )
-    if h:
-        out["hosts"] = json.loads(h)
-    if s:
-        out["services"] = json.loads(s)
-    return out
+    if h is None or s is None:
+        raise RuntimeError(
+            "failed to evaluate inventory.nix (hosts or network.nodes); "
+            "refusing to write an empty SYSTEM_REFERENCE.md"
+        )
+    return {"hosts": json.loads(h), "services": json.loads(s)}
 
 
 def load_closure_pins(nix_config: Path) -> dict[str, str]:

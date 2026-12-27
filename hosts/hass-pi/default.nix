@@ -132,7 +132,7 @@ in
 
     herdr-remote-client = {
       enable = true;
-      serverIp = "10.0.0.5"; # nixos-nvme physical LAN IP (inventory.nix)
+      serverIp = myInventory.hosts.nixos-nvme.physicalIp;
     };
 
     services.tang.enable = true;
@@ -168,6 +168,28 @@ in
         };
       };
     };
+
+    zeroTrust.extraFlows = [
+      {
+        src = myInventory.network.nodes.music-assistant.ip;
+        dst = myInventory.network.nodes.home-assistant.ip;
+        proto = "udp";
+        dport = 5353;
+        comment = "Music Assistant -> Home Assistant (unicast mDNS)";
+      }
+      {
+        src = myInventory.network.nodes.home-assistant.ip;
+        dst = myInventory.network.nodes.wyoming.ip;
+        dport = config.my.containers.wyoming.piper.port;
+        comment = "Home Assistant -> Wyoming Piper TTS";
+      }
+      {
+        src = myInventory.network.nodes.home-assistant.ip;
+        dst = myInventory.network.nodes.wyoming.ip;
+        dport = config.my.containers.wyoming.whisper.port;
+        comment = "Home Assistant -> Wyoming Whisper STT";
+      }
+    ];
 
     # ─── Containers ──────────────────────────────────────────────
     containers = {

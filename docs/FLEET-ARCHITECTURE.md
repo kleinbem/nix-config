@@ -515,7 +515,8 @@ CI audit-versions detects drift
 2. Land the change in kleinbem-secrets
 3. In nix-config: nix flake update kleinbem-secrets, land it in a PR
 4. Hosts deploy it from production
-5. Verify in logs that new credentials work
+5. Restart or reload any service whose sops secret/template has no `restartUnits` (e.g. `garage.service`)
+6. Verify in logs that new credentials work
 ```
 
 ---
@@ -525,10 +526,10 @@ CI audit-versions detects drift
 ### If Core-Pi Down (Cache Lost)
 
 ```
-1. Devices can't pull from cache
-2. Build locally (slow, CPU-intensive)
-3. Set substituters = [] in nix.conf (force local)
-4. Recover core-pi from backup
+1. Devices with requireCache (comin max-jobs = 0) cannot pull or build automatically
+2. For emergency updates, deploy manually (e.g. `just deployment::deploy <host>` or on-host
+   `sudo nixos-rebuild switch --option substituters "https://cache.nixos.org" --option max-jobs auto`)
+3. Recover core-pi from backup
 ```
 
 ### If Gateway Down (No Internet)
@@ -544,8 +545,9 @@ CI audit-versions detects drift
 ### If NixOS Config Broken
 
 ```
-1. Boot to previous generation (automatic on failure)
-2. Or: `jj revert -r <bad> -o @`, landed as a PR; hosts deploy it from production
+1. Manually roll back on the host: pick the previous generation in the boot menu,
+   or run `sudo nixos-rebuild switch --rollback` (rollback is not automatic)
+2. Land a revert PR (`jj revert -r <bad> -o @`); hosts deploy it from production
 3. Rollback procedure documented in DEPLOYMENT-STRATEGY.md
 ```
 
@@ -572,7 +574,7 @@ CI audit-versions detects drift
 3. **Pull deployment** — hosts deploy signed `production` heads after CI caches them
 4. **Secrets encrypted at rest** — sops + age, decrypted only at activation
 5. **Cache-first builds** — Attic for fast deployments
-6. **Self-healing rollback** — Previous generation always available
+6. **Manual generation rollback** — Previous generations stay available in the boot menu and via `nixos-rebuild switch --rollback`
 7. **Cross-repo coordination** — repos.nix as single source of truth
 8. **Documented operations** — Procedures for all common tasks
 

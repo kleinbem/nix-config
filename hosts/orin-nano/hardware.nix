@@ -168,8 +168,6 @@ in
     };
   };
 
-  security.tpm2.enable = true;
-
   # Disko handles all fileSystems (/, /boot, /mnt/data, and /mnt/data/frigate
   # on the second SSD — see disko.nix + the stage-2 crypttab in services.nix)
   disko.devices.disk.main.device = lib.mkDefault "/dev/nvme0n1";

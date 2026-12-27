@@ -1,6 +1,11 @@
 {
   device ? "/dev/sdc",
   secondDiskDevice ? "/dev/nvme1n1",
+  # Path to a file containing the LUKS passphrase, for non-interactive format
+  # during scripted provisioning (orin-install-usb generates a random
+  # passphrase and writes it here instead of prompting). null preserves the
+  # normal interactive cryptsetup prompt for manual/other-host use.
+  passwordFile ? null,
   ...
 }:
 {
@@ -19,6 +24,7 @@
                 type = "filesystem";
                 format = "vfat";
                 mountpoint = "/boot";
+                mountOptions = [ "umask=0077" ];
               };
             };
             swap = {
@@ -34,6 +40,7 @@
               content = {
                 type = "luks";
                 name = "orin_crypt";
+                inherit passwordFile;
                 settings = {
                   allowDiscards = true;
                   crypttabExtraOpts = [

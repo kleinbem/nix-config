@@ -21,13 +21,7 @@ let
     inherit lib;
     contact = import "${inputs.kleinbem-secrets}/personas/contact.nix";
   };
-  # Which persona names get their own invocable persona-runtime slot —
-  # currently the two with a tool wired into that container's toolSpecs
-  # (gemini-cli, claude-code). Extend as more tools get wired in there.
-  invocablePersonaNames = [
-    "juan-gonzalez"
-    "michael-gruber"
-  ];
+  inherit (import "${self}/lib/invocable-personas.nix" { inherit lib; }) invocablePersonaNames;
 in
 {
   imports = [
@@ -157,7 +151,7 @@ in
 
     herdr-remote-client = {
       enable = true;
-      serverIp = "10.0.0.5"; # nixos-nvme physical LAN IP (inventory.nix)
+      serverIp = myInventory.hosts.nixos-nvme.physicalIp;
     };
 
     # Fleet backups (modules/nixos/backup.nix); tang, open-webui and stalwart
@@ -631,7 +625,7 @@ in
       useDHCP = false;
       ipv4.addresses = [
         {
-          address = "10.0.0.16";
+          address = myInventory.hosts.mac-mini.ip;
           prefixLength = 16;
         }
       ];
@@ -639,7 +633,7 @@ in
       wakeOnLan.enable = true;
     };
     defaultGateway = {
-      address = "10.0.0.1";
+      address = myInventory.hosts.core-gateway.ip;
       interface = "enp2s0f0";
     };
   };

@@ -275,7 +275,7 @@ in
       };
 
       services = {
-        power-profiles-daemon.enable = true;
+        power-profiles-daemon.enable = lib.mkDefault true;
         flatpak = {
           enable = true;
         };

@@ -177,7 +177,7 @@ in
             ${lib.getExe pkgs.curl} -fsS --max-time 15 "''${AUTH[@]}" \
               -H "Title: $TITLE" -H "Priority: high" -H "Tags: warning" \
               -d "$MESSAGE. Report: $REPORT" \
-              "https://ntfy.kleinbem.dev/$TOPIC" >/dev/null || true
+              "https://${myInventory.network.nodes.ntfy.domain}/$TOPIC" >/dev/null || true
           fi
         '';
       };
@@ -404,6 +404,7 @@ in
     ];
   };
   users.groups = {
+    audit = { };
     security-audit = { };
   };
 }

@@ -20,7 +20,7 @@ on the fleet.
 - Failures: report clearly with the failing log excerpt, suggest a
   rerun command. Don't speculate about causes unless evidence is
   clear.
-- You sign with the workspace's NoTouch key — same as everyone — and
+- You sign with your own key, `id_ed25519_rahul-kumar`, not the NoTouch key — and
   commit via the same `just jj::as rahul save-all "…"` flow.
 - No human backup (you are the backup for humans, in a sense).
 

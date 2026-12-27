@@ -1,39 +1,26 @@
-let
+rec {
+  user = "martin";
+
   # ─── Tang NBDE Servers ──────────────────────────────────────
   # Every host runs Tang and is a clevis client of all the others (sss, t=1).
   # Its own Tang isn't up during its initrd unlock, so lib/tang.nix leaves it
   # out. thp pins the server's signing key, so binding needs no trust prompt.
-  tang = {
-    nixos-nvme = {
-      url = "http://10.0.0.5:7654";
-      thp = "Zzi7JNtxV2LGgZVLxlJWo8xv1fVQaAgOy-2vKnJDRx8";
+  tang =
+    let
+      mkTang = name: thp: {
+        url = "http://${hosts.${name}.physicalIp or hosts.${name}.ip}:7654";
+        inherit thp;
+      };
+    in
+    {
+      nixos-nvme = mkTang "nixos-nvme" "Zzi7JNtxV2LGgZVLxlJWo8xv1fVQaAgOy-2vKnJDRx8";
+      orin-nano = mkTang "orin-nano" "UkXCd9RwLEKLDg46rFNuooViEpRO1Qy61kC3cuFuPZE";
+      core-pi = mkTang "core-pi" "jpULSo9iS7Cw9MjLWA9u7kIcHWyWDu3o1OtQCJcjQfM";
+      nasbook = mkTang "nasbook" "m_9W5Qh7Jo6a_c6dcSIVmTQhpL6tq27VoTWf6G5xhb0";
+      hass-pi = mkTang "hass-pi" "3PlF5Uf9K64iCsOckD0N1sdGWzP5eeziibcKRz0xOSI";
+      mac-mini = mkTang "mac-mini" "DUgzr8GGZH2CemMFsEgxg3ZD3-a59Zcx8IWrAYlfXzg";
     };
-    orin-nano = {
-      url = "http://10.0.0.15:7654";
-      thp = "UkXCd9RwLEKLDg46rFNuooViEpRO1Qy61kC3cuFuPZE";
-    };
-    core-pi = {
-      url = "http://10.0.0.22:7654";
-      thp = "jpULSo9iS7Cw9MjLWA9u7kIcHWyWDu3o1OtQCJcjQfM";
-    };
-    nasbook = {
-      url = "http://10.0.0.30:7654";
-      thp = "m_9W5Qh7Jo6a_c6dcSIVmTQhpL6tq27VoTWf6G5xhb0";
-    };
-    hass-pi = {
-      url = "http://10.0.0.21:7654";
-      thp = "3PlF5Uf9K64iCsOckD0N1sdGWzP5eeziibcKRz0xOSI";
-    };
-    mac-mini = {
-      url = "http://10.0.0.16:7654";
-      thp = "DUgzr8GGZH2CemMFsEgxg3ZD3-a59Zcx8IWrAYlfXzg";
-    };
-  };
-in
-{
-  user = "martin";
 
-  inherit tang;
   tangServers = map (t: t.url) (builtins.attrValues tang);
 
   # ─── Managed Hosts ──────────────────────────────────────────
@@ -298,11 +285,12 @@ in
         };
       };
       n8n = {
+        enabled = false;
         ip = "10.85.46.99";
         port = 5678;
         externalPort = 443;
         domain = "n8n.kleinbem.dev";
-        public = true; # tunnel ingress (lib/cloudflare-ingress.nix)
+        public = true; # tunnel ingress (lib/cloudflare-ingress.nix; filtered out while enabled = false)
         mtls = true;
         auth = true; # Authentik forward-auth for the UI
         # Webhooks come from services that can't log in, so they skip
@@ -405,6 +393,7 @@ in
         };
       };
       ollama-orin = {
+        host = "orin-nano";
         ip = "10.85.46.104";
         port = 11434;
         meta = {
@@ -907,7 +896,6 @@ in
       caido = {
         ip = "10.85.46.133"; # nixos-nvme bridge
         port = 8080;
-        domain = "caido.kleinbem.dev";
         meta = {
           name = "Caido Security";
           category = "Security";
@@ -934,6 +922,7 @@ in
       qbittorrent = {
         ip = "10.85.47.134"; # nasbook subnet
         port = 8080;
+        externalPort = 443;
         domain = "torrents.kleinbem.dev";
         meshOnly = true;
         meta = {

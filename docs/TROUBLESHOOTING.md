@@ -69,9 +69,9 @@ cat ~/.ssh/authorized_keys  # On remote
 |-------|-----|
 | Host offline | Power on device, check LAN connectivity |
 | SSH not listening | `systemctl restart sshd` |
-| Firewall blocking | Check `networking.firewall.allowedTCPPorts` in config |
+| Firewall blocking | Check `networking.firewall.interfaces.<iface>.allowedTCPPorts` (e.g. `wt0`) or `allowedTCPPorts` in host config |
 | Wrong key | Verify SSH key in inventory.nix or users/*/nixos.nix |
-| firewall.enable = true but no rules | Add SSH port: `allowedTCPPorts = [ 22 ]` |
+| firewall.enable = true but no rules | Add port 22 to the intended interface rule (e.g. `interfaces.wt0.allowedTCPPorts = [ 22 ]`), not globally unless LAN SSH is explicitly wanted |
 
 ---
 
@@ -102,10 +102,12 @@ grep "openssh.authorizedKeys" hosts/<device>/default.nix
    just deployment::deploy <device>
    ```
 
-2. **Manual fix (via console/serial):**
+2. **Manual fix (via console/serial — `ssh-copy-id` won't work when publickey auth is rejecting you):**
    ```bash
-   sudo cat /etc/ssh/ssh_host_*_key.pub  # Check host keys
-   ssh-copy-id -i ~/.ssh/id_ed25519.pub martin@<device>
+   # On the host console, inspect the declared key file and temporarily restore access:
+   cat /etc/ssh/authorized_keys.d/martin
+   # Add your public key temporarily to ~/.ssh/authorized_keys (if needed), then fix
+   # users.users.martin.openssh.authorizedKeys.keys in nix-config and redeploy so the fix is declarative.
    ```
 
 3. **Check users config:**
@@ -265,7 +267,9 @@ grep imports hosts/<device>/default.nix
    jj diff -r <change>
    ```
 
-2. **Roll back:** revert the bad commit in a PR (`jj revert -r <bad> -o @`). See [DEPLOYMENT-STRATEGY.md](DEPLOYMENT-STRATEGY.md#rollback).
+2. **Roll back:**
+   - **Immediate host recovery:** run `sudo nixos-rebuild switch --rollback` on the host (or select the previous generation in the boot menu).
+   - **Fleet-wide revert:** `jj revert -r <bad> -o @` creates a local revert commit only — push and merge it in a PR so CI builds and promotes it to `production`. See [DEPLOYMENT-STRATEGY.md](DEPLOYMENT-STRATEGY.md#rollback).
 
 3. **Minimal test:**
    ```bash

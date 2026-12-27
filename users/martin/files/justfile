@@ -12,5 +12,5 @@ mod system  '.just/system.just'
 
 # List all available recipes (including namespaced ones).
 default:
-    @just --list --justfile ~/.justfile
+    @just --list --list-submodules --justfile ~/.justfile
 

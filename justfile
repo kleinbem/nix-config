@@ -28,8 +28,8 @@ default:
     @just --list
 
 [group("Main")]
-switch *args="":
-    @just nixos::switch {{args}}
+switch auth="" mode="" *args="":
+    @just nixos::switch {{quote(auth)}} {{quote(mode)}} {{args}}
 
 [group("Main")]
 apply *args="":

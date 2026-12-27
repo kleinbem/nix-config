@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  myInventory,
   ...
 }:
 
@@ -117,7 +118,7 @@ in
                 {
                   DHCP = "no";
                   Address = "${cfg.hostIp}/16";
-                  Gateway = "10.0.0.1";
+                  Gateway = myInventory.hosts.core-gateway.ip;
                 }
               else
                 {

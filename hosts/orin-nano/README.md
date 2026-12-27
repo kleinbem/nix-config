@@ -40,19 +40,18 @@ just deployment::orin-install-usb /dev/sdb
 ```
 
 The device is a positional argument (`device=/dev/sdb` after the recipe name
-would be passed literally). This wipes that SSD only (it runs disko with
-`secondDiskDevice = null`, so the Frigate SSD is untouched), partitions it with
-[`disko.nix`](./disko.nix), builds the closure, installs systemd-boot to the
-ESP, adds the new host age key to sops and binds LUKS to Tang. Then:
+would be passed literally). This generates a random LUKS passphrase and Tang
+JWE, wipes that SSD only (it runs disko with `secondDiskDevice = null`, so the
+Frigate SSD is untouched), partitions it with [`disko.nix`](./disko.nix), adds
+the new host age key to sops, builds the closure with the fresh JWE and
+re-encrypted secrets, installs systemd-boot to the ESP, and binds LUKS to Tang.
+Then:
 
-1. Commit and push the re-encrypted secrets in kleinbem-secrets, then bump
-   the `kleinbem-secrets` input in nix-config (`nix flake update
+1. Commit and push the JWE and re-encrypted secrets in `kleinbem-secrets`, then
+   bump the `kleinbem-secrets` input in `nix-config` (`nix flake update
    kleinbem-secrets`) and commit `flake.lock`: `deploy-orin` builds from the
    pinned revision.
 2. Put the SSD back in the Orin, connect ethernet and boot.
-3. Run `just deployment::deploy-orin` once. The installed closure predates the
-   sops re-encryption, so runtime secrets (NetBird setup key included) don't
-   decrypt until this first deploy.
 
 `just deployment::orin-update-usb /dev/sdb` reinstalls onto an already
 provisioned SSD without wiping it.
@@ -91,10 +90,16 @@ Frigate SSD too**: back up `/mnt/data/frigate` first if the recordings matter.
 disko formats it with `/nix/persist/etc/crypt/frigate.key`, which doesn't
 exist in the installer, so pass a keyfile as the second argument (the backup,
 or `(umask 077; head -c 64 /dev/urandom > frigate.key)` for a new one); it is
-copied in with nixos-anywhere's `--disk-encryption-keys`. nixos-anywhere
-doesn't verify the installer's SSH host key (no-link: no upstream report yet; tracked in kleinbem/nix-config#582), so run this only on the
+copied in with nixos-anywhere's `--disk-encryption-keys`. Because
+`--disk-encryption-keys` supplies the key only to the installer (not the
+installed root), also copy the same key into
+`orin-keys/nix/persist/etc/crypt/frigate.key` (`chmod 600`) so stage-2
+`crypttab` unlocks `/dev/nvme1n1` after reboot, and verify the installed key
+before deleting the local copy. nixos-anywhere
+doesn't verify the installer's SSH host key (`orin-promote` verifies `~/.ssh/known_hosts` before invoking it), so run this only on the
 home LAN, after comparing `ssh-keyscan orin-nano-bootstrap.local | ssh-keygen -lf -`
-with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the Orin's console.
+with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the Orin's console and
+adding the verified key to `~/.ssh/known_hosts`.
 
 `orin-promote-nokexec` skips the RAM boot, so it needs a target disk that
 isn't in use. The bootstrap system runs from the very SSD it would format, so
@@ -104,6 +109,11 @@ it is not a fallback for this path; use path A instead.
 
 - **NetBird** joins on its own (`netbird-autojoin`, setup key from sops) once
   the first `deploy-orin` has run. Check with `sudo netbird status`.
+- **Tang unlock** is not re-enrolled by `orin-promote`: if you chose a new LUKS
+  passphrase during promotion, the first reboot requires manual passphrase
+  unlock until you regenerate `cryptroot_orin-nano.jwe` with
+  `LUKS_PASSPHRASE=... bash scripts/generate-jwe.sh orin-nano --new-passphrase`,
+  commit it in `kleinbem-secrets`, bump the lock in `nix-config`, and redeploy.
 - **FIDO2 unlock** is not enrolled by the installer (it only binds Tang).
   Enrol both YubiKeys once, on the Orin:
   `sudo systemd-cryptenroll --fido2-device=auto /dev/disk/by-partlabel/disk-main-luks`

@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  myInventory,
   secretFile,
   ...
 }:
@@ -221,7 +222,7 @@ in
 
       url = lib.mkOption {
         type = lib.types.str;
-        default = "https://ntfy.kleinbem.dev";
+        default = "https://${myInventory.network.nodes.ntfy.domain}";
         description = "Base URL of the ntfy server.";
       };
 

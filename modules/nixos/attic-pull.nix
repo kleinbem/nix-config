@@ -8,10 +8,15 @@
 #   misses the PREROUTING DNAT.
 # The cache stays private so a secret that lands in a store path isn't public.
 # Inert unless the host declares the attic_pull_token secret.
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  myInventory,
+  ...
+}:
 
 let
-  inv = import ../../inventory.nix;
+  inv = myInventory;
 in
 {
   options.my.atticPull = {

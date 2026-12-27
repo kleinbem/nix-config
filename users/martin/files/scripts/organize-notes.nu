@@ -27,7 +27,12 @@ def move_if_exists [src: string, target: string] {
     let vault = ($env.HOME | path join "Documents/Notes")
     let source = ($vault | path join $src)
     let dest = ($vault | path join $target)
+    let target_entry = ($dest | path join ($src | path basename))
     if ($source | path exists) {
+        if ($target_entry | path exists) {
+            print $"   ⚠️ Skipping ($src) -> ($target)/ \(destination already exists: ($target_entry)\)"
+            return
+        }
         print $"   Moving ($src) -> ($target)/"
         mv $source $dest
     }
@@ -46,8 +51,14 @@ move_if_exists "Eltern Sport.md" "Areas"
 
 # --- Move Attachments (Images) ---
 # glob returns [] on no match, so a failed mv still surfaces as an error.
+let attachments_dir = ($vault_path | path join "Attachments")
 for f in (glob ($vault_path | path join "*.{png,jpg}")) {
-    mv $f ($vault_path | path join "Attachments")
+    let dest_file = ($attachments_dir | path join ($f | path basename))
+    if ($dest_file | path exists) {
+        print $"   ⚠️ Skipping ($f | path basename) -> Attachments/ \(destination already exists\)"
+        continue
+    }
+    mv $f $attachments_dir
 }
 
 print "✅ Organization complete!"

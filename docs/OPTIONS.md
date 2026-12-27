@@ -6,7 +6,7 @@
 
 Use this index to find (1) where an option is declared, (2) which files set it (any value, `enable = false` included) and (3) where it is enabled. Before editing a module, grep this file for the namespace to see the blast radius. Read from the evaluated hosts; `nix-config/docs/surveyor-index.json` has the same per option. An option that only a module no host loads declares is not listed.
 
-**Options indexed:** 1155 in 116 groups  
+**Options indexed:** 1156 in 114 groups  
 **Hosts evaluated:** 9
 
 ---
@@ -60,7 +60,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `modules.herdr`
 
-- **Declared:** `nix-presets/herdr.nix:263`
+- **Declared:** `nix-presets/herdr.nix:268`
 - **Sub-options:** `enable`, `fleetRoot`, `ntfy.tokenFile`, `ntfy.topicFile`, `ntfy.url`
 - **Configured in:** `user:martin`
 - **Enabled on:** hm: martin@nixos-nvme
@@ -70,7 +70,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 ### `modules.mcp`
 
 - **Declared:** `nix-presets/mcp.nix:10`
-- **Sub-options:** `agentTaskQueue.enable`, `bambu.accessCode`, `bambu.enable`, `bambu.printerIp`, `bambu.serialNumber`, `blender.enable`, `buzz.enable`, `enable`, `filesystem.enable`, `freecad.enable`, `gimp.enable`, `github.enable`, `hindsight.bank`, `hindsight.enable`, `hindsight.tokenFile`, `hindsight.url`, `homeAssistant.enable`, `homeAssistant.urlFile`, `memory.enable`, `openscad.enable`, `sequentialThinking.enable`, `servers`, `servers.<name>.args`, `servers.<name>.command`, `servers.<name>.env`, `svelte.enable`
+- **Sub-options:** `agentTaskQueue.enable`, `bambu.accessCodeFile`, `bambu.enable`, `bambu.printerIp`, `bambu.serialNumber`, `blender.enable`, `buzz.enable`, `enable`, `filesystem.enable`, `freecad.enable`, `gimp.enable`, `github.enable`, `hindsight.bank`, `hindsight.enable`, `hindsight.tokenFile`, `hindsight.url`, `homeAssistant.enable`, `homeAssistant.urlFile`, `memory.enable`, `memory.filePath`, `openscad.enable`, `projectDir`, `sequentialThinking.enable`, `servers`, `servers.<name>.args`, `servers.<name>.command`, `servers.<name>.env`, `svelte.enable`, `workspaceAtlas.enable`, `workspaceAtlas.scriptPath`
 - **Configured in:** `preset:nix-presets/mcp.nix`, `user:martin`
 - **Enabled on:** hm: martin@nixos-nvme
 
@@ -83,23 +83,13 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 - **Configured in:** `user:martin`
 - **Enabled on:** hm: martin@nixos-nvme
 
-## `modules.service-launchers`
+## `modules.vcs`
 
-### `modules.service-launchers`
+### `modules.vcs`
 
-- **Declared:** `nix-config/modules/home-manager/service-launchers.nix:36`
-- **Sub-options:** `enable`
-- **Configured in:** `user:martin`
-- **Enabled on:** _(nowhere)_
-
-## `modules.syncthing`
-
-### `modules.syncthing`
-
-- **Declared:** `nix-config/modules/home-manager/syncthing.nix:9`
-- **Sub-options:** `enable`, `vaultPath`
-- **Configured in:** `user:martin`
-- **Enabled on:** _(nowhere)_
+- **Declared:** `nix-presets/vcs.nix:23`
+- **Sub-options:** `jjToolboxBin`
+- **Configured in:** _(not set anywhere)_
 
 ## `my.android`
 
@@ -109,15 +99,6 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 - **Sub-options:** `autoShizuku`, `enable`, `loopbackCam`, `weylus`
 - **Configured in:** `host:nixos-nvme`
 - **Enabled on:** nixos-nvme
-
-## `my.anythingllmVaultSync`
-
-### `my.anythingllmVaultSync`
-
-- **Declared:** `nix-config/modules/nixos/services/vault-anythingllm-sync.nix:25`
-- **Sub-options:** `enable`, `workspaceSlug`
-- **Configured in:** _(not set anywhere)_
-- **Enabled on:** _(nowhere)_
 
 ## `my.attic-push`
 
@@ -132,7 +113,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.atticPull`
 
-- **Declared:** `nix-config/modules/nixos/attic-pull.nix:18`
+- **Declared:** `nix-config/modules/nixos/attic-pull.nix:23`
 - **Sub-options:** `cacheHostIp`, `manageHostsEntry`
 - **Configured in:** `host:core-pi`, `nix-config/modules/nixos/ai-hardening.nix`
 
@@ -164,7 +145,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.boot.clevis-initrd`
 
-- **Declared:** `nix-config/modules/nixos/clevis-initrd.nix:65`
+- **Declared:** `nix-config/modules/nixos/clevis-initrd.nix:66`
 - **Sub-options:** `enable`, `fallbackMessage`, `hostIp`, `luksDevice`, `networkInterface`, `secretFile`
 - **Configured in:** `host:core-pi`, `host:hass-pi`, `host:mac-mini`, `host:nasbook`, `host:nixos-nvme`, `host:orin-nano`
 - **Enabled on:** core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
@@ -197,14 +178,14 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 - **Declared:** `nix-presets/containers/agent-team.nix:19`, `nix-presets/lib/tls-options.nix:8`
 - **Sub-options:** `agents`, `agents.<name>.allowDelegation`, `agents.<name>.backstory`, `agents.<name>.goal`, `agents.<name>.llm`, `agents.<name>.memory`, `agents.<name>.role`, `agents.<name>.verbose`, `authorizedKeys`, `autoStart`, `cpuLimit`, `enable`, `hostDataDir`, `ip`, `langfuse.enable`, `langfuse.host`, `langfuse.publicKey`, `langfuse.secretKey`, `litellmUrl`, `manager.humanInTheLoop`, `manager.llm`, `manager.process`, `memoryLimit`, `model`, `secretsFile`, `task.agent`, `task.description`, `task.expectedOutput`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`
-- **Configured in:** `host:container-factory`, `host:nasbook`, `host:nixos-nvme`
+- **Configured in:** `host:container-factory`
 - **Enabled on:** _(nowhere)_
 
 ### `my.containers.agent-zero`
 
 - **Declared:** `nix-presets/containers/agent-zero.nix:85`, `nix-presets/lib/tls-options.nix:6`
 - **Sub-options:** `enable`, `hostDataDir`, `ip`, `memoryLimit`, `modelPreset`, `ollamaUrl`, `secretsFile`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`, `vllmUrl`
-- **Configured in:** `host:container-factory`, `host:mac-mini`, `host:nixos-nvme`
+- **Configured in:** `host:container-factory`, `host:mac-mini`
 - **Enabled on:** _(nowhere)_
 
 ### `my.containers.anythingllm`
@@ -246,7 +227,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 - **Declared:** `nix-presets/containers/caddy/default.nix:21`, `nix-presets/lib/tls-options.nix:6`
 - **Sub-options:** `authUpstream`, `enable`, `globalMaintenance`, `hostBridge`, `hostDataDir`, `hostIP`, `ip`, `memoryLimit`, `proxyTargets`, `secretsFile`, `staticSites`, `staticSites.<name>.hostPath`, `staticSites.<name>.index`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`
-- **Configured in:** `host:container-factory`, `host:core-pi`, `host:nixos-nvme`
+- **Configured in:** `host:container-factory`, `host:core-pi`
 - **Enabled on:** core-pi
 
 ### `my.containers.caido`
@@ -281,7 +262,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 - **Declared:** `nix-presets/containers/comfyui.nix:14`, `nix-presets/lib/tls-options.nix:6`
 - **Sub-options:** `autoStart`, `enable`, `enableAudio`, `enableGPU`, `enableVideo`, `hostDataDir`, `ip`, `memoryLimit`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`
-- **Configured in:** `host:nixos-nvme`
+- **Configured in:** _(not set anywhere)_
 - **Enabled on:** _(nowhere)_
 
 ### `my.containers.crowdsec`
@@ -295,7 +276,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 - **Declared:** `nix-presets/containers/cups.nix:13`
 - **Sub-options:** `enable`, `hostDataDir`, `ip`, `memoryLimit`, `privateUsers`
-- **Configured in:** `host:container-factory`, `host:core-pi`, `host:nixos-nvme`
+- **Configured in:** `host:container-factory`, `host:core-pi`
 - **Enabled on:** container-factory-aarch64, core-pi
 
 ### `my.containers.dashboard`
@@ -356,7 +337,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.containers.hindsight`
 
-- **Declared:** `nix-presets/containers/hindsight.nix:27`, `nix-presets/lib/tls-options.nix:6`
+- **Declared:** `nix-presets/containers/hindsight.nix:28`, `nix-presets/lib/tls-options.nix:6`
 - **Sub-options:** `embeddings.model`, `embeddings.threads`, `enable`, `environment`, `hostDataDir`, `ip`, `llm.baseUrl`, `llm.keyless`, `llm.model`, `llm.provider`, `memoryLimit`, `package`, `port`, `requireApiKey`, `secretsFile`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`
 - **Configured in:** `host:container-factory`, `host:mac-mini`
 - **Enabled on:** container-factory, mac-mini
@@ -372,28 +353,28 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 - **Declared:** `nix-presets/containers/langflow.nix:14`, `nix-presets/lib/tls-options.nix:6`
 - **Sub-options:** `autoStart`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `secretsFile`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`
-- **Configured in:** `host:nixos-nvme`
+- **Configured in:** _(not set anywhere)_
 - **Enabled on:** _(nowhere)_
 
 ### `my.containers.langfuse`
 
 - **Declared:** `nix-presets/containers/langfuse.nix:18`, `nix-presets/lib/tls-options.nix:6`
 - **Sub-options:** `autoStart`, `dbPasswordFile`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `secretsFile`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`
-- **Configured in:** `host:container-factory`, `host:nixos-nvme`
+- **Configured in:** `host:container-factory`
 - **Enabled on:** _(nowhere)_
 
 ### `my.containers.langgraph`
 
 - **Declared:** `nix-config/modules/nixos/containers/langgraph.nix:28`
 - **Sub-options:** `autoStart`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `port`
-- **Configured in:** `host:nixos-nvme`
+- **Configured in:** _(not set anywhere)_
 - **Enabled on:** _(nowhere)_
 
 ### `my.containers.litellm`
 
 - **Declared:** `nix-presets/containers/litellm.nix:14`, `nix-presets/lib/tls-options.nix:6`
 - **Sub-options:** `autoStart`, `backends`, `backends.*.apiKeyEnvVar`, `backends.*.model`, `backends.*.name`, `backends.*.url`, `enable`, `hostDataDir`, `ip`, `masterKeyEnvVar`, `memoryLimit`, `secretsFile`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`
-- **Configured in:** `host:container-factory`, `host:nixos-nvme`
+- **Configured in:** `host:container-factory`
 - **Enabled on:** _(nowhere)_
 
 ### `my.containers.llama-cpp`
@@ -407,7 +388,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 - **Declared:** `nix-presets/containers/loki.nix:14`
 - **Sub-options:** `enable`, `hostDataDir`, `ip`, `memoryLimit`
-- **Configured in:** `host:container-factory`, `host:nasbook`, `host:nixos-nvme`
+- **Configured in:** `host:container-factory`, `host:nasbook`
 - **Enabled on:** container-factory, nasbook
 
 ### `my.containers.miniflux`
@@ -421,7 +402,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 - **Declared:** `nix-presets/containers/monitoring.nix:17`
 - **Sub-options:** `enable`, `githubMetrics.configFile`, `githubMetrics.enable`, `githubMetrics.port`, `githubMetrics.repos`, `githubMetrics.scrapeInterval`, `grafanaEnvFile`, `grafanaOidc.clientId`, `grafanaOidc.clientSecretFile`, `grafanaOidc.enable`, `hostDataDir`, `ip`, `lokiUrl`, `nodeTargets`, `ntfy.authConfigFile`, `ntfy.enable`, `ntfy.topic`, `ntfy.url`, `ollamaTargets`, `vllmTargets`
-- **Configured in:** `host:container-factory`, `host:mac-mini`, `host:nasbook`, `host:nixos-nvme`
+- **Configured in:** `host:container-factory`, `host:mac-mini`
 - **Enabled on:** container-factory, mac-mini
 
 ### `my.containers.music-assistant`
@@ -435,7 +416,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 - **Declared:** `nix-presets/containers/n8n.nix:16`, `nix-presets/lib/tls-options.nix:6`
 - **Sub-options:** `enable`, `hostDataDir`, `ip`, `memoryLimit`, `noteDirs`, `secretsFile`, `standaloneRunner`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`
-- **Configured in:** `host:container-factory`, `host:nixos-nvme`
+- **Configured in:** `host:container-factory`
 - **Enabled on:** _(nowhere)_
 
 ### `my.containers.netdata`
@@ -470,28 +451,28 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 - **Declared:** `nix-presets/containers/ollama.nix:14`, `nix-presets/lib/tls-options.nix:6`
 - **Sub-options:** `acceleration`, `autoStart`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`
-- **Configured in:** `host:container-factory`, `host:nixos-nvme`, `host:orin-nano`
+- **Configured in:** `host:container-factory`, `host:orin-nano`
 - **Enabled on:** _(nowhere)_
 
 ### `my.containers.open-webui`
 
 - **Declared:** `nix-presets/containers/open-webui.nix:21`, `nix-presets/lib/oidc-options.nix:9`, `nix-presets/lib/tls-options.nix:6`
 - **Sub-options:** `enable`, `enableAudio`, `enableVideo`, `hostDataDir`, `ip`, `memoryLimit`, `oidc.clientId`, `oidc.enable`, `oidc.issuerUrl`, `oidc.scopes`, `ollamaUrl`, `openaiUrl`, `secretsFile`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`, `vllmUrl`
-- **Configured in:** `host:container-factory`, `host:mac-mini`, `host:nixos-nvme`
+- **Configured in:** `host:container-factory`, `host:mac-mini`
 - **Enabled on:** container-factory, mac-mini
 
 ### `my.containers.openclaw`
 
 - **Declared:** `nix-presets/containers/openclaw.nix:15`, `nix-presets/lib/tls-options.nix:6`
 - **Sub-options:** `egress.lanAllowlist`, `egress.restrictLan`, `enable`, `enableAudio`, `enableUSB`, `enableVideo`, `hostDataDir`, `ip`, `memoryLimit`, `ollamaUrl`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`, `vllmUrl`
-- **Configured in:** `host:container-factory`, `host:hass-pi`, `host:nixos-nvme`
+- **Configured in:** `host:container-factory`, `host:hass-pi`
 - **Enabled on:** container-factory-aarch64, hass-pi
 
 ### `my.containers.paperless`
 
 - **Declared:** `nix-presets/containers/paperless.nix:15`
 - **Sub-options:** `enable`, `hostConsumptionDir`, `hostDataDir`, `ip`, `memoryLimit`, `passwordFile`
-- **Configured in:** `host:container-factory`, `host:nasbook`, `host:nixos-nvme`
+- **Configured in:** `host:container-factory`, `host:nasbook`
 - **Enabled on:** container-factory, nasbook
 
 ### `my.containers.persona-runtime`
@@ -510,9 +491,9 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.containers.playground`
 
-- **Declared:** `nix-presets/containers/playground.nix:15`, `nix-presets/lib/tls-options.nix:6`
+- **Declared:** `nix-presets/containers/playground.nix:28`, `nix-presets/lib/tls-options.nix:6`
 - **Sub-options:** `enable`, `hostDataDir`, `ip`, `memoryLimit`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`, `user`
-- **Configured in:** `host:container-factory`, `host:nixos-nvme`
+- **Configured in:** `host:container-factory`
 - **Enabled on:** _(nowhere)_
 
 ### `my.containers.qbittorrent`
@@ -526,7 +507,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 - **Declared:** `nix-presets/containers/qdrant.nix:15`, `nix-presets/lib/tls-options.nix:6`
 - **Sub-options:** `enable`, `hostDataDir`, `ip`, `memoryLimit`, `package`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`
-- **Configured in:** `host:container-factory`, `host:nasbook`, `host:nixos-nvme`
+- **Configured in:** `host:container-factory`, `host:nasbook`
 - **Enabled on:** container-factory, nasbook
 
 ### `my.containers.revue`
@@ -584,14 +565,14 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.deploy.autoUpgrade`
 
-- **Declared:** `nix-config/modules/nixos/auto-upgrade.nix:80`
+- **Declared:** `nix-config/modules/nixos/auto-upgrade.nix:81`
 - **Sub-options:** `allowReboot`, `cacheUrl`, `dates`, `enable`, `flakeRef`, `hostName`, `localAssembly`, `maxRuntime`, `ntfy.debounceSec`, `ntfy.enable`, `ntfy.tokenFile`, `ntfy.topicFile`, `ntfy.url`, `randomizedDelaySec`, `requireCache`
 - **Configured in:** `host:core-pi`, `host:hass-pi`, `host:mac-mini`, `host:nasbook`, `host:orin-nano`, `nix-config/modules/nixos/pull-deploy-node.nix`
 - **Enabled on:** _(nowhere)_
 
 ### `my.deploy.comin`
 
-- **Declared:** `nix-config/modules/nixos/comin.nix:188`
+- **Declared:** `nix-config/modules/nixos/comin.nix:208`
 - **Sub-options:** `branch`, `buildTimeout`, `deployAt`, `enable`, `exporter.enable`, `exporter.port`, `hostName`, `localAssembly`, `pollPeriod`, `requireCache`, `testingBranch`, `url`, `verifySignatures`
 - **Configured in:** `host:core-pi`, `host:hass-pi`, `host:mac-mini`, `host:nasbook`, `host:nixos-nvme`, `host:orin-nano`
 - **Enabled on:** core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
@@ -607,7 +588,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.desktop.claude`
 
-- **Declared:** `nix-presets/nixosModules/claude.nix:53`
+- **Declared:** `nix-presets/nixosModules/claude.nix:54`
 - **Sub-options:** `enable`
 - **Configured in:** `host:nixos-nvme`
 - **Enabled on:** nixos-nvme
@@ -643,7 +624,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 ### `my.desktop.sandboxedApps`
 
 - **Declared:** `nix-presets/nixosModules/sandboxed-apps.nix:23`
-- **Sub-options:** `apps`, `enable`, `extraApps`, `extraBindRw`
+- **Sub-options:** `apps`, `enable`, `extraApps`, `extraBindRw.lmstudio`
 - **Configured in:** `host:mac-mini`, `host:nixos-nvme`, `nix-config/modules/nixos/desktop.nix`
 - **Enabled on:** mac-mini, nixos-nvme
 
@@ -658,14 +639,14 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.developDir`
 
-- **Declared:** `nix-config/modules/nixos/options.nix:20`
+- **Declared:** `nix-config/modules/nixos/options.nix:24`
 - **Configured in:** _(not set anywhere)_
 
 ## `my.git`
 
 ### `my.git`
 
-- **Declared:** `nix-config/modules/nixos/options.nix:27`
+- **Declared:** `nix-config/modules/nixos/options.nix:31`
 - **Sub-options:** `email`, `name`
 - **Configured in:** _(not set anywhere)_
 
@@ -673,7 +654,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.hardware`
 
-- **Declared:** `nix-config/modules/nixos/options.nix:63`
+- **Declared:** `nix-config/modules/nixos/options.nix:67`
 - **Sub-options:** `gpuRenderNode`
 - **Configured in:** `host:container-factory`
 
@@ -706,7 +687,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.home`
 
-- **Declared:** `nix-config/modules/nixos/options.nix:14`
+- **Declared:** `nix-config/modules/nixos/options.nix:18`
 - **Configured in:** _(not set anywhere)_
 
 ## `my.hostSecrets`
@@ -728,7 +709,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.monitoring.node`
 
-- **Declared:** `nix-presets/nixosModules/monitoring-node.nix:91`
+- **Declared:** `nix-presets/nixosModules/monitoring-node.nix:94`
 - **Sub-options:** `enable`
 - **Configured in:** `host:mac-mini`, `host:nasbook`, `host:nixos-nvme`, `host:orin-nano`, `nix-config/modules/nixos/rpi5-node.nix`
 - **Enabled on:** core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
@@ -737,7 +718,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.network`
 
-- **Declared:** `nix-config/modules/nixos/options.nix:40`
+- **Declared:** `nix-config/modules/nixos/options.nix:44`
 - **Sub-options:** `bridge`, `externalInterface`, `hostAddress`, `subnet`
 - **Configured in:** `host:container-factory`, `host:mac-mini`, `host:nasbook`, `host:orin-nano`, `nix-config/modules/nixos/nix-gantry.nix`, `nix-config/modules/nixos/rpi5-node.nix`
 
@@ -745,7 +726,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.pki`
 
-- **Declared:** `nix-config/modules/nixos/pki.nix:148`
+- **Declared:** `nix-config/modules/nixos/pki.nix:162`
 - **Sub-options:** `enable`
 - **Configured in:** _(not set anywhere)_
 - **Enabled on:** core-pi
@@ -760,7 +741,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.security.ai-hardening`
 
-- **Declared:** `nix-config/modules/nixos/ai-hardening.nix:21`
+- **Declared:** `nix-config/modules/nixos/ai-hardening.nix:22`
 - **Sub-options:** `airlockIPs`, `enable`, `strictEgress`, `whitelistDomains`
 - **Configured in:** `host:nixos-nvme`, `host:orin-nano`
 - **Enabled on:** nixos-nvme
@@ -782,7 +763,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.services.githubNotify`
 
-- **Declared:** `nix-config/modules/nixos/services/github-notify.nix:98`
+- **Declared:** `nix-config/modules/nixos/services/github-notify.nix:99`
 - **Sub-options:** `enable`, `githubTokenFile`, `interval`, `ntfy.tokenFile`, `ntfy.topicFile`, `ntfy.url`, `quietOwnerReasons`, `quietOwners`, `reasons`
 - **Configured in:** `host:core-pi`
 - **Enabled on:** _(nowhere)_
@@ -860,7 +841,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.username`
 
-- **Declared:** `nix-config/modules/nixos/options.nix:8`
+- **Declared:** `nix-config/modules/nixos/options.nix:12`
 - **Configured in:** _(not set anywhere)_
 
 ## `my.virtualisation`
@@ -878,5 +859,5 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 - **Declared:** `nix-config/modules/nixos/zero-trust.nix:201`
 - **Sub-options:** `bridge`, `extraFlows`, `extraFlows.*.comment`, `extraFlows.*.dport`, `extraFlows.*.dst`, `extraFlows.*.proto`, `extraFlows.*.src`
-- **Configured in:** `host:core-pi`
+- **Configured in:** `host:core-pi`, `host:hass-pi`, `host:nasbook`
 

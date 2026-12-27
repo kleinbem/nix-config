@@ -31,8 +31,6 @@ in
       enable = true;
       flakePath = "/home/martin/Develop/github.com/kleinbem/nix-devshells";
     };
-    # Off: PWAs installed through Chrome replace these browser shortcuts.
-    service-launchers.enable = false;
     mcp = {
       enable = true;
       # GIMP 3 + gimp3-mcp; start the plugin in GIMP via Tools > MCP > Start MCP Server
@@ -73,7 +71,6 @@ in
       goose.extraPackages = [ pkgs.claude-agent-acp ];
     };
     gnome.enable = true;
-    syncthing.enable = false; # Migrated to system container fleet
     android.enable = true; # User tools (apkeep, matepad CLI) for MatePad Pro
   };
 
@@ -105,6 +102,7 @@ in
       pkgs.dissent # Native GTK4 Discord client (text chat)
       pkgs.discordo # Lightweight terminal (TUI) Discord client
       pkgs.libpst # Outlook PST file utilities (readpst)
+      pkgs.t3code # T3 Code desktop GUI for coding agents
     ];
 
     # Personal System Control Center — `os <ns>::<recipe>`. The `os`
@@ -340,7 +338,7 @@ in
           IdentityFile = "~/.ssh/id_ed25519_sk_rk_GitHubNoTouchV2";
           IdentityAgent = "none";
           ControlMaster = "auto";
-          ControlPath = "~/.ssh/cm-%r@%h:%p";
+          ControlPath = "~/.ssh/cm-nasbook-auto-%r@%h:%p";
           ControlPersist = "1h";
         };
         # nasbook has no FIDO2 unlock (see hosts/nasbook/disko.nix) — its

@@ -135,12 +135,18 @@
               prAttrs = lib.concatMap (entry: entry.attrs) entries;
               prServices = lib.concatMap (entry: lib.attrNames (entry.modules or { })) entries;
 
+              resolveAttr = pkgs: attr: lib.attrByPath (lib.splitString "." attr) null pkgs;
+
               installed =
                 host:
                 let
                   inherit (host) config pkgs;
+                  userPackages = lib.concatMap (u: u.packages or [ ]) (lib.attrValues (config.users.users or { }));
+                  hmPackages = lib.concatMap (u: u.home.packages or [ ]) (
+                    lib.attrValues (config.home-manager.users or { })
+                  );
                   outPaths =
-                    map (p: p.outPath or "") config.environment.systemPackages
+                    map (p: p.outPath or "") (config.environment.systemPackages ++ userPackages ++ hmPackages)
                     ++ lib.concatMap (
                       name: lib.optional (config.services.${name}.enable or false) config.services.${name}.package.outPath
                     ) prServices;
@@ -151,9 +157,10 @@
                 lib.filter (
                   attr:
                   let
-                    outPath = builtins.tryEval (pkgs.${attr}.outPath or "");
+                    pkg = resolveAttr pkgs attr;
+                    outPath = builtins.tryEval (if pkg == null then "" else pkg.outPath or "");
                   in
-                  outPath.success && lib.elem outPath.value outPaths
+                  outPath.success && outPath.value != "" && lib.elem outPath.value outPaths
                 ) prAttrs;
 
               builtHosts = lib.filterAttrs (name: _: name != "orin-nano") systemHosts;
@@ -163,8 +170,8 @@
                 lib.mapAttrsToList (
                   hostName: host:
                   map (attr: {
-                    name = "${hostName}-${attr}";
-                    path = host.pkgs.${attr};
+                    name = "${hostName}-${lib.replaceStrings [ "." ] [ "-" ] attr}";
+                    path = resolveAttr host.pkgs attr;
                   }) (installed host)
                 ) builtHosts
               )
@@ -218,6 +225,27 @@
                   known = import ../../hosts/container-factory/known-mismatches.nix;
                 }
               );
+
+          script-tests =
+            let
+              pkgs = inputs.nixpkgs.legacyPackages.${system};
+            in
+            pkgs.runCommand "script-tests"
+              {
+                nativeBuildInputs = [
+                  self.legacyPackages.${system}.agent-python
+                  pkgs.ruff
+                  pkgs.go
+                ];
+              }
+              ''
+                cd ${../..}
+                python3 -m pytest -o cache_dir="$TMPDIR/pytest" ./scripts/tests/
+                RUFF_CACHE_DIR="$TMPDIR/ruff" ruff check ./scripts/
+                (cd scripts/gen-ansible-inventory && GOCACHE="$TMPDIR/go" go test ./...)
+                nix-surveyor lint
+                touch "$out"
+              '';
         };
     };
 }

@@ -21,8 +21,8 @@
 
     shellAliases = {
       # 1-word shortcut to attach to live Herdr session over NetBird
-      agents = "herdr --remote 100.117.212.232";
-      herdr = "herdr --remote 100.117.212.232";
+      agents = "herdr";
+      herdr = "herdr --remote martin@100.117.212.232";
 
       # Fast fleet SSH shortcuts over NetBird WireGuard
       nvme = "ssh martin@100.117.212.232";

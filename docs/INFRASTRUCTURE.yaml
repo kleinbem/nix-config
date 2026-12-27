@@ -356,6 +356,7 @@ hosts:
       - dashboard.configFile
       - dashboard.enable
       - dashboard.feedDir
+      - dashboard.gatusUrl
       - dashboard.hostBridgeIp
       - dashboard.ip
       - dashboard.memoryLimit
@@ -379,6 +380,7 @@ hosts:
       - gatus.alerting.ntfy
       - gatus.alerting.ntfy.tokenFile
       - gatus.alerting.ntfy.topicFile
+      - gatus.alerting.ntfy.url
       - gatus.enable
       - gatus.endpointsFile
       - gatus.ip
@@ -535,6 +537,8 @@ hosts:
       - serverIp
       services:
       - tang.enable
+      zeroTrust:
+      - extraFlows
     containers_hosted:
     - home-assistant
     - music-assistant
@@ -767,9 +771,6 @@ hosts:
       - clevis-initrd.luksDevice
       - clevis-initrd.secretFile
       containers:
-      - agent-team
-      - agent-team.enable
-      - agent-team.ip
       - coderabbit-steward
       - coderabbit-steward.enable
       - coderabbit-steward.hostDataDir
@@ -798,11 +799,6 @@ hosts:
       - miniflux.oidc
       - miniflux.oidc.clientSecretFile
       - miniflux.oidc.enable
-      - monitoring
-      - monitoring.enable
-      - monitoring.hostDataDir
-      - monitoring.ip
-      - monitoring.nodeTargets
       - paperless
       - paperless.enable
       - paperless.hostConsumptionDir
@@ -865,6 +861,8 @@ hosts:
       - enable
       - libvirtd.enable
       - podman.enable
+      zeroTrust:
+      - extraFlows
     containers_hosted:
     - coderabbit-steward
     - forgejo
@@ -945,39 +943,6 @@ hosts:
       claudeCode:
       - enable
       containers:
-      - agent-team
-      - agent-team.agents
-      - agent-team.agents.architect
-      - agent-team.agents.architect.backstory
-      - agent-team.agents.architect.goal
-      - agent-team.agents.architect.role
-      - agent-team.agents.auditor
-      - agent-team.agents.auditor.backstory
-      - agent-team.agents.auditor.goal
-      - agent-team.agents.auditor.role
-      - agent-team.agents.developer
-      - agent-team.agents.developer.backstory
-      - agent-team.agents.developer.goal
-      - agent-team.agents.developer.role
-      - agent-team.autoStart
-      - agent-team.enable
-      - agent-team.hostDataDir
-      - agent-team.ip
-      - agent-team.manager.humanInTheLoop
-      - agent-team.secretsFile
-      - agent-team.tls
-      - agent-team.tls.enable
-      - agent-team.tls.serverPort
-      - agent-team.tls.upstreams
-      - agent-zero
-      - agent-zero.enable
-      - agent-zero.hostDataDir
-      - agent-zero.ip
-      - agent-zero.ollamaUrl
-      - agent-zero.tls
-      - agent-zero.tls.enable
-      - agent-zero.tls.serverPort
-      - agent-zero.tls.upstreams
       - backup
       - backup.enable
       - backup.ip
@@ -998,18 +963,6 @@ hosts:
       - buzz.relayUrl
       - buzz.secretsFile
       - buzz.typesenseApiKeyFile
-      - caddy
-      - caddy.enable
-      - caddy.globalMaintenance
-      - caddy.hostDataDir
-      - caddy.hostIP
-      - caddy.ip
-      - caddy.memoryLimit
-      - caddy.proxyTargets
-      - caddy.tls
-      - caddy.tls.enable
-      - caddy.tls.serverPort
-      - caddy.tls.upstreams
       - caido
       - caido.enable
       - caido.hostDataDir
@@ -1021,14 +974,6 @@ hosts:
       - code-server.ip
       - code-server.memoryLimit
       - code-server.user
-      - comfyui
-      - comfyui.autoStart
-      - comfyui.enable
-      - comfyui.hostDataDir
-      - comfyui.ip
-      - cups
-      - cups.enable
-      - cups.ip
       - dev-db
       - dev-db.allowedClients
       - dev-db.enable
@@ -1042,100 +987,9 @@ hosts:
       - github-runner.runners.nix-config.extraLabels
       - github-runner.runners.nix-config.url
       - github-runner.secretsFile
-      - langflow
-      - langflow.autoStart
-      - langflow.enable
-      - langflow.hostDataDir
-      - langflow.ip
-      - langfuse
-      - langfuse.autoStart
-      - langfuse.dbPasswordFile
-      - langfuse.enable
-      - langfuse.hostDataDir
-      - langfuse.ip
-      - langfuse.secretsFile
-      - langgraph
-      - langgraph.autoStart
-      - langgraph.enable
-      - langgraph.hostDataDir
-      - langgraph.ip
-      - litellm
-      - litellm.autoStart
-      - litellm.backends
-      - litellm.enable
-      - litellm.hostDataDir
-      - litellm.ip
-      - litellm.secretsFile
-      - litellm.tls
-      - litellm.tls.enable
-      - litellm.tls.serverPort
-      - loki
-      - loki.enable
-      - loki.hostDataDir
-      - loki.ip
-      - monitoring
-      - monitoring.enable
-      - monitoring.githubMetrics
-      - monitoring.githubMetrics.configFile
-      - monitoring.githubMetrics.enable
-      - monitoring.githubMetrics.repos
-      - monitoring.hostDataDir
-      - monitoring.ip
-      - monitoring.nodeTargets
-      - monitoring.ollamaTargets
-      - n8n
-      - n8n.enable
-      - n8n.hostDataDir
-      - n8n.ip
-      - n8n.memoryLimit
-      - n8n.noteDirs
-      - n8n.noteDirs.repos
-      - n8n.secretsFile
-      - n8n.tls
-      - n8n.tls.enable
-      - n8n.tls.serverPort
-      - n8n.tls.upstreams
       - netdata
       - netdata.enable
       - netdata.ip
-      - ollama
-      - ollama.enable
-      - ollama.hostDataDir
-      - ollama.ip
-      - open-webui
-      - open-webui.enable
-      - open-webui.hostDataDir
-      - open-webui.ip
-      - open-webui.memoryLimit
-      - open-webui.secretsFile
-      - open-webui.tls
-      - open-webui.tls.enable
-      - open-webui.tls.serverPort
-      - open-webui.tls.upstreams
-      - openclaw
-      - openclaw.enable
-      - openclaw.hostDataDir
-      - openclaw.ip
-      - paperless
-      - paperless.enable
-      - paperless.hostConsumptionDir
-      - paperless.hostDataDir
-      - paperless.ip
-      - paperless.passwordFile
-      - playground
-      - playground.enable
-      - playground.hostDataDir
-      - playground.ip
-      - playground.memoryLimit
-      - qdrant
-      - qdrant.enable
-      - qdrant.hostDataDir
-      - qdrant.ip
-      - qdrant.memoryLimit
-      - qdrant.tls
-      - qdrant.tls.enable
-      - qdrant.tls.serverPort
-      - qdrant.tls.upstreams
       - syncthing
       - syncthing.enable
       - syncthing.hostDataDir
@@ -1195,7 +1049,6 @@ hosts:
     - netdata
     - syncthing
     secrets_consumed:
-    - anythingllm_api_key
     - attic_pull_token
     - attic_push_token
     - brave_api_key
@@ -1303,38 +1156,10 @@ hosts:
       - initrd-fan.pwm
       containers:
       - frigate
-      - frigate.detector
       - frigate.enable
-      - frigate.enableGPU
       - frigate.environmentFile
       - frigate.hostDataDir
-      - frigate.innerConfig.services.frigate.settings
-      - frigate.innerConfig.services.frigate.settings.birdseye
-      - frigate.innerConfig.services.frigate.settings.birdseye.enabled
-      - frigate.innerConfig.services.frigate.settings.birdseye.height
-      - frigate.innerConfig.services.frigate.settings.birdseye.mode
-      - frigate.innerConfig.services.frigate.settings.birdseye.width
-      - frigate.innerConfig.services.frigate.settings.cameras
-      - frigate.innerConfig.services.frigate.settings.mqtt
-      - frigate.innerConfig.services.frigate.settings.mqtt.enabled
-      - frigate.innerConfig.services.frigate.settings.mqtt.host
-      - frigate.innerConfig.services.frigate.settings.objects.track
-      - frigate.innerConfig.services.frigate.settings.record
-      - frigate.innerConfig.services.frigate.settings.record.enabled
-      - frigate.innerConfig.services.frigate.settings.record.events
-      - frigate.innerConfig.services.frigate.settings.record.events.retain
-      - frigate.innerConfig.services.frigate.settings.record.events.retain.default
-      - frigate.innerConfig.services.frigate.settings.record.events.retain.mode
-      - frigate.innerConfig.services.frigate.settings.record.retain
-      - frigate.innerConfig.services.frigate.settings.record.retain.days
-      - frigate.innerConfig.services.frigate.settings.record.retain.mode
-      - frigate.innerConfig.services.frigate.settings.snapshots
-      - frigate.innerConfig.services.frigate.settings.snapshots.bounding_box
-      - frigate.innerConfig.services.frigate.settings.snapshots.enabled
-      - frigate.innerConfig.services.frigate.settings.snapshots.retain.default
-      - frigate.innerConfig.services.frigate.settings.snapshots.timestamp
       - frigate.ip
-      - frigate.jetson
       - frigate.jetsonDevices
       - frigate.mediaDir
       - frigate.memoryLimit
@@ -1629,7 +1454,7 @@ services:
     ip: 10.85.46.133
     port: 8080
     external_port: null
-    domain: caido.kleinbem.dev
+    domain: null
     public: false
     auth: Default
     mtls: false
@@ -2188,7 +2013,7 @@ services:
     host: nasbook
     ip: 10.85.47.134
     port: 8080
-    external_port: null
+    external_port: 443
     domain: torrents.kleinbem.dev
     public: false
     auth: Default
@@ -2547,12 +2372,6 @@ modules_user:
     security.nix:
       file: nix-config/modules/home-manager/security.nix
       purpose: GPG / SSH agent configuration.
-    service-launchers.nix:
-      file: nix-config/modules/home-manager/service-launchers.nix
-      purpose: Home-Manager user module.
-    syncthing.nix:
-      file: nix-config/modules/home-manager/syncthing.nix
-      purpose: User-level Syncthing tray / synchronization daemon.
     vscode.nix:
       file: nix-config/modules/home-manager/vscode.nix
       purpose: VS Code editor extensions and workspace settings.

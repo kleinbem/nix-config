@@ -38,7 +38,6 @@
     ./network.nix
     ./containers.nix
     ./garage.nix
-    "${self}/modules/nixos/services/vault-anythingllm-sync.nix"
     ./monitors.nix
     ./herdr.nix
     inputs.revue.nixosModules.default
@@ -380,6 +379,10 @@
       # Nightly agy worker that triages coderabbit-steward findings and opens
       # at most one tested Draft PR per night.
       ./steward-findings.nix
+      # Weekly read-only agy housekeeping full pass over active app repos.
+      ./fleet-housekeeping.nix
+      # Scheduled agy worker for qualifying collaborator GitHub issues (pairs with fleet-housekeeping).
+      ./unattended-work.nix
       # Monthly agent refresh of the kleinbem/skills contribution skills.
       ./skills-refresh.nix
       # Re-runs infra-failed PR jobs and answers open review threads nightly.

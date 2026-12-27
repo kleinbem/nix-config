@@ -29,7 +29,7 @@ in
     };
 
     # ─── SSH (headless tier) ────────────────────────────────────
-    # Key-only, no MFA. Deliberately separate from security.nix's stricter
+    # Key-only, no MFA. Deliberately separate from modules/nixos/security/'s stricter
     # workstation tier (publickey + TOTP, no root); don't merge them.
     openssh = {
       enable = true;

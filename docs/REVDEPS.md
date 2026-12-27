@@ -7,7 +7,7 @@
 Which hosts (and home-manager `user@host`s) load each module file, read from the evaluated module graph. Unlike `IMPORTS.md` this includes transitive imports. Grep a path to see who a change reaches. nix-on-droid hosts are not covered.
 
 **Hosts evaluated:** 9  
-**Files indexed:** 198
+**Files indexed:** 196
 
 ## Inputs → consumers
 
@@ -64,6 +64,7 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `hosts/nixos-nvme/default.nix` ← nixos-nvme; hm: dhirujaan@nixos-nvme, martin@nixos-nvme
 - `hosts/nixos-nvme/disk-hygiene.nix` ← hm: martin@nixos-nvme
 - `hosts/nixos-nvme/disko.nix` ← nixos-nvme
+- `hosts/nixos-nvme/fleet-housekeeping.nix` ← hm: martin@nixos-nvme
 - `hosts/nixos-nvme/garage.nix` ← nixos-nvme
 - `hosts/nixos-nvme/hardware-boot.nix` ← nixos-nvme
 - `hosts/nixos-nvme/herdr.nix` ← nixos-nvme
@@ -76,6 +77,7 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `hosts/nixos-nvme/skills-refresh.nix` ← hm: martin@nixos-nvme
 - `hosts/nixos-nvme/ssh-fido-recovery.nix` ← hm: martin@nixos-nvme
 - `hosts/nixos-nvme/steward-findings.nix` ← hm: martin@nixos-nvme
+- `hosts/nixos-nvme/unattended-work.nix` ← hm: martin@nixos-nvme
 - `hosts/orin-nano-bootstrap/default.nix` ← orin-nano-bootstrap
 - `hosts/orin-nano-bootstrap/disko.nix` ← orin-nano-bootstrap
 - `hosts/orin-nano/default.nix` ← orin-nano
@@ -93,8 +95,6 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `modules/home-manager/nixvim.nix` ← hm: martin@nixos-nvme
 - `modules/home-manager/secrets.nix` ← hm: martin@nixos-nvme
 - `modules/home-manager/security.nix` ← hm: martin@nixos-nvme
-- `modules/home-manager/service-launchers.nix` ← hm: martin@nixos-nvme
-- `modules/home-manager/syncthing.nix` ← hm: martin@nixos-nvme
 - `modules/home-manager/vscode.nix` ← hm: martin@nixos-nvme
 - `modules/nixos/ai-hardening.nix` ← nixos-nvme, orin-nano
 - `modules/nixos/ananicy.nix` ← nixos-nvme, orin-nano
@@ -146,12 +146,10 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `modules/nixos/security/usbguard.nix` ← nixos-nvme
 - `modules/nixos/services/cadre.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/services/github-notify.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
-- `modules/nixos/services/langfuse.nix` ← nixos-nvme
 - `modules/nixos/services/mesh-llm-gpu-runner.nix` ← core-pi, hass-pi, mac-mini, nasbook, orin-nano
 - `modules/nixos/services/rpi-eeprom.nix` ← core-pi, hass-pi
 - `modules/nixos/services/tang.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/services/timesync.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
-- `modules/nixos/services/vault-anythingllm-sync.nix` ← nixos-nvme
 - `modules/nixos/snapper.nix` ← nixos-nvme
 - `modules/nixos/threed-printing.nix` ← nixos-nvme
 - `modules/nixos/users.nix` ← nixos-nvme, orin-nano

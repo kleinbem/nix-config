@@ -5,6 +5,7 @@
   pkgs,
   inputs,
   self,
+  myInventory,
   ...
 }:
 let
@@ -80,7 +81,7 @@ in
 
     herdr-remote-client = {
       enable = true;
-      serverIp = "10.0.0.5"; # nixos-nvme physical LAN IP (inventory.nix)
+      serverIp = myInventory.hosts.nixos-nvme.physicalIp;
     };
 
     # Backups — nix-presets' backup-engine, fleet wiring in
@@ -101,8 +102,6 @@ in
   nixpkgs = {
     hostPlatform = "aarch64-linux";
     config = {
-      allowUnfree = true;
-      allowUnfreePredicate = _: true;
       allowUnsupportedSystem = true;
     };
     overlays = [

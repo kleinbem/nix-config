@@ -57,50 +57,30 @@ else
   exit 1
 fi
 
-# 2. Check Services
-# We check valid services. If they are not running, systemctl returns non-zero.
+# 2. Check Core Fleet Services & Running Containers
+for unit in comin.service netbird.service; do
+  if systemctl list-unit-files "$unit" --no-legend 2>/dev/null | grep -q .; then
+    echo -n "Checking $unit... "
+    if systemctl is-active --quiet "$unit"; then
+      echo "✅ Active"
+    else
+      echo "⚠️  INACTIVE"
+    fi
+  fi
+done
 
-echo -n "Checking LiteLLM Service... "
-if systemctl is-active --quiet podman-litellm.service; then
-  echo "✅ Active"
+echo "Checking systemd-nspawn Containers:"
+containers=$(systemctl list-units --type=service --all --plain --no-legend 'container@*.service' | awk '{print $1, $3}')
+if [ -n "$containers" ]; then
+  while IFS=' ' read -r unit state; do
+    if [ "$state" = "active" ]; then
+      echo "  - $unit... ✅ Active"
+    else
+      echo "  - $unit... ⚠️  $state"
+    fi
+  done <<<"$containers"
 else
-  echo "⚠️  INACTIVE"
-fi
-
-echo -n "Checking ComfyUI Service... "
-if systemctl is-active --quiet podman-comfyui.service; then
-  echo "✅ Active"
-else
-  echo "⚠️  INACTIVE"
-fi
-
-echo -n "Checking Langflow Service... "
-if systemctl is-active --quiet podman-langflow.service; then
-  echo "✅ Active"
-else
-  echo "⚠️  INACTIVE"
-fi
-
-echo -n "Checking Langfuse Service... "
-if systemctl is-active --quiet podman-langfuse.service; then
-  echo "✅ Active"
-else
-  echo "⚠️  INACTIVE"
-fi
-
-echo -n "Checking Open WebUI Service... "
-if systemctl is-active --quiet open-webui.service; then
-  echo "✅ Active"
-else
-  echo "⚠️  INACTIVE (Manual Start)"
-fi
-
-# 3. Check Ports (Open WebUI)
-echo -n "Checking Open WebUI Port (3000)... " # Updated to port 3000
-if timeout 1 bash -c '</dev/tcp/localhost/3000' &>/dev/null; then
-  echo "✅ Accessible"
-else
-  echo "⚠️  Unreachable (Service Inactive)"
+  echo "  - (none configured)"
 fi
 
 # 4. Check Tools existence

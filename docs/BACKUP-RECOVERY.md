@@ -56,7 +56,13 @@ sudo restic-bulk-r2 restore latest --target <restore-dir> --include <path>
 
 ## Rebuilding a host
 
-1. Install from the flake with the host's install recipe. They wipe the target disk:
+1. **Before wiping `nasbook` or `orin-nano`:** back up the data-disk LUKS keyfile stored on the root disk (the secondary data disks have no other key slot, so wiping the root without a backup makes their data permanently unreadable):
+
+   ```bash
+   just access::data-key-backup <host>
+   ```
+
+2. Install from the flake with the host's install recipe. They wipe the target disk:
 
    ```bash
    just deployment::pi-install-usb <host> [device]     # core-pi, hass-pi; device defaults to /dev/sdc
@@ -65,8 +71,15 @@ sudo restic-bulk-r2 restore latest --target <restore-dir> --include <path>
    just deployment::orin-install-usb [device]          # defaults to /dev/sdb
    ```
 
-2. If the host got a new SSH host key, its age key changed: update its anchor in `kleinbem-secrets/.sops.yaml`, run `sops updatekeys` on every file that recipient matches (`nix/per-host/<host>.yaml`, `nix/shared.yaml`, any `nix/per-container/*.yaml` it uses), and check the recipients in the file metadata.
-3. Restore the data from the secure bundle or restic, then deploy.
+3. If the host got a new SSH host key, its age key changed: update its anchor in `kleinbem-secrets/.sops.yaml`, run `sops updatekeys` on every file that recipient matches (`nix/per-host/<host>.yaml`, `nix/shared.yaml`, any `nix/per-container/*.yaml` it uses), check the recipients in the file metadata, **push/land `kleinbem-secrets`**, and **bump and land `kleinbem-secrets` in `nix-config`'s `flake.lock`** before deploying (otherwise locked deployments still ship ciphertext for the old key).
+4. For `nasbook` and `orin-nano`, restore the data-disk keyfile and verify `/mnt/data` is mounted **before** restoring data (otherwise restores write to tmpfs and vanish on reboot):
+
+   ```bash
+   just access::data-key-restore <host>
+   ssh <host> 'findmnt /mnt/data'
+   ```
+
+5. Restore the data from the secure bundle or restic, then deploy.
 
 ## Keys
 

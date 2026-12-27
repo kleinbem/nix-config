@@ -19,7 +19,7 @@ let
     443
   ]
   ++ (lib.mapAttrsToList (_: node: node.externalPort) (
-    lib.filterAttrs (_: v: v ? externalPort) myInventory.network.nodes
+    lib.filterAttrs (_: v: v ? externalPort && (v.enabled or true)) myInventory.network.nodes
   ));
   caddyPortsStr = lib.concatMapStringsSep ", " toString (lib.unique caddyPortsList);
 
@@ -145,7 +145,7 @@ let
     {
       name = "ntfy";
       group = "Infrastructure";
-      url = "https://ntfy.kleinbem.dev";
+      url = "https://${myInventory.network.nodes.ntfy.domain}";
       interval = "3m";
       conditions = answers;
     }
@@ -156,13 +156,6 @@ let
       url = "http://${nodes.attic.ip}:${toString nodes.attic.port}/";
       interval = "3m";
       conditions = [ "[STATUS] == 200" ];
-    }
-    {
-      name = "n8n";
-      group = "Apps";
-      url = "https://n8n.kleinbem.dev";
-      interval = "3m";
-      conditions = answers;
     }
     {
       name = "Chat";
@@ -293,11 +286,17 @@ in
 
   _module.args.luksName = luksVolumeName;
 
-  # A public node without a Caddy vhost would get a tunnel route that dead-ends.
-  assertions = lib.mapAttrsToList (name: n: {
-    assertion = n ? domain && n ? externalPort;
-    message = "inventory node `${name}` is public = true but lacks `domain` or `externalPort`: Caddy would have no vhost for its tunnel route.";
-  }) cloudflareIngress.publicNodes;
+  # A public or meshOnly node without a Caddy vhost would get a tunnel route or
+  # NetBird DNS record that dead-ends.
+  assertions =
+    lib.mapAttrsToList (name: n: {
+      assertion = n ? domain && n ? externalPort;
+      message = "inventory node `${name}` is public = true but lacks `domain` or `externalPort`: Caddy would have no vhost for its tunnel route.";
+    }) cloudflareIngress.publicNodes
+    ++ lib.mapAttrsToList (name: n: {
+      assertion = n ? domain && n ? externalPort;
+      message = "inventory node `${name}` is meshOnly = true but lacks `domain` or `externalPort`: NetBird DNS would resolve it to Caddy with no vhost.";
+    }) (lib.filterAttrs (_: n: (n.meshOnly or false) && (n.enabled or true)) myInventory.network.nodes);
 
   # Read by the foyer-config flake check (modules/flake/checks.nix).
   system.build.foyerConfig = foyerConfigFile;
@@ -362,7 +361,7 @@ in
 
     herdr-remote-client = {
       enable = true;
-      serverIp = "10.0.0.5"; # nixos-nvme physical LAN IP (inventory.nix)
+      serverIp = myInventory.hosts.nixos-nvme.physicalIp;
     };
 
     services = {
@@ -392,6 +391,12 @@ in
         dport = 443;
         comment = "cloudflared -> Caddy (tunnel ingress)";
       }
+      {
+        src = nodes.dashboard.ip;
+        dst = nodes.gatus.ip;
+        dport = nodes.gatus.port;
+        comment = "Foyer dashboard -> Gatus health proxy";
+      }
     ];
 
     # ─── Containers ──────────────────────────────────────────────
@@ -410,8 +415,8 @@ in
               }
             )
             (
-              (lib.filterAttrs (_: v: v ? externalPort) myInventory.network.nodes)
-              // {
+              (lib.filterAttrs (_: v: v ? externalPort && (v.enabled or true)) myInventory.network.nodes)
+              // lib.optionalAttrs (myInventory.network.nodes.attic.enabled or true) {
                 attic = myInventory.network.nodes.attic // {
                   spa = {
                     root = atticUiRoot;
@@ -522,6 +527,7 @@ in
         # centrally (ADR-002), so inline endpoints would never reach core-pi.
         endpointsFile = gatusEndpointsFile;
         alerting.ntfy = {
+          url = "https://${myInventory.network.nodes.ntfy.domain}";
           topicFile = config.sops.secrets.ntfy_alert_topic.path;
           tokenFile = config.sops.secrets.ntfy_alert_token.path or null;
         };
@@ -552,6 +558,7 @@ in
         hostBridgeIp = "10.0.0.22"; # core-pi IP
         memoryLimit = "128M";
         configFile = foyerConfigFile;
+        gatusUrl = "http://${myInventory.network.nodes.gatus.ip}:${toString myInventory.network.nodes.gatus.port}";
       };
 
       cups = {
@@ -567,6 +574,7 @@ in
         # atticd marks superseded chunks deleted but never unlinks them here;
         # weekly reaper reclaims the dead files (Sun 05:30, post-autoUpgrade).
         autoReap.enable = true;
+        inherit (import ../../modules/nixos/keys.nix) upstreamCacheKeyNames;
       };
 
     };

@@ -27,7 +27,8 @@ rec {
     in
     fs == null || fs.fsType == "tmpfs";
 
-  persistence = cfg: lib.attrValues (cfg.environment.persistence or { });
+  persistence =
+    cfg: lib.filter (p: p.enable or true) (lib.attrValues (cfg.environment.persistence or { }));
 
   # Every impermanence directory entry, with its storage root.
   persistedDirs = cfg: lib.concatMap (p: p.directories) (persistence cfg);
@@ -36,7 +37,7 @@ rec {
   # Survives a reboot: an impermanence entry covers it, or it sits on a disk.
   isPersistent =
     cfg: path:
-    lib.any (d: covers d.directory path) (persistedDirs cfg)
+    lib.any (d: covers (d.dirPath or d.directory) path) (persistedDirs cfg)
     || lib.any (f: f.file == path) (persistedFiles cfg)
     || !(onTmpfs cfg path);
 
@@ -66,7 +67,8 @@ rec {
             lib.mapAttrsToList (
               path: types:
               lib.mapAttrsToList (type: e: {
-                inherit path type;
+                inherit path;
+                type = e.type or type;
                 mode = e.mode or "-";
                 user = e.user or "-";
                 group = e.group or "-";

@@ -23,7 +23,7 @@ just dev::impact <file> # which hosts a change to that file touches
 
 ## Canary one host
 
-On comin hosts, push a `testing-<host>` branch on top of `production`; its head must be signed with Martin's SSH key or by GitHub (jj signs by default), or comin rejects it. comin on that host applies it with `switch-to-configuration test` (no boot entry). Delete the branch to fall back.
+On comin hosts, push a `testing-<host>` branch on top of `production`; its head must be signed with Martin's SSH key or by GitHub (jj signs by default), or comin rejects it. Note that pushing `testing-<host>` does **not** trigger `build-all.yaml`, and hosts with `requireCache` refuse to build missing store paths — build and push the canary closure to Attic first (e.g. `nix build .#nixosConfigurations.<host>.config.system.build.toplevel` + `attic push system ./result`, or let a PR's CI build cache it) before pushing `testing-<host>`. comin on that host applies it with `switch-to-configuration test` (no boot entry). Delete the branch to fall back.
 
 ## Rollback
 

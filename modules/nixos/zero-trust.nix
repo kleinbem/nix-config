@@ -230,13 +230,12 @@ in
         "audit"
         "enforce"
       ];
-      default = "audit";
+      default = "enforce";
       description = ''
         Same-bridge container traffic. `audit` logs unlisted flows as ZT-AUDIT
-        and lets them through; `enforce` drops them. Broadcast/multicast
-        discovery (NDP/MLD, mDNS, SSDP, Syncthing) always passes; routed
-        traffic is always enforced. Switch a host to `enforce` only once its
-        log stays empty.
+        and lets them through; `enforce` drops them (logged as ZT-DENY).
+        Broadcast/multicast discovery (NDP/MLD, mDNS, SSDP, Syncthing) always
+        passes; routed traffic is always enforced.
       '';
     };
   };
