@@ -82,18 +82,26 @@ let
       mapfile -t small < <(sed -n 's/^small //p' <<<"$classified")
       if [ "''${#small[@]}" -gt 0 ]; then
         small_json=$(printf '%s\n' "''${small[@]}" | jq -R . | jq -s .)
-        mapfile -t deps < <(
-          nix derivation show "''${small[@]}" | jq -r --argjson small "$small_json" '
-            [
-              (.derivations // .) | to_entries[]
-              | (.value.inputs.drvs // .value.inputDrvs // {}) | keys[]
-              | if startswith("/nix/store/") then . else "/nix/store/" + . end
-            ] | unique | map(select(. as $d | ($small | index($d)) == null)) | .[]
-          '
-        )
+        drv_json=$(nix derivation show "''${small[@]}")
+        deps_out=$(jq -r --argjson small "$small_json" '
+          [
+            (.derivations // .) | to_entries[]
+            | (.value.inputs.drvs // .value.inputDrvs // {}) | to_entries[]
+            | {
+                drv: (if (.key | startswith("/nix/store/")) then .key else "/nix/store/" + .key end),
+                outs: (if (.value | type) == "object" then (.value.outputs // []) else .value end)
+              }
+            | select((.drv as $d | ($small | index($d)) == null) and ((.outs | length) > 0))
+            | .drv as $drv | .outs[] | "\($drv)^\(.)"
+          ] | unique | .[]
+        ' <<<"$drv_json")
+        deps=()
+        if [ -n "$deps_out" ]; then
+          mapfile -t deps <<<"$deps_out"
+        fi
         if [ "''${#deps[@]}" -gt 0 ]; then
           nix build --max-jobs 0 --option always-allow-substitutes true \
-            --out-link "$gcroot/dep" "''${deps[@]/%/^*}"
+            --out-link "$gcroot/dep" "''${deps[@]}"
         fi
       else
         nix build --max-jobs 0 --option always-allow-substitutes true \
