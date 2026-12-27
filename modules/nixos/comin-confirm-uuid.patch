@@ -1,0 +1,122 @@
+diff --git a/cmd/confirmation.go b/cmd/confirmation.go
+index e68dfea..879281a 100644
+--- a/cmd/confirmation.go
++++ b/cmd/confirmation.go
+@@ -17,12 +17,13 @@ var confirmationCmd = &cobra.Command{
+ }
+ 
+ var confirmationFor string
++var confirmationUuid string
+ 
+ // acceptConfirmation picks the generation to confirm, prints the status
+ // message, and returns the generation UUID and confirmation scope (or an empty
+ // scope when no confirmation is required). Without forWhat, a generation waiting
+ // for building is accepted for deploying too.
+-func acceptConfirmation(buildUuid, deployUuid, forWhat string) (uuid, scope string) {
++func acceptConfirmation(buildUuid, deployUuid, forWhat, wantUuid string) (uuid, scope string, err error) {
+ 	switch forWhat {
+ 	case "build":
+ 		uuid, scope = buildUuid, "build"
+@@ -35,16 +36,19 @@ func acceptConfirmation(buildUuid, deployUuid, forWhat string) (uuid, scope stri
+ 			uuid, scope = deployUuid, "deploy"
+ 		}
+ 	}
++	if wantUuid != "" && uuid != wantUuid {
++		return "", "", fmt.Errorf("generation %s is not waiting for confirmation (waiting: %q)", wantUuid, uuid)
++	}
+ 	switch {
+ 	case uuid == "":
+ 		fmt.Printf("No confirmation is required\n")
+-		return "", ""
++		return "", "", nil
+ 	case scope == "all":
+ 		fmt.Printf("Generation %s accepted for building and deploying\n", uuid)
+ 	default:
+ 		fmt.Printf("Generation %s accepted for %sing\n", uuid, scope)
+ 	}
+-	return uuid, scope
++	return uuid, scope, nil
+ }
+ 
+ var confirmationAcceptCmd = &cobra.Command{
+@@ -66,9 +70,14 @@ var confirmationAcceptCmd = &cobra.Command{
+ 		if err != nil {
+ 			logrus.Fatal(err)
+ 		}
+-		uuid, scope := acceptConfirmation(state.BuildConfirmer.Submitted, state.DeployConfirmer.Submitted, confirmationFor)
++		uuid, scope, err := acceptConfirmation(state.BuildConfirmer.Submitted, state.DeployConfirmer.Submitted, confirmationFor, confirmationUuid)
++		if err != nil {
++			logrus.Fatal(err)
++		}
+ 		if scope != "" {
+-			c.Confirm(uuid, scope) // nolint
++			if err := c.Confirm(uuid, scope); err != nil {
++				logrus.Fatal(err)
++			}
+ 		}
+ 	},
+ }
+@@ -119,4 +128,6 @@ func init() {
+ 	confirmationAcceptCmd.Flags().StringVar(&confirmationFor, "for", "",
+ 		"accept only the generation waiting for building or for deploying (build or deploy); "+
+ 			"without it, a generation waiting for building is accepted for both")
++	confirmationAcceptCmd.Flags().StringVar(&confirmationUuid, "uuid", "",
++		"accept only if the waiting generation matches this UUID")
+ }
+diff --git a/cmd/confirmation_test.go b/cmd/confirmation_test.go
+index 6a792d6..a6c88ab 100644
+--- a/cmd/confirmation_test.go
++++ b/cmd/confirmation_test.go
+@@ -8,19 +8,28 @@ import (
+ 
+ func TestAcceptConfirmation(t *testing.T) {
+ 	cases := []struct {
+-		name, build, deploy, forWhat, uuid, scope string
++		name, build, deploy, forWhat, wantUuid, uuid, scope string
++		wantErr                                             bool
+ 	}{
+-		{"default prefers the build and confirms both", "b", "d", "", "b", "all"},
+-		{"default falls back to the deploy", "", "d", "", "d", "deploy"},
+-		{"default with nothing waiting", "", "", "", "", ""},
+-		{"build only", "b", "d", "build", "b", "build"},
+-		{"build only with nothing to build", "", "d", "build", "", ""},
+-		{"deploy only skips a waiting build", "b", "d", "deploy", "d", "deploy"},
+-		{"deploy only with nothing to deploy", "b", "", "deploy", "", ""},
++		{"default prefers the build and confirms both", "b", "d", "", "", "b", "all", false},
++		{"default falls back to the deploy", "", "d", "", "", "d", "deploy", false},
++		{"default with nothing waiting", "", "", "", "", "", "", false},
++		{"build only", "b", "d", "build", "", "b", "build", false},
++		{"build only with nothing to build", "", "d", "build", "", "", "", false},
++		{"deploy only skips a waiting build", "b", "d", "deploy", "", "d", "deploy", false},
++		{"deploy only with nothing to deploy", "b", "", "deploy", "", "", "", false},
++		{"matching uuid accepted", "b", "d", "build", "b", "b", "build", false},
++		{"stale uuid rejected", "b", "d", "build", "a", "", "", true},
++		{"uuid rejected when nothing waiting", "", "", "deploy", "a", "", "", true},
+ 	}
+ 	for _, c := range cases {
+ 		t.Run(c.name, func(t *testing.T) {
+-			uuid, scope := acceptConfirmation(c.build, c.deploy, c.forWhat)
++			uuid, scope, err := acceptConfirmation(c.build, c.deploy, c.forWhat, c.wantUuid)
++			if c.wantErr {
++				assert.Error(t, err)
++			} else {
++				assert.NoError(t, err)
++			}
+ 			assert.Equal(t, c.uuid, uuid)
+ 			assert.Equal(t, c.scope, scope)
+ 		})
+diff --git a/internal/manager/confirmer.go b/internal/manager/confirmer.go
+index fb0ad62..5483bfc 100644
+--- a/internal/manager/confirmer.go
++++ b/internal/manager/confirmer.go
+@@ -131,6 +131,10 @@ func (c *Confirmer) start() {
+ 					c.state.AutoconfirmStartedAt = timestamppb.New(time.Now().UTC())
+ 				}
+ 			case "confirm":
++				if c.state.Submitted != command.uuid {
++					logrus.Warnf("confirmer: ignoring stale confirmation for %s (submitted: %s)", command.uuid, c.state.Submitted)
++					continue
++				}
+ 				logrus.Infof("confirmer: generation %s has been confirmed", command.uuid)
+ 				c.state.Confirmed = command.uuid
+ 				e := &protobuf.Event_ConfirmationConfirmed{Uuid: command.uuid}
