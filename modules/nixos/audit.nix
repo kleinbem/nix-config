@@ -283,10 +283,10 @@ in
         description = "Daily Security Heartbeat Timer";
         wantedBy = [ "timers.target" ];
         timerConfig = {
-          # Run after the 02:00 vuln-scan window so the heartbeat evaluates
-          # current-cycle results instead of yesterday's reports.
+          # Run after the 02:00 vuln-scan window; non-persistent so boot
+          # catch-up cannot race ahead of a delayed vuln-scan.timer run.
           OnCalendar = "04:00";
-          Persistent = true;
+          Persistent = false;
           RandomizedDelaySec = "30m";
         };
       };

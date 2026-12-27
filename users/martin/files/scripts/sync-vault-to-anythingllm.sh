@@ -65,7 +65,10 @@ note_tag() {
   printf '%s-%s' "$hash" "$base"
 }
 
-remote_docs_json=$(curl -fsS "${auth[@]}" "${BASE_URL}/api/v1/documents" 2>/dev/null || echo '{}')
+if ! remote_docs_json=$(curl -fsS "${auth[@]}" "${BASE_URL}/api/v1/documents"); then
+  echo "anythingllm-vault-sync: failed to list remote documents; aborting to avoid duplicates" >&2
+  exit 1
+fi
 declare -A remote_by_hash
 while IFS=$'\t' read -r doc_title doc_loc; do
   [ -n "$doc_title" ] && [ -n "$doc_loc" ] || continue
