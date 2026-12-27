@@ -6,7 +6,7 @@
 
 Use this index to find (1) where an option is declared, (2) which files set it (any value, `enable = false` included) and (3) where it is enabled. Before editing a module, grep this file for the namespace to see the blast radius. Read from the evaluated hosts; `nix-config/docs/surveyor-index.json` has the same per option. An option that only a module no host loads declares is not listed.
 
-**Options indexed:** 1157 in 114 groups  
+**Options indexed:** 1151 in 113 groups  
 **Hosts evaluated:** 9
 
 ---
@@ -363,13 +363,6 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 - **Configured in:** `host:container-factory`
 - **Enabled on:** _(nowhere)_
 
-### `my.containers.langgraph`
-
-- **Declared:** `nix-config/modules/nixos/containers/langgraph.nix:28`
-- **Sub-options:** `autoStart`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `port`
-- **Configured in:** _(not set anywhere)_
-- **Enabled on:** _(nowhere)_
-
 ### `my.containers.litellm`
 
 - **Declared:** `nix-presets/containers/litellm.nix:14`, `nix-presets/lib/tls-options.nix:6`
@@ -565,14 +558,14 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.deploy.autoUpgrade`
 
-- **Declared:** `nix-config/modules/nixos/auto-upgrade.nix:81`
+- **Declared:** `nix-config/modules/nixos/auto-upgrade.nix:122`
 - **Sub-options:** `allowReboot`, `cacheUrl`, `dates`, `enable`, `flakeRef`, `hostName`, `localAssembly`, `maxRuntime`, `ntfy.debounceSec`, `ntfy.enable`, `ntfy.tokenFile`, `ntfy.topicFile`, `ntfy.url`, `randomizedDelaySec`, `requireCache`
 - **Configured in:** `host:core-pi`, `host:hass-pi`, `host:mac-mini`, `host:nasbook`, `host:orin-nano`, `nix-config/modules/nixos/pull-deploy-node.nix`
 - **Enabled on:** _(nowhere)_
 
 ### `my.deploy.comin`
 
-- **Declared:** `nix-config/modules/nixos/comin.nix:208`
+- **Declared:** `nix-config/modules/nixos/comin.nix:238`
 - **Sub-options:** `branch`, `buildTimeout`, `deployAt`, `enable`, `exporter.enable`, `exporter.port`, `hostName`, `localAssembly`, `pollPeriod`, `requireCache`, `testingBranch`, `url`, `verifySignatures`
 - **Configured in:** `host:core-pi`, `host:hass-pi`, `host:mac-mini`, `host:nasbook`, `host:nixos-nvme`, `host:orin-nano`
 - **Enabled on:** core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano

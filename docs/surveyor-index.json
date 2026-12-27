@@ -310,10 +310,6 @@
       "loaded_by": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"],
       "disabled_by": []
     },
-    "nix-config/modules/nixos/containers/langgraph.nix": {
-      "loaded_by": ["nixos-nvme"],
-      "disabled_by": []
-    },
     "nix-config/modules/nixos/core.nix": {
       "loaded_by": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"],
       "disabled_by": []
@@ -1690,8 +1686,8 @@
     },
     "my.containers": {
       "type": "submodule",
-      "declared": ["nix-config/modules/nixos/containers/langgraph.nix:27", "nix-config/modules/nixos/options.nix:83", "nix-presets/containers/agent-team.nix:184", "nix-presets/containers/agent-zero.nix:84", "nix-presets/containers/anythingllm.nix:12", "nix-presets/containers/attic.nix:14", "nix-presets/containers/authentik.nix:28", "nix-presets/containers/backup.nix:12", "nix-presets/containers/buzz.nix:41", "nix-presets/containers/caddy/default.nix:20", "nix-presets/containers/caido.nix:16", "nix-presets/containers/cloudflared.nix:15", "nix-presets/containers/code-server.nix:14", "nix-presets/containers/coderabbit-steward.nix:30", "nix-presets/containers/comfyui.nix:13", "nix-presets/containers/common.nix:3", "nix-presets/containers/crowdsec.nix:13", "nix-presets/containers/cups.nix:12", "nix-presets/containers/dashboard/foyer/default.nix:23", "nix-presets/containers/dashboard/options.nix:6", "nix-presets/containers/dev-db.nix:16", "nix-presets/containers/ente.nix:33", "nix-presets/containers/forgejo.nix:29", "nix-presets/containers/frigate.nix:32", "nix-presets/containers/gatus.nix:74", "nix-presets/containers/github-runner.nix:82", "nix-presets/containers/hermes.nix:14", "nix-presets/containers/hindsight.nix:27", "nix-presets/containers/home-assistant.nix:14", "nix-presets/containers/langflow.nix:13", "nix-presets/containers/langfuse.nix:17", "nix-presets/containers/litellm.nix:13", "nix-presets/containers/llama-cpp.nix:41", "nix-presets/containers/loki.nix:13", "nix-presets/containers/miniflux.nix:27", "nix-presets/containers/monitoring.nix:16", "nix-presets/containers/music-assistant.nix:14", "nix-presets/containers/n8n.nix:15", "nix-presets/containers/netdata.nix:13", "nix-presets/containers/nextcloud.nix:14", "nix-presets/containers/node-red.nix:19", "nix-presets/containers/ntfy.nix:13", "nix-presets/containers/ollama.nix:13", "nix-presets/containers/open-webui.nix:20", "nix-presets/containers/openclaw.nix:14", "nix-presets/containers/paperless.nix:14", "nix-presets/containers/persona-runtime.nix:155", "nix-presets/containers/photo-frame.nix:16", "nix-presets/containers/playground.nix:27", "nix-presets/containers/qbittorrent.nix:16", "nix-presets/containers/qdrant.nix:14", "nix-presets/containers/revue.nix:39", "nix-presets/containers/roundcube.nix:16", "nix-presets/containers/stalwart.nix:42", "nix-presets/containers/syncthing.nix:12", "nix-presets/containers/vaultwarden.nix:23", "nix-presets/containers/wyoming.nix:14"],
-      "modules": ["nix-config/modules/nixos/containers/langgraph.nix", "nix-config/modules/nixos/options.nix", "nix-presets/flake.nix#nixosModules.agent-team", "nix-presets/flake.nix#nixosModules.agent-zero", "nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.anythingllm", "nix-presets/flake.nix#nixosModules.attic", "nix-presets/flake.nix#nixosModules.authentik", "nix-presets/flake.nix#nixosModules.backup", "nix-presets/flake.nix#nixosModules.buzz", "nix-presets/flake.nix#nixosModules.caddy", "nix-presets/flake.nix#nixosModules.caido", "nix-presets/flake.nix#nixosModules.cloudflared", "nix-presets/flake.nix#nixosModules.code-server", "nix-presets/flake.nix#nixosModules.coderabbit-steward", "nix-presets/flake.nix#nixosModules.comfyui", "nix-presets/flake.nix#nixosModules.crowdsec", "nix-presets/flake.nix#nixosModules.cups", "nix-presets/flake.nix#nixosModules.dashboard-foyer", "nix-presets/flake.nix#nixosModules.dev-db", "nix-presets/flake.nix#nixosModules.ente", "nix-presets/flake.nix#nixosModules.forgejo", "nix-presets/flake.nix#nixosModules.frigate", "nix-presets/flake.nix#nixosModules.gatus", "nix-presets/flake.nix#nixosModules.hermes", "nix-presets/flake.nix#nixosModules.hindsight", "nix-presets/flake.nix#nixosModules.home-assistant", "nix-presets/flake.nix#nixosModules.langflow", "nix-presets/flake.nix#nixosModules.langfuse", "nix-presets/flake.nix#nixosModules.litellm", "nix-presets/flake.nix#nixosModules.llama-cpp", "nix-presets/flake.nix#nixosModules.loki", "nix-presets/flake.nix#nixosModules.miniflux", "nix-presets/flake.nix#nixosModules.monitoring", "nix-presets/flake.nix#nixosModules.music-assistant", "nix-presets/flake.nix#nixosModules.n8n", "nix-presets/flake.nix#nixosModules.netdata", "nix-presets/flake.nix#nixosModules.node-red", "nix-presets/flake.nix#nixosModules.ntfy", "nix-presets/flake.nix#nixosModules.ollama", "nix-presets/flake.nix#nixosModules.open-webui", "nix-presets/flake.nix#nixosModules.openclaw", "nix-presets/flake.nix#nixosModules.paperless", "nix-presets/flake.nix#nixosModules.persona-runtime", "nix-presets/flake.nix#nixosModules.photo-frame-container", "nix-presets/flake.nix#nixosModules.playground", "nix-presets/flake.nix#nixosModules.qbittorrent", "nix-presets/flake.nix#nixosModules.qdrant", "nix-presets/flake.nix#nixosModules.revue", "nix-presets/flake.nix#nixosModules.roundcube", "nix-presets/flake.nix#nixosModules.stalwart", "nix-presets/flake.nix#nixosModules.syncthing", "nix-presets/flake.nix#nixosModules.vaultwarden", "nix-presets/flake.nix#nixosModules.wyoming"],
+      "declared": ["nix-config/modules/nixos/options.nix:83", "nix-presets/containers/agent-team.nix:184", "nix-presets/containers/agent-zero.nix:84", "nix-presets/containers/anythingllm.nix:12", "nix-presets/containers/attic.nix:14", "nix-presets/containers/authentik.nix:28", "nix-presets/containers/backup.nix:12", "nix-presets/containers/buzz.nix:41", "nix-presets/containers/caddy/default.nix:20", "nix-presets/containers/caido.nix:16", "nix-presets/containers/cloudflared.nix:15", "nix-presets/containers/code-server.nix:14", "nix-presets/containers/coderabbit-steward.nix:30", "nix-presets/containers/comfyui.nix:13", "nix-presets/containers/common.nix:3", "nix-presets/containers/crowdsec.nix:13", "nix-presets/containers/cups.nix:12", "nix-presets/containers/dashboard/foyer/default.nix:23", "nix-presets/containers/dashboard/options.nix:6", "nix-presets/containers/dev-db.nix:16", "nix-presets/containers/ente.nix:33", "nix-presets/containers/forgejo.nix:29", "nix-presets/containers/frigate.nix:32", "nix-presets/containers/gatus.nix:74", "nix-presets/containers/github-runner.nix:82", "nix-presets/containers/hermes.nix:14", "nix-presets/containers/hindsight.nix:27", "nix-presets/containers/home-assistant.nix:14", "nix-presets/containers/langflow.nix:13", "nix-presets/containers/langfuse.nix:17", "nix-presets/containers/litellm.nix:13", "nix-presets/containers/llama-cpp.nix:41", "nix-presets/containers/loki.nix:13", "nix-presets/containers/miniflux.nix:27", "nix-presets/containers/monitoring.nix:16", "nix-presets/containers/music-assistant.nix:14", "nix-presets/containers/n8n.nix:15", "nix-presets/containers/netdata.nix:13", "nix-presets/containers/nextcloud.nix:14", "nix-presets/containers/node-red.nix:19", "nix-presets/containers/ntfy.nix:13", "nix-presets/containers/ollama.nix:13", "nix-presets/containers/open-webui.nix:20", "nix-presets/containers/openclaw.nix:14", "nix-presets/containers/paperless.nix:14", "nix-presets/containers/persona-runtime.nix:155", "nix-presets/containers/photo-frame.nix:16", "nix-presets/containers/playground.nix:27", "nix-presets/containers/qbittorrent.nix:16", "nix-presets/containers/qdrant.nix:14", "nix-presets/containers/revue.nix:39", "nix-presets/containers/roundcube.nix:16", "nix-presets/containers/stalwart.nix:42", "nix-presets/containers/syncthing.nix:12", "nix-presets/containers/vaultwarden.nix:23", "nix-presets/containers/wyoming.nix:14"],
+      "modules": ["nix-config/modules/nixos/options.nix", "nix-presets/flake.nix#nixosModules.agent-team", "nix-presets/flake.nix#nixosModules.agent-zero", "nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.anythingllm", "nix-presets/flake.nix#nixosModules.attic", "nix-presets/flake.nix#nixosModules.authentik", "nix-presets/flake.nix#nixosModules.backup", "nix-presets/flake.nix#nixosModules.buzz", "nix-presets/flake.nix#nixosModules.caddy", "nix-presets/flake.nix#nixosModules.caido", "nix-presets/flake.nix#nixosModules.cloudflared", "nix-presets/flake.nix#nixosModules.code-server", "nix-presets/flake.nix#nixosModules.coderabbit-steward", "nix-presets/flake.nix#nixosModules.comfyui", "nix-presets/flake.nix#nixosModules.crowdsec", "nix-presets/flake.nix#nixosModules.cups", "nix-presets/flake.nix#nixosModules.dashboard-foyer", "nix-presets/flake.nix#nixosModules.dev-db", "nix-presets/flake.nix#nixosModules.ente", "nix-presets/flake.nix#nixosModules.forgejo", "nix-presets/flake.nix#nixosModules.frigate", "nix-presets/flake.nix#nixosModules.gatus", "nix-presets/flake.nix#nixosModules.hermes", "nix-presets/flake.nix#nixosModules.hindsight", "nix-presets/flake.nix#nixosModules.home-assistant", "nix-presets/flake.nix#nixosModules.langflow", "nix-presets/flake.nix#nixosModules.langfuse", "nix-presets/flake.nix#nixosModules.litellm", "nix-presets/flake.nix#nixosModules.llama-cpp", "nix-presets/flake.nix#nixosModules.loki", "nix-presets/flake.nix#nixosModules.miniflux", "nix-presets/flake.nix#nixosModules.monitoring", "nix-presets/flake.nix#nixosModules.music-assistant", "nix-presets/flake.nix#nixosModules.n8n", "nix-presets/flake.nix#nixosModules.netdata", "nix-presets/flake.nix#nixosModules.node-red", "nix-presets/flake.nix#nixosModules.ntfy", "nix-presets/flake.nix#nixosModules.ollama", "nix-presets/flake.nix#nixosModules.open-webui", "nix-presets/flake.nix#nixosModules.openclaw", "nix-presets/flake.nix#nixosModules.paperless", "nix-presets/flake.nix#nixosModules.persona-runtime", "nix-presets/flake.nix#nixosModules.photo-frame-container", "nix-presets/flake.nix#nixosModules.playground", "nix-presets/flake.nix#nixosModules.qbittorrent", "nix-presets/flake.nix#nixosModules.qdrant", "nix-presets/flake.nix#nixosModules.revue", "nix-presets/flake.nix#nixosModules.roundcube", "nix-presets/flake.nix#nixosModules.stalwart", "nix-presets/flake.nix#nixosModules.syncthing", "nix-presets/flake.nix#nixosModules.vaultwarden", "nix-presets/flake.nix#nixosModules.wyoming"],
       "set_by": {
         "nix-config/hosts/container-factory/arm.nix": ["container-factory-aarch64"],
         "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
@@ -5084,44 +5080,6 @@
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.langfuse"],
       "set_by": {}
     },
-    "my.containers.langgraph.autoStart": {
-      "type": "bool",
-      "declared": ["nix-config/modules/nixos/containers/langgraph.nix:39"],
-      "modules": ["nix-config/modules/nixos/containers/langgraph.nix"],
-      "set_by": {},
-      "true_on": []
-    },
-    "my.containers.langgraph.enable": {
-      "type": "bool",
-      "declared": ["nix-config/modules/nixos/containers/langgraph.nix:28"],
-      "modules": ["nix-config/modules/nixos/containers/langgraph.nix"],
-      "set_by": {},
-      "true_on": []
-    },
-    "my.containers.langgraph.hostDataDir": {
-      "type": "str",
-      "declared": ["nix-config/modules/nixos/containers/langgraph.nix:34"],
-      "modules": ["nix-config/modules/nixos/containers/langgraph.nix"],
-      "set_by": {}
-    },
-    "my.containers.langgraph.ip": {
-      "type": "str",
-      "declared": ["nix-config/modules/nixos/containers/langgraph.nix:29"],
-      "modules": ["nix-config/modules/nixos/containers/langgraph.nix"],
-      "set_by": {}
-    },
-    "my.containers.langgraph.memoryLimit": {
-      "type": "nullOr",
-      "declared": ["nix-config/modules/nixos/containers/langgraph.nix:49"],
-      "modules": ["nix-config/modules/nixos/containers/langgraph.nix"],
-      "set_by": {}
-    },
-    "my.containers.langgraph.port": {
-      "type": "unsignedInt16",
-      "declared": ["nix-config/modules/nixos/containers/langgraph.nix:44"],
-      "modules": ["nix-config/modules/nixos/containers/langgraph.nix"],
-      "set_by": {}
-    },
     "my.containers.litellm.autoStart": {
       "type": "bool",
       "declared": ["nix-presets/containers/litellm.nix:21"],
@@ -8145,26 +8103,26 @@
     },
     "my.deploy.autoUpgrade.allowReboot": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:111"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:152"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {},
       "true_on": []
     },
     "my.deploy.autoUpgrade.cacheUrl": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:188"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:229"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.dates": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:90"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:131"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:81"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:122"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -8177,38 +8135,38 @@
     },
     "my.deploy.autoUpgrade.flakeRef": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:133"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:174"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.hostName": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:122"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:163"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.localAssembly": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:174"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:215"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {},
       "true_on": []
     },
     "my.deploy.autoUpgrade.maxRuntime": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:197"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:238"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.ntfy.debounceSec": {
       "type": "int",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:250"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:291"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.ntfy.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:212"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:253"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {
         "nix-config/modules/nixos/pull-deploy-node.nix": ["core-pi", "hass-pi", "mac-mini", "nasbook"]
@@ -8217,31 +8175,31 @@
     },
     "my.deploy.autoUpgrade.ntfy.tokenFile": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:238"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:279"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.ntfy.topicFile": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:229"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:270"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.ntfy.url": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:223"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:264"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.randomizedDelaySec": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:101"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:142"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.requireCache": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:144"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:185"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {
         "nix-config/modules/nixos/pull-deploy-node.nix": ["core-pi", "hass-pi", "mac-mini", "nasbook"]
@@ -8250,19 +8208,19 @@
     },
     "my.deploy.comin.branch": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/comin.nix:219"],
+      "declared": ["nix-config/modules/nixos/comin.nix:249"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.buildTimeout": {
       "type": "int",
-      "declared": ["nix-config/modules/nixos/comin.nix:300"],
+      "declared": ["nix-config/modules/nixos/comin.nix:332"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.deployAt": {
       "type": "nullOr",
-      "declared": ["nix-config/modules/nixos/comin.nix:287"],
+      "declared": ["nix-config/modules/nixos/comin.nix:319"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {
         "nix-config/hosts/nixos-nvme/default.nix": ["nixos-nvme"]
@@ -8270,7 +8228,7 @@
     },
     "my.deploy.comin.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/comin.nix:208"],
+      "declared": ["nix-config/modules/nixos/comin.nix:238"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -8284,26 +8242,26 @@
     },
     "my.deploy.comin.exporter.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/comin.nix:307"],
+      "declared": ["nix-config/modules/nixos/comin.nix:339"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {},
       "true_on": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"]
     },
     "my.deploy.comin.exporter.port": {
       "type": "unsignedInt16",
-      "declared": ["nix-config/modules/nixos/comin.nix:312"],
+      "declared": ["nix-config/modules/nixos/comin.nix:344"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.hostName": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/comin.nix:240"],
+      "declared": ["nix-config/modules/nixos/comin.nix:270"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.localAssembly": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/comin.nix:274"],
+      "declared": ["nix-config/modules/nixos/comin.nix:306"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -8317,13 +8275,13 @@
     },
     "my.deploy.comin.pollPeriod": {
       "type": "int",
-      "declared": ["nix-config/modules/nixos/comin.nix:246"],
+      "declared": ["nix-config/modules/nixos/comin.nix:276"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.requireCache": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/comin.nix:262"],
+      "declared": ["nix-config/modules/nixos/comin.nix:294"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -8337,19 +8295,19 @@
     },
     "my.deploy.comin.testingBranch": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/comin.nix:230"],
+      "declared": ["nix-config/modules/nixos/comin.nix:260"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.url": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/comin.nix:213"],
+      "declared": ["nix-config/modules/nixos/comin.nix:243"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.verifySignatures": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/comin.nix:252"],
+      "declared": ["nix-config/modules/nixos/comin.nix:282"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {},
       "true_on": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"]
