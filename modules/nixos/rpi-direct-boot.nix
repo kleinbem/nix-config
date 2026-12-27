@@ -14,8 +14,13 @@ let
     runtimeInputs = [
       pkgs.gawk
       pkgs.coreutils
+      pkgs.util-linux
     ];
     text = ''
+      # Serialize concurrent invocations (installBootLoader + systemd.paths watcher).
+      exec 9>/run/sync-rpi-boot.lock
+      flock -x 9
+
       ESP="/boot"
       CONF="$ESP/extlinux/extlinux.conf"
 
@@ -124,20 +129,23 @@ let
       mv -f "$ESP/config.txt.new" "$ESP/config.txt"
       sync
 
-      # Prune generations older than current and previous.
-      for f in "$ESP"/k-*.img "$ESP"/i-*.img "$ESP"/d-*.dtb "$ESP"/c-*.txt; do
-        [ -e "$f" ] || continue
-        base=$(basename "$f")
-        case "$base" in
-          "$K_FILE"|"$I_FILE"|"$D_FILE"|"$C_FILE") continue ;;
-        esac
-        if [ -n "$PREV_GEN" ]; then
+      # Prune generations older than current and previous (skip if re-syncing
+      # the same generation so the previous generation is retained).
+      if [ "$PREV_GEN" != "$GEN_ID" ]; then
+        for f in "$ESP"/k-*.img "$ESP"/i-*.img "$ESP"/d-*.dtb "$ESP"/c-*.txt; do
+          [ -e "$f" ] || continue
+          base=$(basename "$f")
           case "$base" in
-            "k-''${PREV_GEN}.img"|"i-''${PREV_GEN}.img"|"d-''${PREV_GEN}.dtb"|"c-''${PREV_GEN}.txt") continue ;;
+            "$K_FILE"|"$I_FILE"|"$D_FILE"|"$C_FILE") continue ;;
           esac
-        fi
-        rm -f "$f"
-      done
+          if [ -n "$PREV_GEN" ]; then
+            case "$base" in
+              "k-''${PREV_GEN}.img"|"i-''${PREV_GEN}.img"|"d-''${PREV_GEN}.dtb"|"c-''${PREV_GEN}.txt") continue ;;
+            esac
+          fi
+          rm -f "$f"
+        done
+      fi
       sync
       echo "✅ Raspberry Pi boot files successfully synced ($GEN_ID)."
     '';

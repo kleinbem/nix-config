@@ -129,15 +129,16 @@ let
         mkdir -p "$cache_dir"
         local dl_dir
         dl_dir=$(mktemp -d "$cache_dir/dl.XXXXXX")
-        local apk_file="" apkeep_out=""
+        local apk_file="" apkeep_out="" apkeep_rc=0
 
-        if apkeep_out=$(${pkgs.apkeep}/bin/apkeep -d f-droid -a "$target" "$dl_dir" 2>&1); then
-          if grep -qi "sha256sum does not match" <<<"$apkeep_out"; then
-            echo "ERROR: F-Droid SHA-256 verification failed for $target; refusing to install." >&2
-            echo "$apkeep_out" >&2
-            rm -rf "$dl_dir"
-            exit 1
-          fi
+        apkeep_out=$(${pkgs.apkeep}/bin/apkeep -d f-droid -a "$target" "$dl_dir" 2>&1) || apkeep_rc=$?
+        if grep -qi "sha256sum does not match" <<<"$apkeep_out"; then
+          echo "ERROR: F-Droid SHA-256 verification failed for $target; refusing to install." >&2
+          echo "$apkeep_out" >&2
+          rm -rf "$dl_dir"
+          exit 1
+        fi
+        if [ "$apkeep_rc" -eq 0 ]; then
           apk_file=$(find "$dl_dir" -maxdepth 1 -type f -name "''${target}*.apk" | head -n 1)
           if [ -n "$apk_file" ]; then
             if ! grep -qF "downloaded successfully!" <<<"$apkeep_out"; then
@@ -151,13 +152,16 @@ let
         fi
 
         if [ -z "$apk_file" ]; then
-          if apkeep_out=$(${pkgs.apkeep}/bin/apkeep -d apk-pure -a "$target" -o "acknowledge_dangers=true" "$dl_dir" 2>&1); then
-            if grep -qiE "sha256sum does not match|invalid checksum" <<<"$apkeep_out"; then
-              echo "ERROR: APKPure checksum verification failed for $target; refusing to install." >&2
-              echo "$apkeep_out" >&2
-              rm -rf "$dl_dir"
-              exit 1
-            fi
+          rm -rf "''${dl_dir:?}"/*
+          apkeep_rc=0
+          apkeep_out=$(${pkgs.apkeep}/bin/apkeep -d apk-pure -a "$target" -o "acknowledge_dangers=true" "$dl_dir" 2>&1) || apkeep_rc=$?
+          if grep -qiE "sha256sum does not match|invalid checksum" <<<"$apkeep_out"; then
+            echo "ERROR: APKPure checksum verification failed for $target; refusing to install." >&2
+            echo "$apkeep_out" >&2
+            rm -rf "$dl_dir"
+            exit 1
+          fi
+          if [ "$apkeep_rc" -eq 0 ]; then
             apk_file=$(find "$dl_dir" -maxdepth 1 -type f -name "''${target}*.apk" | head -n 1)
             if [ -n "$apk_file" ]; then
               echo "Downloaded from APKPure."
@@ -437,15 +441,16 @@ let
         mkdir -p "$cache_dir"
         local dl_dir
         dl_dir=$(mktemp -d "$cache_dir/dl.XXXXXX")
-        local apk_file="" apkeep_out=""
+        local apk_file="" apkeep_out="" apkeep_rc=0
 
-        if apkeep_out=$(${pkgs.apkeep}/bin/apkeep -d f-droid -a "$target" "$dl_dir" 2>&1); then
-          if grep -qi "sha256sum does not match" <<<"$apkeep_out"; then
-            echo "ERROR: F-Droid SHA-256 verification failed for $target; refusing to install." >&2
-            echo "$apkeep_out" >&2
-            rm -rf "$dl_dir"
-            exit 1
-          fi
+        apkeep_out=$(${pkgs.apkeep}/bin/apkeep -d f-droid -a "$target" "$dl_dir" 2>&1) || apkeep_rc=$?
+        if grep -qi "sha256sum does not match" <<<"$apkeep_out"; then
+          echo "ERROR: F-Droid SHA-256 verification failed for $target; refusing to install." >&2
+          echo "$apkeep_out" >&2
+          rm -rf "$dl_dir"
+          exit 1
+        fi
+        if [ "$apkeep_rc" -eq 0 ]; then
           apk_file=$(find "$dl_dir" -maxdepth 1 -type f -name "''${target}*.apk" | head -n 1)
           if [ -n "$apk_file" ]; then
             if ! grep -qF "downloaded successfully!" <<<"$apkeep_out"; then
@@ -459,13 +464,16 @@ let
         fi
 
         if [ -z "$apk_file" ]; then
-          if apkeep_out=$(${pkgs.apkeep}/bin/apkeep -d apk-pure -a "$target" -o "acknowledge_dangers=true" "$dl_dir" 2>&1); then
-            if grep -qiE "sha256sum does not match|invalid checksum" <<<"$apkeep_out"; then
-              echo "ERROR: APKPure checksum verification failed for $target; refusing to install." >&2
-              echo "$apkeep_out" >&2
-              rm -rf "$dl_dir"
-              exit 1
-            fi
+          rm -rf "''${dl_dir:?}"/*
+          apkeep_rc=0
+          apkeep_out=$(${pkgs.apkeep}/bin/apkeep -d apk-pure -a "$target" -o "acknowledge_dangers=true" "$dl_dir" 2>&1) || apkeep_rc=$?
+          if grep -qiE "sha256sum does not match|invalid checksum" <<<"$apkeep_out"; then
+            echo "ERROR: APKPure checksum verification failed for $target; refusing to install." >&2
+            echo "$apkeep_out" >&2
+            rm -rf "$dl_dir"
+            exit 1
+          fi
+          if [ "$apkeep_rc" -eq 0 ]; then
             apk_file=$(find "$dl_dir" -maxdepth 1 -type f -name "''${target}*.apk" | head -n 1)
             if [ -n "$apk_file" ]; then
               echo "Downloaded from APKPure."

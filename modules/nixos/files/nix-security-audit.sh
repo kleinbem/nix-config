@@ -78,12 +78,15 @@ scan_host() {
   # 1. Enumerate the active NixOS closure and stage real package manifests.
   # Trivy's filesystem walker does not follow symlinks, so scanning
   # /run/current-system directly skips the entire closure and reports 0 pkgs.
-  local stage_dir=""
+  local stage_dir="" closure_out=""
   local -a store_paths=()
-  if ! mapfile -t store_paths < <(nix-store -qR /run/current-system 2>>"$REPORT_HOST"); then
+  if ! closure_out=$(nix-store -qR /run/current-system 2>>"$REPORT_HOST"); then
     echo "$SCAN_FAILED: nix-store -qR /run/current-system failed" >>"$REPORT_HOST"
     write_stamp "$STAMP_HOST" "failed"
     return 0
+  fi
+  if [ -n "$closure_out" ]; then
+    mapfile -t store_paths <<<"$closure_out"
   fi
 
   if [ "${#store_paths[@]}" -eq 0 ]; then
