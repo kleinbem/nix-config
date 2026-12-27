@@ -79,6 +79,9 @@ let
       # a local compilation.
       gcroot=$(mktemp -d /run/autoupgrade-gcroot.XXXXXX)
       trap 'rm -rf "$gcroot"' EXIT
+      trap 'exit 129' HUP
+      trap 'exit 130' INT
+      trap 'exit 143' TERM
       mapfile -t small < <(sed -n 's/^small //p' <<<"$classified")
       if [ "''${#small[@]}" -gt 0 ]; then
         small_json=$(printf '%s\n' "''${small[@]}" | jq -R . | jq -s .)

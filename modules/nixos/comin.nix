@@ -117,6 +117,9 @@ let
         # dry-run and the assembly build and force local compilation.
         gcroot=$(mktemp -d /run/comin-assemble-gcroot.XXXXXX)
         trap 'rm -rf "$gcroot"' EXIT
+        trap 'exit 129' HUP
+        trap 'exit 130' INT
+        trap 'exit 143' TERM
         small_json=$(printf '%s\n' "''${small[@]}" | jq -R . | jq -s .)
         drv_json=$(nix derivation show "''${small[@]}")
         deps_out=$(jq -r --argjson small "$small_json" '
