@@ -150,7 +150,7 @@ let
       echo
       echo "### Open unattended draft PRs waiting on review"
       drafts=$(gh search prs --owner kleinbem --owner kleinbem-dev --state open --draft \
-        "Unattended: needs review" --limit 20 --json url,title,repository \
+        '"Unattended: needs review"' --limit 20 --json url,title,repository \
         --jq '.[] | "- [ ] \(.url) — \(.title) (\(.repository.nameWithOwner))"' 2>/dev/null || true)
       if [ -n "$drafts" ]; then
         printf '%s\n' "$drafts"
