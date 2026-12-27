@@ -12,9 +12,10 @@ let
 
   # clamd runs as `clamav` and has no session bus, so VirusEvent hands the alert
   # to security-notify@ (audit.nix): desktop notification for the user + ntfy.
-  # '|' separates the template fields, so it is swapped out of the payload. A
-  # unit name caps at 255 chars; the full path is in the journal line. The
-  # time+PID suffix keeps a second detection from merging into a running alert.
+  # '|' separates the template fields, so it is swapped out of the payload. The
+  # alert unit's PrivateTmp dir embeds the unit name, which caps the instance at
+  # 175 chars; the full path is in the journal line. The time+PID suffix keeps a
+  # second detection from merging into a running alert.
   notifyScript = pkgs.writeShellScript "clamav-notify" ''
     escape=${lib.getExe' config.systemd.package "systemd-escape"}
     VIRUS="$CLAM_VIRUSEVENT_VIRUSNAME"
@@ -22,9 +23,9 @@ let
     echo "VIRUS DETECTED: $VIRUS in $FILE"
     name=$(${pkgs.coreutils}/bin/basename -- "$FILE")
     ref="clamav-daemon-journal-$(${pkgs.coreutils}/bin/date +%s)-$$"
-    msg="''${VIRUS:0:60} in ''${name:0:60}"
+    msg="''${VIRUS:0:60} in ''${name:0:30}"
     instance=$($escape "ClamAV-virus-detected|''${msg//|//}|$ref")
-    if [ "''${#instance}" -gt 230 ]; then
+    if [ "''${#instance}" -gt 175 ]; then
       instance=$($escape "ClamAV-virus-detected|See-clamav-daemon-journal|$ref")
     fi
     ${lib.getExe' config.systemd.package "systemctl"} start --no-block "security-notify@$instance.service"
@@ -67,6 +68,9 @@ in
 
         # PUA Detection & Performance
         DetectPUA = true;
+        # The PUA.Win.* rules match plain JS and multi-part gzip logs. Windows
+        # malware signatures (Win.*) are not PUA and stay active.
+        ExcludePUA = [ "Win" ];
         ConcurrentDatabaseReload = true;
 
         # Performance & On-Access
