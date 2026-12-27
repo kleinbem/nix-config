@@ -57,19 +57,19 @@ ci-status host="$(hostname)":
         exit 3
     fi
     if [ -z "$status" ]; then
-        # A run queued behind an older one hasn't set its status yet.
+        # A run queued behind an older one hasn't set its status yet, and one
+        # cancelled in the queue never will: take the run's own state.
         workflow=build-all.yaml
         [ "{{host}}" != nixos-nvme ] || workflow=build-nvme.yaml
-        url=$(timeout 15 gh api "repos/$repo/actions/workflows/$workflow/runs?head_sha=$sha" \
-            --jq '[.workflow_runs[] | select(.status != "completed")][0].html_url // empty' 2>/dev/null) || url=""
-        [ -n "$url" ] || { echo "ℹ️  CI has no build of $at."; exit 3; }
-        status=$(printf 'pending\tqueued\t%s' "$url")
+        status=$(timeout 15 gh api "repos/$repo/actions/workflows/$workflow/runs?head_sha=$sha" \
+            --jq '.workflow_runs[0] // empty | [if .status == "completed" then .conclusion else "pending" end, "run \(.conclusion // .status)", .html_url] | @tsv' 2>/dev/null) || status=""
+        [ -n "$status" ] || { echo "ℹ️  CI has no build of $at."; exit 3; }
     fi
     IFS=$'\t' read -r state desc url <<<"$status"
 
     show_jobs() {
-        timeout 15 gh run view "${url##*/}" -R "$repo" --json startedAt,jobs --jq '
-            "   started \((now - (.startedAt | fromdate)) / 60 | floor) min ago, \([.jobs[] | select(.status == "completed")] | length) of \(.jobs | length) jobs done",
+        timeout 15 gh run view "${url##*/}" -R "$repo" --json createdAt,jobs --jq '
+            "   triggered \((now - (.createdAt | fromdate)) / 60 | floor) min ago, \([.jobs[] | select(.status == "completed")] | length) of \(.jobs | length) jobs done",
             (.jobs[] | select(.conclusion == "failure") | "   ✗ \(.name)"),
             (.jobs[] | select(.status == "in_progress") | "   ⏵ \(.name)")' 2>/dev/null || true
         echo "   $url"
@@ -199,10 +199,11 @@ apply *args="":
         if [ "$FAST" -eq 1 ] || [ "$ALLOW_LOCAL" -eq 1 ] || [ ! -t 0 ]; then break; fi
         if [ "$ci" -eq 1 ]; then
             read -r -p "Apply anyway? [y/N] " answer || answer=n
-            case "$answer" in [yY]*) break ;; *) echo "Not applying."; exit 1 ;; esac
+            # Some terminal modes send \r with Enter; here and below.
+            case "${answer//[[:space:]]/}" in [yY]*) break ;; *) echo "Not applying."; exit 1 ;; esac
         fi
         read -r -p "[w]ait for CI, [c]ontinue or [a]bort? [W/c/a] " answer || answer=a
-        case "$answer" in
+        case "${answer//[[:space:]]/}" in
             [cC]*) break ;;
             ""|[wW]*) ;;
             *) echo "Not applying."; exit 1 ;;
