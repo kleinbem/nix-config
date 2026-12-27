@@ -902,7 +902,7 @@
     },
     "modules.android.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/home-manager/android.nix:560"],
+      "declared": ["nix-config/modules/home-manager/android.nix:564"],
       "modules": ["nix-config/modules/home-manager/android.nix"],
       "set_by": {
         "nix-config/users/martin/home.nix": ["martin@nixos-nvme"]

@@ -24,7 +24,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `modules.android`
 
-- **Declared:** `nix-config/modules/home-manager/android.nix:560`
+- **Declared:** `nix-config/modules/home-manager/android.nix:564`
 - **Sub-options:** `enable`
 - **Configured in:** `user:martin`
 - **Enabled on:** hm: martin@nixos-nvme
