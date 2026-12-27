@@ -182,6 +182,10 @@
       "loaded_by": ["martin@nixos-nvme"],
       "disabled_by": []
     },
+    "nix-config/hosts/nixos-nvme/unattended-work.nix": {
+      "loaded_by": ["martin@nixos-nvme"],
+      "disabled_by": []
+    },
     "nix-config/hosts/orin-nano-bootstrap/default.nix": {
       "loaded_by": ["orin-nano-bootstrap"],
       "disabled_by": []
