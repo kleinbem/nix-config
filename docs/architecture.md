@@ -2,13 +2,13 @@
 
 ```mermaid
 flowchart LR
-  Inv["inventory.nix + personas.nix + lib/known-hosts.nix"] --> Hosts["hosts/* (NixOS, RPi5, Orin, OpenWrt)"]
+  Inv["inventory.nix + personas.nix + lib/known-hosts.nix"] --> Hosts["hosts/* (NixOS, RPi5, Orin)"]
   Schema["modules/nixos/options.nix (my.* Switchboard)"] --> SysMods["modules/nixos/*"]
   SysMods --> Hosts
   HmMods["modules/home-manager/*"] --> Users["users/*"]
   Users --> Hosts
   Hosts --> Checks["modules/flake/checks.nix (pre-commit-check, script-tests, VM tests)"]
-  Scanners["scripts/_infra_scanners.py + scripts/_fleet.py"] --> Gen["scripts/generate-infra-yaml.py"]
+  Scanners["scripts/_infra_scanners.py + scripts/_fleet.py"] --> Gen["scripts/generate-infra-yaml.py + scripts/generate-system-reference.py"]
   Gen --> Docs["docs/INFRASTRUCTURE.yaml + docs/SYSTEM_REFERENCE.md"]
 ```
 
