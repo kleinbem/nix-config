@@ -839,7 +839,7 @@ rec {
         };
       };
       revue = {
-        ip = "10.0.0.5"; # nixos-nvme LAN IP
+        ip = "10.85.46.52"; # container on nixos-nvme
         port = 8383;
         externalPort = 443;
         domain = "revue.kleinbem.dev";

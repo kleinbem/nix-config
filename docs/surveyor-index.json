@@ -26,7 +26,6 @@
     "nix-presets/foyer": ["core-pi"],
     "nixpkgs": ["container-factory", "container-factory-aarch64", "core-pi", "dhirujaan@nixos-nvme", "hass-pi", "mac-mini", "martin@mac-mini", "martin@nixos-nvme", "nasbook", "nixos-nvme", "orin-nano", "orin-nano-bootstrap"],
     "nixvim": ["martin@nixos-nvme"],
-    "revue": ["nixos-nvme"],
     "sops-nix": ["core-pi", "hass-pi", "mac-mini", "martin@nixos-nvme", "nasbook", "nixos-nvme", "orin-nano"]
   },
   "files": {
@@ -807,10 +806,6 @@
       "disabled_by": []
     },
     "nix-presets/nixosModules/photo-frame/default.nix": {
-      "loaded_by": ["nixos-nvme"],
-      "disabled_by": []
-    },
-    "revue/nix/module.nix": {
       "loaded_by": ["nixos-nvme"],
       "disabled_by": []
     }
@@ -7269,7 +7264,8 @@
       "declared": ["nix-presets/containers/revue.nix:59"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.revue"],
       "set_by": {
-        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"]
+        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
+        "nix-config/hosts/nixos-nvme/containers.nix": ["nixos-nvme"]
       }
     },
     "my.containers.revue.claudeModel": {
@@ -7277,7 +7273,8 @@
       "declared": ["nix-presets/containers/revue.nix:110"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.revue"],
       "set_by": {
-        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"]
+        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
+        "nix-config/hosts/nixos-nvme/containers.nix": ["nixos-nvme"]
       }
     },
     "my.containers.revue.databaseFromSecrets": {
@@ -7324,16 +7321,18 @@
       "declared": ["nix-presets/containers/revue.nix:40"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.revue"],
       "set_by": {
-        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"]
+        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
+        "nix-config/hosts/nixos-nvme/containers.nix": ["nixos-nvme"]
       },
-      "true_on": ["container-factory"]
+      "true_on": ["container-factory", "nixos-nvme"]
     },
     "my.containers.revue.hostDataDir": {
       "type": "str",
       "declared": ["nix-presets/containers/revue.nix:45"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.revue"],
       "set_by": {
-        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"]
+        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
+        "nix-config/hosts/nixos-nvme/containers.nix": ["nixos-nvme"]
       }
     },
     "my.containers.revue.ip": {
@@ -7341,7 +7340,8 @@
       "declared": ["nix-presets/containers/revue.nix:41"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.revue"],
       "set_by": {
-        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"]
+        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
+        "nix-config/hosts/nixos-nvme/containers.nix": ["nixos-nvme"]
       }
     },
     "my.containers.revue.memoryLimit": {
@@ -7355,21 +7355,25 @@
       "declared": ["nix-presets/containers/revue.nix:50"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.revue"],
       "set_by": {
-        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"]
+        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
+        "nix-config/hosts/nixos-nvme/containers.nix": ["nixos-nvme"]
       }
     },
     "my.containers.revue.secretFiles": {
       "type": "attrsOf",
       "declared": ["nix-presets/containers/revue.nix:90"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.revue"],
-      "set_by": {}
+      "set_by": {
+        "nix-config/hosts/nixos-nvme/containers.nix": ["nixos-nvme"]
+      }
     },
     "my.containers.revue.secretsFile": {
       "type": "nullOr",
       "declared": ["nix-presets/containers/revue.nix:80"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.revue"],
       "set_by": {
-        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"]
+        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
+        "nix-config/hosts/nixos-nvme/containers.nix": ["nixos-nvme"]
       }
     },
     "my.containers.revue.settings": {
@@ -7377,7 +7381,8 @@
       "declared": ["nix-presets/containers/revue.nix:105"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.revue"],
       "set_by": {
-        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"]
+        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
+        "nix-config/hosts/nixos-nvme/containers.nix": ["nixos-nvme"]
       }
     },
     "my.containers.revue.skillsDir": {
@@ -7385,7 +7390,8 @@
       "declared": ["nix-presets/containers/revue.nix:115"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.revue"],
       "set_by": {
-        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"]
+        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
+        "nix-config/hosts/nixos-nvme/containers.nix": ["nixos-nvme"]
       }
     },
     "my.containers.revue.trustedRepos": {
@@ -7393,7 +7399,8 @@
       "declared": ["nix-presets/containers/revue.nix:120"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.revue"],
       "set_by": {
-        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"]
+        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
+        "nix-config/hosts/nixos-nvme/containers.nix": ["nixos-nvme"]
       }
     },
     "my.containers.roundcube.domain": {

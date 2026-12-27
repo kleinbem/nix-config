@@ -3462,26 +3462,6 @@
         "type": "github"
       }
     },
-    "revue_2": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798368673,
-        "narHash": "sha256-BP4E4qlMzm0OPG+lo9IaN7eDHm4AeMMQRGRWx3knSfY=",
-        "owner": "kleinbem-dev",
-        "repo": "revue",
-        "rev": "21704a599b8db20f0dbe6a8f4a3f539923cfe4d3",
-        "type": "github"
-      },
-      "original": {
-        "owner": "kleinbem-dev",
-        "repo": "revue",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
         "attic-ui": "attic-ui",
@@ -3527,7 +3507,6 @@
         "nixpkgs-stable": "nixpkgs-stable_3",
         "nixvim": "nixvim",
         "nur": "nur",
-        "revue": "revue_2",
         "sops-nix": "sops-nix",
         "strata": "strata",
         "treefmt-nix": "treefmt-nix_8"

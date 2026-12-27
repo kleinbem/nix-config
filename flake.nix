@@ -117,10 +117,6 @@
         nix-devshells.follows = "nix-devshells";
       };
     };
-    revue = {
-      url = "github:kleinbem-dev/revue";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     attic-ui = {
       url = "github:kleinbem-dev/attic-ui";
       inputs.nixpkgs.follows = "nixpkgs";

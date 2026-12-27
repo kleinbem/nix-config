@@ -507,8 +507,8 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 - **Declared:** `nix-presets/containers/revue.nix:40`, `nix-presets/flake.nix#nixosModules.all`, `nix-presets/flake.nix#nixosModules.revue`
 - **Sub-options:** `allowedClients`, `claudeModel`, `databaseFromSecrets`, `databaseUrl`, `domain`, `egress.allowGateway`, `egress.lanAllowlist`, `egress.restrictLan`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `port`, `secretFiles`, `secretsFile`, `settings`, `skillsDir`, `trustedRepos`
-- **Configured in:** `host:container-factory`
-- **Enabled on:** container-factory
+- **Configured in:** `host:container-factory`, `host:nixos-nvme`
+- **Enabled on:** container-factory, nixos-nvme
 
 ### `my.containers.roundcube`
 
