@@ -90,10 +90,6 @@ in
         };
       };
 
-      # The kernel audit subsystem can be busy during a live switch; rules
-      # load on the next boot, so don't fail activation over it.
-      audit-rules-nixos.serviceConfig.SuccessExitStatus = [ 1 ];
-
       # nix-mineral's jitterentropy-rngd needs mlock, which the stock filter
       # denies.
       jitterentropy.serviceConfig.SystemCallFilter = lib.mkIf mineral (

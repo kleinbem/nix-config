@@ -35,12 +35,32 @@ REPORT_HOST="$REPORT_DIR/security-report-host.txt"
 REPORT_CONT="$REPORT_DIR/security-report-containers.txt"
 REPORT_SECRETS="$REPORT_DIR/security-report-secrets.json"
 REPORT_LYNIS="$REPORT_DIR/lynis-report.txt"
+STAMP_HOST="$REPORT_DIR/.host-scan.stamp"
+STAMP_CONT="$REPORT_DIR/.containers-scan.stamp"
 # A failed scan leaves this line in its report; the alert checks match it.
 SCAN_FAILED="SCAN-FAILED"
 # Counts must be non-zero: a clean scan still prints "Total: 0 (HIGH: 0, CRITICAL: 0)".
 ALERT_PATTERN="Total: [1-9]|HIGH: [1-9]|CRITICAL: [1-9]|$SCAN_FAILED"
 TRIVY_IGNORE="${TRIVY_IGNORE:-/etc/nixos/nix-config/modules/nixos/.trivyignore}"
 WORKSPACE_PATH="/home/martin/Develop/github.com/kleinbem/nix"
+
+write_stamp() {
+  local stamp_file="$1" status="$2" tmp
+  tmp=$(mktemp "${stamp_file}.XXXXXX")
+  printf '%s %s\n' "$(date +%s)" "$status" >"$tmp"
+  mv -f "$tmp" "$stamp_file"
+}
+
+report_status() {
+  local report_file="$1"
+  if [ ! -s "$report_file" ] || grep -qF "$SCAN_FAILED" "$report_file"; then
+    echo "failed"
+  elif grep -qE "$ALERT_PATTERN" "$report_file"; then
+    echo "issues"
+  else
+    echo "ok"
+  fi
+}
 
 # Check for required tools
 for tool in trivy gitleaks lynis; do
@@ -55,14 +75,56 @@ scan_host() {
   log_step "Scanning NixOS Host Closure..."
   : >"$REPORT_HOST"
 
-  # 1. Trivy FS (CVE database)
-  log_info "Running Trivy Host FS scan..."
-  trivy fs /run/current-system \
+  # 1. Enumerate the active NixOS closure and stage real package manifests.
+  # Trivy's filesystem walker does not follow symlinks, so scanning
+  # /run/current-system directly skips the entire closure and reports 0 pkgs.
+  local stage_dir=""
+  local -a store_paths=()
+  if ! mapfile -t store_paths < <(nix-store -qR /run/current-system 2>>"$REPORT_HOST"); then
+    echo "$SCAN_FAILED: nix-store -qR /run/current-system failed" >>"$REPORT_HOST"
+    write_stamp "$STAMP_HOST" "failed"
+    return 0
+  fi
+
+  if [ "${#store_paths[@]}" -eq 0 ]; then
+    echo "$SCAN_FAILED: NixOS closure enumeration returned 0 store paths" >>"$REPORT_HOST"
+    write_stamp "$STAMP_HOST" "failed"
+    return 0
+  fi
+
+  stage_dir=$(mktemp -d)
+  local manifest_count=0
+  while IFS= read -r -d '' manifest; do
+    local rel="${manifest#/nix/store/}"
+    mkdir -p "$stage_dir/$(dirname "$rel")"
+    cp -L "$manifest" "$stage_dir/$rel" 2>/dev/null || continue
+    manifest_count=$((manifest_count + 1))
+  done < <(
+    find "${store_paths[@]}" -maxdepth 7 -type f \( \
+      -name 'METADATA' -o -name 'PKG-INFO' -o \
+      -name 'package.json' -o -name 'package-lock.json' -o \
+      -name 'Cargo.lock' -o -name 'go.mod' \
+      \) -print0 2>/dev/null || true
+  )
+
+  if [ "$manifest_count" -eq 0 ]; then
+    rm -rf "$stage_dir"
+    echo "$SCAN_FAILED: no package manifests collected from ${#store_paths[@]} closure paths" >>"$REPORT_HOST"
+    write_stamp "$STAMP_HOST" "failed"
+    return 0
+  fi
+
+  log_info "Running Trivy Host FS scan across $manifest_count manifests from ${#store_paths[@]} closure paths..."
+  echo "Closure paths: ${#store_paths[@]}, staged manifests: $manifest_count" >>"$REPORT_HOST"
+  trivy fs "$stage_dir" \
     --severity HIGH,CRITICAL \
     --ignorefile "$TRIVY_IGNORE" \
     --scanners vuln \
     --format table >>"$REPORT_HOST" 2>&1 ||
     echo "$SCAN_FAILED: trivy host scan exited $?" >>"$REPORT_HOST"
+
+  rm -rf "$stage_dir"
+  write_stamp "$STAMP_HOST" "$(report_status "$REPORT_HOST")"
 }
 
 scan_containers() {
@@ -103,6 +165,8 @@ scan_containers() {
     --scanners vuln \
     --format table >>"$REPORT_CONT" 2>&1 ||
     echo "$SCAN_FAILED: trivy volume scan exited $?" >>"$REPORT_CONT"
+
+  write_stamp "$STAMP_CONT" "$(report_status "$REPORT_CONT")"
 }
 
 scan_secrets() {

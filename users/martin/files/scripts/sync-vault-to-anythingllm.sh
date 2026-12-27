@@ -55,6 +55,31 @@ remove_document() {
   [[ $code == 2?? || $code == 404 ]]
 }
 
+# Build a recoverable upload identity from the vault-relative path and index
+# existing remote documents in $FOLDER so any upload accepted before a crash
+# (prior to save_state) can be reconciled and cleaned up before retrying.
+note_tag() {
+  local rel="$1" hash base
+  hash=$(printf '%s' "$rel" | sha256sum | cut -c1-12)
+  base=$(basename "$rel")
+  printf '%s-%s' "$hash" "$base"
+}
+
+remote_docs_json=$(curl -fsS "${auth[@]}" "${BASE_URL}/api/v1/documents" 2>/dev/null || echo '{}')
+declare -A remote_by_tag
+while IFS=$'\t' read -r doc_title doc_loc; do
+  [ -n "$doc_title" ] && [ -n "$doc_loc" ] || continue
+  remote_by_tag["$doc_title"]+="${doc_loc}"$'\n'
+done < <(
+  jq -r --arg folder "$FOLDER" '
+    (.localFiles.items // [])[]
+    | select(.name == $folder and .type == "folder")
+    | (.items // [])[]
+    | select(.type == "file" and (.title != null) and (.name != null))
+    | "\(.title)\t\($folder)/\(.name)"
+  ' <<<"$remote_docs_json" 2>/dev/null || true
+)
+
 added=0
 updated=0
 removed=0
@@ -84,8 +109,24 @@ while IFS= read -r -d '' f; do
   sha=$(sha256sum "$snap" | awk '{print $1}')
   prev_sha=$(jq -r --arg k "$rel" '.[$k].sha256 // empty' <<<"$state")
   prev_loc=$(jq -r --arg k "$rel" '.[$k].location // empty' <<<"$state")
+  tag=$(note_tag "$rel")
 
   [ -n "$prev_sha" ] && [ "$prev_sha" = "$sha" ] && continue
+
+  # Reconcile any untracked remote copies for this note left by an interrupted
+  # upload (server accepted the note before save_state ran).
+  reconcile_failed=0
+  if [ -n "${remote_by_tag[$tag]:-}" ]; then
+    while IFS= read -r orphan_loc; do
+      [ -n "$orphan_loc" ] || continue
+      [ "$orphan_loc" = "$prev_loc" ] && continue
+      if ! remove_document "$orphan_loc"; then
+        echo "anythingllm-vault-sync: removing orphaned copy $orphan_loc failed for $rel" >&2
+        reconcile_failed=1
+      fi
+    done <<<"${remote_by_tag[$tag]}"
+  fi
+  [ "$reconcile_failed" -eq 0 ] || continue
 
   # Invalidate the saved fingerprint before deleting the remote copy, keeping
   # prev_loc so a failed upload retries (and remove_document accepts 404).
@@ -99,10 +140,9 @@ while IFS= read -r -d '' f; do
     fi
   fi
 
-  base=$(basename "$f")
-  base_esc=${base//\\/\\\\}
-  base_esc=${base_esc//\"/\\\"}
-  upload=(-F "file=@${snap};filename=\"${base_esc}\"" -F "addToWorkspaces=${WORKSPACE_SLUG}")
+  tag_esc=${tag//\\/\\\\}
+  tag_esc=${tag_esc//\"/\\\"}
+  upload=(-F "file=@${snap};filename=\"${tag_esc}\"" -F "addToWorkspaces=${WORKSPACE_SLUG}")
   if ! resp=$(curl -fsS "${auth[@]}" "${upload[@]}" "${BASE_URL}/api/v1/document/upload/${FOLDER}"); then
     echo "anythingllm-vault-sync: upload request failed for $rel" >&2
     continue

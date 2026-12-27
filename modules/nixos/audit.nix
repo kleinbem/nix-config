@@ -204,6 +204,7 @@ in
       # Daily Security Heartbeat
       security-heartbeat = {
         description = "Daily Security Status Heartbeat";
+        after = [ "vuln-scan.service" ];
         serviceConfig = {
           Type = "oneshot";
           # Hardening
@@ -215,16 +216,48 @@ in
         script = ''
           HOST_REPORT="/var/log/security-audit/security-report-host.txt"
           CONT_REPORT="/var/log/security-audit/security-report-containers.txt"
+          HOST_STAMP="/var/log/security-audit/.host-scan.stamp"
+          CONT_STAMP="/var/log/security-audit/.containers-scan.stamp"
+          NOW=$(${pkgs.coreutils}/bin/date +%s)
+          MAX_AGE=108000 # 30 hours: daily schedule + jitter headroom
 
-          # Determine status
-          STATUS="Healthy"
-          if ( [ -s "$HOST_REPORT" ] && grep -qE "Total: [1-9]|HIGH: [1-9]|CRITICAL: [1-9]|SCAN-FAILED" "$HOST_REPORT" ) || \
-             ( [ -s "$CONT_REPORT" ] && grep -qE "Total: [1-9]|HIGH: [1-9]|CRITICAL: [1-9]|SCAN-FAILED" "$CONT_REPORT" ); then
+          check_scan() {
+            local stamp="$1" report="$2" ts state
+            if [ ! -r "$stamp" ] || [ ! -s "$report" ]; then
+              echo "stale"
+              return
+            fi
+            read -r ts state < "$stamp" || { echo "stale"; return; }
+            if ! [[ "$ts" =~ ^[0-9]+$ ]] || [ $((NOW - ts)) -gt "$MAX_AGE" ]; then
+              echo "stale"
+              return
+            fi
+            if [ "$state" = "failed" ] || ${pkgs.gnugrep}/bin/grep -qF "SCAN-FAILED" "$report"; then
+              echo "failed"
+            elif [ "$state" = "issues" ] || ${pkgs.gnugrep}/bin/grep -qE "Total: [1-9]|HIGH: [1-9]|CRITICAL: [1-9]" "$report"; then
+              echo "issues"
+            elif [ "$state" = "ok" ]; then
+              echo "ok"
+            else
+              echo "stale"
+            fi
+          }
+
+          HOST_STATUS=$(check_scan "$HOST_STAMP" "$HOST_REPORT")
+          CONT_STATUS=$(check_scan "$CONT_STAMP" "$CONT_REPORT")
+
+          if [ "$HOST_STATUS" = "ok" ] && [ "$CONT_STATUS" = "ok" ]; then
+            STATUS="Healthy"
+          elif [ "$HOST_STATUS" = "issues" ] || [ "$CONT_STATUS" = "issues" ]; then
             STATUS="Issues-Detected"
+          elif [ "$HOST_STATUS" = "failed" ] || [ "$CONT_STATUS" = "failed" ]; then
+            STATUS="Scan-Failed"
+          else
+            STATUS="Scan-Stale-or-Missing"
           fi
 
           TITLE="Daily-Heartbeat"
-          MSG="$STATUS-Checked-Host-and-Containers"
+          MSG="$STATUS-Host-$HOST_STATUS-Containers-$CONT_STATUS"
           ESCAPED=$(${lib.getExe' config.systemd.package "systemd-escape"} "$TITLE|$MSG|HEARTBEAT")
           ${lib.getExe' config.systemd.package "systemctl"} start "security-notify@$ESCAPED.service"
         '';
@@ -237,22 +270,24 @@ in
     };
 
     timers = {
-      security-heartbeat = {
-        description = "Daily Security Heartbeat Timer";
-        wantedBy = [ "timers.target" ];
-        timerConfig = {
-          OnCalendar = "daily";
-          Persistent = true;
-          RandomizedDelaySec = "1h"; # Avoid bursty alerts
-        };
-      };
       vuln-scan = {
         description = "Daily NixOS Vulnerability Scan Timer";
         wantedBy = [ "timers.target" ];
         timerConfig = {
-          OnCalendar = "daily";
+          OnCalendar = "02:00";
           Persistent = true;
-          RandomizedDelaySec = "1h";
+          RandomizedDelaySec = "30m";
+        };
+      };
+      security-heartbeat = {
+        description = "Daily Security Heartbeat Timer";
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          # Run after the 02:00 vuln-scan window so the heartbeat evaluates
+          # current-cycle results instead of yesterday's reports.
+          OnCalendar = "04:00";
+          Persistent = true;
+          RandomizedDelaySec = "30m";
         };
       };
     };

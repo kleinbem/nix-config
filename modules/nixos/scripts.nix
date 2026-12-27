@@ -83,7 +83,9 @@
         name = "nix-security-audit";
         runtimeInputs = with final; [
           coreutils
+          findutils
           gnugrep
+          nix
           trivy
           util-linux # flock
           gitleaks
