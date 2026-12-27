@@ -40,7 +40,8 @@ attic-coverage host="$(hostname)":
     echo "   Tip: commit + push so CI builds them → pulls into Attic → just jj::pull-all && just dev::apply {{host}}"
     exit 1
 
-# Exit 0 = built, 1 = failed or cancelled, 2 = still building, 3 = unknown.
+# Exit 0 = built, 1 = failed or cancelled, 2 = still building,
+# 3 = GitHub did not answer, 4 = no build of this commit.
 # What CI's build of a host said for the newest pushed commit in @'s history.
 [group("Development")]
 [no-exit-message]
@@ -49,21 +50,21 @@ ci-status host="$(hostname)":
     set -uo pipefail
     repo=kleinbem/nix-config
     sha=$(jj log --ignore-working-copy --no-graph -r 'heads(::@ & ::main@origin)' -T commit_id 2>/dev/null)
-    [ -n "$sha" ] || { echo "ℹ️  CI status unknown: no pushed commit found."; exit 3; }
+    [ -n "$sha" ] || { echo "ℹ️  CI status unknown: no pushed commit found."; exit 4; }
     at="{{host}} at ${sha:0:8}"
-    if ! status=$(timeout 15 gh api "repos/$repo/commits/$sha/statuses?per_page=100" \
-        --jq '[.[] | select(.context == "CI/{{host}}")][0] // empty | [.state, .description, .target_url] | @tsv' 2>/dev/null); then
-        echo "ℹ️  CI status of $at unknown: GitHub didn't answer."
-        exit 3
-    fi
+    no_answer() { echo "ℹ️  CI status of $at unknown: GitHub didn't answer."; exit 3; }
+    status=$(timeout 15 gh api "repos/$repo/commits/$sha/statuses?per_page=100" \
+        --jq '[.[] | select(.context == "CI/{{host}}")][0] // empty | [.state, .description, .target_url] | @tsv' 2>/dev/null) || no_answer
     if [ -z "$status" ]; then
         # A run queued behind an older one hasn't set its status yet, and one
-        # cancelled in the queue never will: take the run's own state.
+        # cancelled in the queue never will: take the run's own state. A green
+        # run without a status for this host didn't build it.
         workflow=build-all.yaml
         [ "{{host}}" != nixos-nvme ] || workflow=build-nvme.yaml
         status=$(timeout 15 gh api "repos/$repo/actions/workflows/$workflow/runs?head_sha=$sha" \
-            --jq '.workflow_runs[0] // empty | [if .status == "completed" then .conclusion else "pending" end, "run \(.conclusion // .status)", .html_url] | @tsv' 2>/dev/null) || status=""
-        [ -n "$status" ] || { echo "ℹ️  CI has no build of $at."; exit 3; }
+            --jq '.workflow_runs[0] // empty | select(.status != "completed" or (.conclusion | IN("failure", "cancelled", "timed_out")))
+                | [if .status == "completed" then .conclusion else "pending" end, "run \(.conclusion // .status)", .html_url] | @tsv' 2>/dev/null) || no_answer
+        [ -n "$status" ] || { echo "ℹ️  CI has no build of $at."; exit 4; }
     fi
     IFS=$'\t' read -r state desc url <<<"$status"
 
@@ -209,8 +210,7 @@ apply *args="":
             *) echo "Not applying."; exit 1 ;;
         esac
         echo "Waiting for CI, checking every minute (Ctrl-C stops)..."
-        # 3 (GitHub didn't answer) is no verdict: keep waiting.
-        while [ "$ci" -ge 2 ]; do
+        while [ "$ci" -eq 2 ] || [ "$ci" -eq 3 ]; do
             sleep 60
             ci=0
             just dev::ci-status "$TARGET_HOST" >/dev/null || ci=$?
