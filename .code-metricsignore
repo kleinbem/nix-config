@@ -1,0 +1,9 @@
+# Generated lockfiles, ground-truth surveyor indices, and PKI certs excluded from code-metrics
+flake.lock
+docs/INFRASTRUCTURE.yaml
+docs/OPTIONS.md
+docs/IMPORTS.md
+docs/REVDEPS.md
+docs/SYSTEM_REFERENCE.md
+docs/surveyor-index.json
+pki/
