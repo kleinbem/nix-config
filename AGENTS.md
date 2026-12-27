@@ -34,3 +34,12 @@ All ground-truth docs regenerate via `just dev::sync-agent` (run from repo root)
 - Before opening a PR, run the `fleet-housekeeping` 9-question short pass over your diff (shortest solution, dead code/deps, cheap perf wins, design, docs sync, attacker-view security).
 - Prefix external issue/PR references with `upstream:` or `tracking:` (`upstream: Owner/repo#N`). Never put `fix`/`closes`/`resolves` (with or without a colon, including noun phrases like `"Upstream fix:"`) right before an external link in comments, commit messages, or PR bodies: squash-merge uses `PR_BODY` and GitHub auto-closes the upstream issue or PR.
 - Commit in your own jj workspace (`just jj::ws-new nix-config <name>` from a conductor), not in the primary checkout another session may be using.
+
+## Protected paths (human review required)
+
+Unattended runs must open `--draft` PRs without auto-merge for changes touching:
+- `inventory.nix`, `lib/known-hosts.nix`, `personas.nix`
+- `modules/nixos/clevis-initrd.nix`, `modules/nixos/zero-trust.nix`, `modules/nixos/persistence.nix`, `modules/nixos/security/`
+- `hosts/*/secrets.nix`, `hosts/*/disko.nix`
+- `hosts/nixos-nvme/unattended-work.nix`, `hosts/nixos-nvme/fleet-housekeeping.nix`, `hosts/nixos-nvme/pr-shepherd.nix`, `hosts/nixos-nvme/steward-findings.nix`
+- `.github/workflows/` and `AGENTS.md`
