@@ -902,7 +902,7 @@
     },
     "modules.android.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/home-manager/android.nix:498"],
+      "declared": ["nix-config/modules/home-manager/android.nix:552"],
       "modules": ["nix-config/modules/home-manager/android.nix"],
       "set_by": {
         "nix-config/users/martin/home.nix": ["martin@nixos-nvme"]
@@ -8503,7 +8503,7 @@
     },
     "my.hardware.rpi-direct-boot.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/rpi-direct-boot.nix:13"],
+      "declared": ["nix-config/modules/nixos/rpi-direct-boot.nix:148"],
       "modules": ["nix-config/modules/nixos/rpi-direct-boot.nix"],
       "set_by": {
         "nix-config/modules/nixos/rpi5-node.nix": ["core-pi", "hass-pi"]
