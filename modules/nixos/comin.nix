@@ -206,6 +206,8 @@ let
               if comin confirmation accept --for deploy --uuid "$held"; then
                 exit 0
               fi
+              cur=$(comin status --json | jq -r '.deploy_confirmer.submitted // ""') || exit 1
+              [ "$cur" != "$held" ] || exit 1
               echo "comin-deploy: held generation $held changed before confirmation; continuing wait"
             fi
           fi
