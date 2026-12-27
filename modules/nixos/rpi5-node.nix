@@ -8,6 +8,7 @@
   config,
   lib,
   pkgs,
+  myInventory,
   ...
 }:
 let
@@ -82,7 +83,7 @@ in
   # ─── Boot & Initrd ──────────────────────────────────────────
   boot = {
     kernelParams = [
-      "ip=${hostIp}::10.0.0.1:255.255.0.0:${hostName}::off"
+      "ip=${hostIp}::${myInventory.hosts.core-gateway.ip}:255.255.0.0:${hostName}::off"
     ];
     # Shared across every RPi5 node ON PURPOSE: an identical kernel config means
     # a single ~113 MiB kernel derivation both Pis substitute from Attic. Keep
@@ -215,7 +216,7 @@ in
         routes = lib.mkForce [ ];
       };
     };
-    defaultGateway.address = "10.0.0.1";
+    defaultGateway.address = myInventory.hosts.core-gateway.ip;
     firewall = {
       enable = true;
       backend = "nftables";

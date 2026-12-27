@@ -3,6 +3,7 @@
   config,
   lib,
   pkgs,
+  myInventory,
   secretFile,
   ...
 }:
@@ -43,7 +44,7 @@ let
     fi
     ${pkgs.curl}/bin/curl -fsS --max-time 15 "''${auth[@]}" \
       -H "Title: $title" -H "Priority: $prio" -H "Tags: floppy_disk" \
-      -d "$*" "https://ntfy.kleinbem.dev/$topic" >/dev/null || true
+      -d "$*" "https://${myInventory.network.nodes.ntfy.domain}/$topic" >/dev/null || true
   '';
 in
 {

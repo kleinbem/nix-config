@@ -2,6 +2,7 @@
   config,
   lib,
   inputs,
+  myInventory,
   ...
 }:
 let
@@ -87,7 +88,7 @@ in
         CR_STEWARD_API_TOKEN=${config.sops.placeholder.coderabbit_steward_api_token}
         CR_STEWARD_USER_TOKEN=${config.sops.placeholder.coderabbit_steward_user_token}
         GITHUB_WEBHOOK_SECRET=${config.sops.placeholder.coderabbit_steward_webhook_secret}
-        CR_STEWARD_NTFY_URL=https://ntfy.kleinbem.dev/${config.sops.placeholder.ntfy_deploy_topic}
+        CR_STEWARD_NTFY_URL=https://${myInventory.network.nodes.ntfy.domain}/${config.sops.placeholder.ntfy_deploy_topic}
       '';
     };
   };

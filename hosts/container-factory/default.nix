@@ -293,7 +293,7 @@ let
       # Non-null so the cached closure includes the config-setup branch.
       endpointsFile = "/run/secrets/factory-dummy";
       alerting.ntfy = {
-        url = "https://ntfy.kleinbem.dev";
+        url = "https://${myInventory.network.nodes.ntfy.domain}";
         topicFile = "/run/secrets/factory-dummy";
       };
       alerting.fallback.topicFile = "/run/secrets/factory-dummy";

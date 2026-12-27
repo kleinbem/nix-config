@@ -54,7 +54,7 @@
     boot.clevis-initrd = {
       enable = true;
       luksDevice = "orin_crypt";
-      hostIp = "10.0.0.15";
+      hostIp = myInventory.hosts.orin-nano.ip;
       # JWE lives in kleinbem-secrets (private): Tang-wrapped LUKS key material
       # must not sit in this public repo.
       secretFile = pkgs.writeText "cryptroot.jwe" (

@@ -625,7 +625,7 @@ in
       useDHCP = false;
       ipv4.addresses = [
         {
-          address = "10.0.0.16";
+          address = myInventory.hosts.mac-mini.ip;
           prefixLength = 16;
         }
       ];
@@ -633,7 +633,7 @@ in
       wakeOnLan.enable = true;
     };
     defaultGateway = {
-      address = "10.0.0.1";
+      address = myInventory.hosts.core-gateway.ip;
       interface = "enp2s0f0";
     };
   };
