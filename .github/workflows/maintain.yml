@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       inputs:
-        description: "Flake inputs to update, space-separated (empty: all except kleinbem-secrets)"
+        description: "Flake inputs to update, space-separated (empty: all except kleinbem-secrets and the self-bumping siblings)"
         required: false
         default: ""
   # Sibling repos ask for a bump of their own input once their main is green
@@ -88,7 +88,7 @@ jobs:
           cp flake.lock /tmp/flake.lock.before
           echo "head=$head" >> "$GITHUB_OUTPUT"
 
-      - name: Update flake inputs (requested ones, else all but kleinbem-secrets)
+      - name: Update flake inputs (requested ones, else all that no sibling bumps)
         env:
           # Manual run or sibling dispatch; validated against the flake below,
           # so a typo or a foreign name fails here instead of in `nix`.
@@ -119,7 +119,11 @@ jobs:
               fi
             done
           else
-            inputs=$(tr '\n' ' ' <<<"$all")
+            # These repos send a lock-bump after every green push. Bumping them
+            # here too makes both lock PRs edit the same lines, and the nightly
+            # one (about 2 h of builds) conflicts each time.
+            self_bumping="kleinbem-skills nix-devshells nix-gantry nix-hardware nix-omarchy nix-packages nix-presets nix-surveyor nix-templates"
+            inputs=$(grep -vxF -f <(tr ' ' '\n' <<<"$self_bumping") <<<"$all" | tr '\n' ' ')
           fi
           echo "Updating inputs: $inputs"
           # shellcheck disable=SC2086 # inputs is a space-separated list of inputs

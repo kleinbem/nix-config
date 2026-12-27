@@ -99,17 +99,9 @@ def load_closure_pins(nix_config: Path) -> dict[str, str]:
         return node
 
     pins: dict[str, str] = {}
-    for name in (
-        "nixpkgs",
-        "home-manager",
-        "sops-nix",
-        "devenv",
-        "nix-packages",
-        "nix-hardware",
-        "nix-presets",
-        "nix-devshells",
-        "nix-gantry",
-    ):
+    # No own repos: their lock bumps land many times a day, and each would change
+    # this document and conflict with every other open lock PR.
+    for name in ("nixpkgs", "home-manager", "sops-nix", "devenv"):
         node = resolve(root_inputs.get(name))
         rev = nodes.get(node, {}).get("locked", {}).get("rev") if node else None
         if rev:
