@@ -31,7 +31,6 @@
     "${self}/modules/nixos/data-disk.nix"
     inputs.disko.nixosModules.disko
     ./ai.nix
-    "${self}/modules/nixos/containers/langgraph.nix"
     inputs.nix-gantry.nixosModules.updater
 
     ./hardware-boot.nix

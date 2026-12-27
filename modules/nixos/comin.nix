@@ -112,6 +112,25 @@ let
       fi
       mapfile -t small < <(sed -n 's/^small //p' <<<"$classified")
       if [ "''${#small[@]}" -gt 0 ]; then
+        # Pin every non-assembly input derivation with --max-jobs 0 before
+        # building assembly steps, so weekly GC cannot evict a package between
+        # dry-run and the assembly build and force local compilation.
+        gcroot=$(mktemp -d /run/comin-assemble-gcroot.XXXXXX)
+        trap 'rm -rf "$gcroot"' EXIT
+        small_json=$(printf '%s\n' "''${small[@]}" | jq -R . | jq -s .)
+        mapfile -t deps < <(
+          nix derivation show "''${small[@]}" | jq -r --argjson small "$small_json" '
+            [
+              (.derivations // .) | to_entries[]
+              | (.value.inputs.drvs // .value.inputDrvs // {}) | keys[]
+              | if startswith("/nix/store/") then . else "/nix/store/" + . end
+            ] | unique | map(select(. as $d | ($small | index($d)) == null)) | .[]
+          '
+        )
+        if [ "''${#deps[@]}" -gt 0 ]; then
+          nix build --max-jobs 0 --option always-allow-substitutes true \
+            --out-link "$gcroot/dep" "''${deps[@]/%/^*}"
+        fi
         echo "comin-assemble: building ''${#small[@]} assembly steps for $what"
         nix build --no-link -L --option always-allow-substitutes true "''${small[@]/%/^*}"
       fi
@@ -253,9 +272,11 @@ in
       type = lib.types.bool;
       default = true;
       description = ''
-        Deploy only heads signed by GitHub's merge key (squash merges and the
-        docs-sync bot, pki/github-web-flow.asc) or by Martin's SSH signing
-        keys from keys.nix. A tampered remote cannot push a config.
+        Deploy only heads signed by Martin's SSH signing keys (keys.nix) or
+        GitHub's shared web-flow key (pki/github-web-flow.asc, used for squash
+        merges and the docs-sync bot). Blocks unsigned commits, while still
+        relying on GitHub branch protection because the shared web-flow key
+        signs web/API commits across all GitHub repositories.
       '';
     };
 
