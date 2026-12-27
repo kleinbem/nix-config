@@ -26,29 +26,6 @@
     services.printing.enable = true; # Re-enabled to restore local printer drivers
 
     containers = {
-      n8n = {
-        enable = false;
-        ip = "${myInventory.network.nodes.n8n.ip}/24";
-        hostDataDir = "/var/lib/images/n8n";
-        memoryLimit = "6G";
-        secretsFile =
-          if config.sops.templates ? "n8n.env" then config.sops.templates."n8n.env".path else null;
-        noteDirs = {
-          repos = config.my.developDir;
-        };
-        tls = {
-          enable = true;
-          serverPort = 5678;
-          upstreams = [
-            {
-              name = "qdrant";
-              target = myInventory.network.nodes.qdrant.ip;
-              port = 6333;
-            }
-          ];
-        };
-      };
-
       code-server = {
         enable = true;
         ip = "${myInventory.network.nodes.code-server.ip}/24";
@@ -63,84 +40,9 @@
         ];
       };
 
-      open-webui = {
-        enable = false;
-        ip = "${myInventory.network.nodes.open-webui.ip}/24";
-        hostDataDir = "/var/lib/images/open-webui";
-        memoryLimit = "4G";
-        secretsFile =
-          if config.sops.templates ? "openwebui.env" then
-            config.sops.templates."openwebui.env".path
-          else
-            null;
-        tls = {
-          enable = true;
-          serverPort = 8080;
-          upstreams = [
-            {
-              name = "langfuse";
-              target = myInventory.network.nodes.langfuse.ip;
-              port = 3000;
-            }
-          ];
-        };
-      };
-
-      qdrant = {
-        enable = false;
-        ip = "${myInventory.network.nodes.qdrant.ip}/24";
-        hostDataDir = "/var/lib/images/qdrant";
-        memoryLimit = "2G";
-        tls = {
-          enable = true;
-          serverPort = 6333;
-          upstreams = [ ];
-        };
-      };
-
-      # Loki lives on nasbook: its inventory IP is on nasbook's .47 subnet,
-      # which this host routes to nasbook, so enabling it here gives an
-      # unreachable container.
-      loki = {
-        enable = false;
-        ip = "${myInventory.network.nodes.loki.ip}/24";
-        hostDataDir = "/var/lib/images/loki";
-      };
-
-      monitoring = {
-        enable = false;
-        ip = "${myInventory.network.nodes.monitoring.ip}/24";
-        hostDataDir = "/var/lib/images/monitoring";
-        nodeTargets = [
-          myInventory.hosts.nixos-nvme.ip
-          myInventory.hosts.core-gateway.ip
-          myInventory.hosts.ap-upstairs.ip
-        ];
-        githubMetrics = {
-          enable = true;
-          repos = [ "kleinbem/nix" ];
-          configFile =
-            if config.sops.templates ? "json-exporter.yml" then
-              config.sops.templates."json-exporter.yml".path
-            else
-              null;
-        };
-      };
-
-      openclaw = {
-        enable = false;
-        ip = "${myInventory.network.nodes.openclaw.ip}/24";
-        hostDataDir = "/var/lib/images/openclaw";
-      };
-
       netdata = {
         enable = true;
         ip = "${myInventory.network.nodes.netdata.ip}/24";
-      };
-
-      cups = {
-        enable = false;
-        ip = "${myInventory.network.nodes.cups.ip}/24";
       };
 
       # Debug runner, off unless needed. Excluded from container-updater, so it
@@ -159,12 +61,6 @@
             "debug"
           ];
         };
-      };
-
-      ollama = {
-        enable = false;
-        ip = "${myInventory.network.nodes.ollama.ip}/24";
-        hostDataDir = "/var/lib/images/ollama";
       };
 
       syncthing = {
@@ -213,14 +109,6 @@
           "/var/lib/images/langgraph"
           "/var/lib/images/buzz"
         ] (d: d);
-      };
-
-      paperless = {
-        enable = false;
-        ip = "${myInventory.network.nodes.paperless.ip}/24";
-        hostDataDir = "/mnt/data/Archive/Paperless";
-        hostConsumptionDir = "/mnt/data/Archive/Inbox";
-        passwordFile = lib.mkIf config.my.containers.paperless.enable config.sops.secrets.paperless_password.path;
       };
 
       buzz = {

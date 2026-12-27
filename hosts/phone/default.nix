@@ -26,7 +26,6 @@
     vim
     git
     htop
-    # olivetin
     btop
     openssh
     rsync
@@ -34,9 +33,6 @@
     wget
     tree
     ncurses
-
-    # Dev Tools from your meta-repo (Temporarily disabled for bootstrapping)
-    # inputs.nix-devshells.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   # ─── Home Manager Integration ────────────────────────────────
@@ -72,10 +68,4 @@
     nix-presets.flake = inputs.nix-presets;
     nix-devshells.flake = inputs.nix-devshells;
   };
-
-  # ─── SSH Configuration (Managed via Home Manager) ─────────────
-  # services.openssh.enable = true;
-  # users.users.nix-on-droid.openssh.authorizedKeys.keys = [
-  #   "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBFLSRkt7uoF1c2iWpwt7mJi2krEtmpdUD4wLUm0XTn5JbGIBce+avhSqY02YRe3dpRVqo7KGE8upe11xI8IcEjk= PIV AUTH pubkey"
-  # ];
 }

@@ -94,9 +94,6 @@ in
     networking = {
       bridges."${config.my.network.bridge}".interfaces = [ ];
       networkmanager.unmanaged = [ config.my.network.bridge ];
-      # We still keep the NAT and basic interface config for firewall/routing
-      # We don't assign the IP here; podman-network-cbr0.service will handle it
-      # to avoid "subnet already exists" conflicts during Podman activation.
       interfaces."${config.my.network.bridge}".ipv4.addresses = [
         {
           address = config.my.network.hostAddress;

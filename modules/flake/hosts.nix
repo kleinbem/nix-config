@@ -11,13 +11,11 @@ let
       system ? myInventory.hosts.${name}.system,
       modules,
       extraArgs ? { },
-      extraSpecialArgs ? { },
     }:
     inputs.nixpkgs.lib.nixosSystem {
       specialArgs = {
         inherit inputs self;
-      }
-      // extraSpecialArgs;
+      };
       modules =
         mkBaseModules { inherit system extraArgs; }
         ++ (if builtins.isList modules then modules else [ modules ]);

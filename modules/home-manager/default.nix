@@ -12,8 +12,6 @@
     ./vscode.nix
     ./nixvim.nix
     ./secrets.nix
-    ./syncthing.nix
-    ./service-launchers.nix
     inputs.nix-presets.homeManagerModules.opencode
     inputs.nix-presets.homeManagerModules.dx
     inputs.nix-presets.homeManagerModules.herdr

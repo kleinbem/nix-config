@@ -79,7 +79,7 @@
       flake = false;
     };
 
-    # Modules & Configurations (Pulled from local submodules for speed)
+    # Fleet Modules & Configurations
     nix-hardware = {
       url = "github:kleinbem/nix-hardware";
       inputs = {
@@ -194,11 +194,6 @@
       url = "github:anduril/jetpack-nixos";
       # intentionally NOT following nixpkgs — anduril's cache is built with jetpack's pinned nixpkgs
     };
-
-    # cosmic flake removed — using nixpkgs COSMIC instead (more reliable, pre-built by Hydra)
-
-    # Multi-host Deployment
-    # colmena flake removed — using nixpkgs instead
 
     nix-topology = {
       url = "github:oddlama/nix-topology";

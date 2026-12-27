@@ -217,9 +217,9 @@ in
     nix.settings = {
       # Builds go to the SSD: /tmp is in RAM on this 8 GB host.
       build-dir = "/mnt/data/nix-build";
-      # Parallel CUDA builds don't fit into 8 GB (core.nix allows 3 jobs).
+      # Parallel CUDA builds don't fit into 8 GB (core.nix allows 3 jobs / 6 cores).
       max-jobs = lib.mkForce 1;
-      cores = lib.mkDefault 2;
+      cores = lib.mkForce 2;
     };
     systemd.tmpfiles.settings."10-mesh-llm-gpu-build-dir" = {
       "/mnt/data/nix-build".d = {

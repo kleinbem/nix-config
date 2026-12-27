@@ -123,31 +123,11 @@ in
   };
 
   nix = {
-    # Distributed Builds: Offload aarch64 compilation to remote ARM nodes
     distributedBuilds = false;
-    # buildMachines = [
-    #   {
-    #     hostName = "10.0.0.21"; # hass-pi static IP
-    #     system = "aarch64-linux";
-    #     protocol = "ssh-ng";
-    #     maxJobs = 4;
-    #     speedFactor = 2;
-    #     supportedFeatures = [
-    #       "nixos-test"
-    #       "benchmark"
-    #       "big-parallel"
-    #       "kvm"
-    #     ];
-    #     mandatoryFeatures = [ ];
-    #     sshKey = "/root/.ssh/id_ed25519"; # Daemon needs a non-Yubikey SSH key to connect silently
-    #   }
-    # ];
-    # settings.extra-sandbox-paths = [ "/run/binfmt" ];
   };
 
   # Cross-compilation: fallback to emulation if Orin is offline
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
-  # boot.binfmt.registrations."aarch64-linux".fixBinary = true; # Required for disko-install chroot
 
   hardware = {
     # Both vendors, so the disk boots in the ZBOX and in the DeskMini X600.
