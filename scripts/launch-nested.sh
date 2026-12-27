@@ -72,11 +72,11 @@ acquire_wayland() {
     [ -f "$WL_COUNT" ] && count=$(cat "$WL_COUNT" 2>/dev/null || echo 0)
     [[ $count =~ ^[0-9]+$ ]] || count=0
     if [ "$count" -eq 0 ]; then
-      if ! getfacl -p "$PARENT_RUNTIME_DIR" 2>/dev/null | grep -Fq "user:${TARGET_USER}:"; then
+      if ! getfacl -p "$PARENT_RUNTIME_DIR" 2>/dev/null | grep -F "user:${TARGET_USER}:" >/dev/null; then
         setfacl -m "u:${TARGET_USER}:--x" "$PARENT_RUNTIME_DIR"
         : >"$WL_OWNED_DIR"
       fi
-      if ! getfacl -p "$PARENT_SOCKET" 2>/dev/null | grep -Fq "user:${TARGET_USER}:"; then
+      if ! getfacl -p "$PARENT_SOCKET" 2>/dev/null | grep -F "user:${TARGET_USER}:" >/dev/null; then
         if ! setfacl -m "u:${TARGET_USER}:rw" "$PARENT_SOCKET"; then
           if [ -f "$WL_OWNED_DIR" ]; then
             setfacl -x "u:${TARGET_USER}" "$PARENT_RUNTIME_DIR" 2>/dev/null || true
@@ -103,7 +103,7 @@ acquire_x11() {
     count=0
     [ -f "$X11_COUNT" ] && count=$(cat "$X11_COUNT" 2>/dev/null || echo 0)
     [[ $count =~ ^[0-9]+$ ]] || count=0
-    if [ "$count" -eq 0 ] && ! xhost 2>/dev/null | grep -Fqx "$XHOST_ENTRY"; then
+    if [ "$count" -eq 0 ] && ! xhost 2>/dev/null | grep -Fx "$XHOST_ENTRY" >/dev/null; then
       xhost "+si:localuser:$TARGET_USER" >/dev/null
       : >"$X11_OWNED"
     fi

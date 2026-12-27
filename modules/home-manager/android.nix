@@ -129,6 +129,8 @@ let
         mkdir -p "$cache_dir"
         local dl_dir
         dl_dir=$(mktemp -d "$cache_dir/dl.XXXXXX")
+        # shellcheck disable=SC2064
+        trap "rm -rf $(printf '%q' "$dl_dir")" EXIT RETURN
         local apk_file="" apkeep_out="" apkeep_rc=0
 
         apkeep_out=$(${pkgs.apkeep}/bin/apkeep -d f-droid -a "$target" "$dl_dir" 2>&1) || apkeep_rc=$?
@@ -441,6 +443,8 @@ let
         mkdir -p "$cache_dir"
         local dl_dir
         dl_dir=$(mktemp -d "$cache_dir/dl.XXXXXX")
+        # shellcheck disable=SC2064
+        trap "rm -rf $(printf '%q' "$dl_dir")" EXIT RETURN
         local apk_file="" apkeep_out="" apkeep_rc=0
 
         apkeep_out=$(${pkgs.apkeep}/bin/apkeep -d f-droid -a "$target" "$dl_dir" 2>&1) || apkeep_rc=$?

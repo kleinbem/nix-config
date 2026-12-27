@@ -96,6 +96,8 @@ scan_host() {
   fi
 
   stage_dir=$(mktemp -d)
+  # shellcheck disable=SC2064
+  trap "rm -rf $(printf '%q' "$stage_dir")" EXIT RETURN
   local manifest_count=0
   while IFS= read -r -d '' manifest; do
     local rel="${manifest#/nix/store/}"
