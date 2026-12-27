@@ -106,17 +106,115 @@ index 6a792d6..a6c88ab 100644
  			assert.Equal(t, c.scope, scope)
  		})
 diff --git a/internal/manager/confirmer.go b/internal/manager/confirmer.go
-index fb0ad62..5483bfc 100644
+index fb0ad62..37e9635 100644
 --- a/internal/manager/confirmer.go
 +++ b/internal/manager/confirmer.go
-@@ -131,6 +131,10 @@ func (c *Confirmer) start() {
- 					c.state.AutoconfirmStartedAt = timestamppb.New(time.Now().UTC())
- 				}
- 			case "confirm":
-+				if c.state.Submitted != command.uuid {
-+					logrus.Warnf("confirmer: ignoring stale confirmation for %s (submitted: %s)", command.uuid, c.state.Submitted)
-+					continue
-+				}
- 				logrus.Infof("confirmer: generation %s has been confirmed", command.uuid)
+@@ -71,6 +71,7 @@ func NewConfirmer(broker *broker.Broker, mode Mode, duration time.Duration, reas
+ type Command struct {
+ 	action string
+ 	uuid   string
++	resp   chan error
+ }
+ 
+ func (c *Confirmer) status() *protobuf.Confirmer {
+@@ -91,6 +92,16 @@ func (c *Confirmer) Confirm(generationUuid string) {
+ 		uuid:   generationUuid,
+ 	}
+ }
++
++func (c *Confirmer) ConfirmSubmitted(generationUuid string) error {
++	resp := make(chan error, 1)
++	c.command <- Command{
++		action: "confirm_submitted",
++		uuid:   generationUuid,
++		resp:   resp,
++	}
++	return <-resp
++}
+ func (c *Confirmer) Cancel() {
+ 	c.command <- Command{
+ 		action: "cancel",
+@@ -135,6 +146,17 @@ func (c *Confirmer) start() {
  				c.state.Confirmed = command.uuid
  				e := &protobuf.Event_ConfirmationConfirmed{Uuid: command.uuid}
+ 				c.broker.Publish(&protobuf.Event{Type: &protobuf.Event_ConfirmationConfirmedType{ConfirmationConfirmedType: e}, CreatedAt: timestamppb.New(time.Now().UTC())})
++			case "confirm_submitted":
++				if command.uuid == "" || c.state.Submitted != command.uuid {
++					logrus.Warnf("confirmer: rejecting stale confirmation for %s (submitted: %s)", command.uuid, c.state.Submitted)
++					command.resp <- fmt.Errorf("generation %s is not waiting for confirmation (submitted: %q)", command.uuid, c.state.Submitted)
++					continue
++				}
++				logrus.Infof("confirmer: generation %s has been confirmed", command.uuid)
++				c.state.Confirmed = command.uuid
++				e := &protobuf.Event_ConfirmationConfirmed{Uuid: command.uuid}
++				c.broker.Publish(&protobuf.Event{Type: &protobuf.Event_ConfirmationConfirmedType{ConfirmationConfirmedType: e}, CreatedAt: timestamppb.New(time.Now().UTC())})
++				command.resp <- nil
+ 			case "cancel":
+ 				logrus.Infof("confirmer: confirmation of generation %s has been cancelled", command.uuid)
+ 				c.state.Confirmed = ""
+diff --git a/internal/manager/confirmer_test.go b/internal/manager/confirmer_test.go
+index 457db01..acc5715 100644
+--- a/internal/manager/confirmer_test.go
++++ b/internal/manager/confirmer_test.go
+@@ -171,3 +171,30 @@ func TestConfirmerConfirmBeforeSubmit(t *testing.T) {
+ 		assert.True(ct, expectedUuid.Load())
+ 	}, 4*time.Second, 100*time.Millisecond)
+ }
++
++func TestConfirmerConfirmSubmitted(t *testing.T) {
++	bk := broker.New()
++	bk.Start()
++	c := NewConfirmer(bk, Manual, 0, "")
++	var got atomic.Value
++	go func() {
++		got.Store(<-c.confirmed)
++	}()
++	c.Start()
++	assert.EventuallyWithT(t, func(ct *assert.CollectT) {
++		assert.Equal(ct, "", c.status().Submitted)
++	}, 1*time.Second, 100*time.Millisecond)
++
++	assert.Error(t, c.ConfirmSubmitted("uuid1"))
++
++	c.Submit("uuid2")
++	assert.EventuallyWithT(t, func(ct *assert.CollectT) {
++		assert.Equal(ct, "uuid2", c.status().Submitted)
++	}, 1*time.Second, 100*time.Millisecond)
++
++	assert.Error(t, c.ConfirmSubmitted("uuid1"))
++	assert.NoError(t, c.ConfirmSubmitted("uuid2"))
++	assert.EventuallyWithT(t, func(ct *assert.CollectT) {
++		assert.Equal(ct, "uuid2", got.Load())
++	}, 1*time.Second, 100*time.Millisecond)
++}
+diff --git a/internal/server/server.go b/internal/server/server.go
+index de2b096..d8dba32 100644
+--- a/internal/server/server.go
++++ b/internal/server/server.go
+@@ -98,14 +98,22 @@ func (s *cominServer) Resume(ctx context.Context, empty *emptypb.Empty) (*emptyp
+ }
+ 
+ func (s *cominServer) Confirm(ctx context.Context, req *protobuf.ConfirmRequest) (*emptypb.Empty, error) {
++	var err error
+ 	switch req.For {
+ 	case "build":
+-		s.manager.BuildConfirmer.Confirm(req.GenerationUuid)
++		err = s.manager.BuildConfirmer.ConfirmSubmitted(req.GenerationUuid)
+ 	case "deploy":
+-		s.manager.DeployConfirmer.Confirm(req.GenerationUuid)
++		err = s.manager.DeployConfirmer.ConfirmSubmitted(req.GenerationUuid)
+ 	case "all":
+-		s.manager.BuildConfirmer.Confirm(req.GenerationUuid)
+-		s.manager.DeployConfirmer.Confirm(req.GenerationUuid)
++		err = s.manager.BuildConfirmer.ConfirmSubmitted(req.GenerationUuid)
++		if err == nil {
++			s.manager.DeployConfirmer.Confirm(req.GenerationUuid)
++		}
++	default:
++		return nil, status.Errorf(codes.InvalidArgument, "invalid confirmation scope: %q", req.For)
++	}
++	if err != nil {
++		return nil, status.Error(codes.FailedPrecondition, err.Error())
+ 	}
+ 	return nil, nil
+ }
