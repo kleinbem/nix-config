@@ -145,7 +145,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.boot.clevis-initrd`
 
-- **Declared:** `nix-config/modules/nixos/clevis-initrd.nix:65`
+- **Declared:** `nix-config/modules/nixos/clevis-initrd.nix:66`
 - **Sub-options:** `enable`, `fallbackMessage`, `hostIp`, `luksDevice`, `networkInterface`, `secretFile`
 - **Configured in:** `host:core-pi`, `host:hass-pi`, `host:mac-mini`, `host:nasbook`, `host:nixos-nvme`, `host:orin-nano`
 - **Enabled on:** core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
@@ -565,14 +565,14 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.deploy.autoUpgrade`
 
-- **Declared:** `nix-config/modules/nixos/auto-upgrade.nix:80`
+- **Declared:** `nix-config/modules/nixos/auto-upgrade.nix:81`
 - **Sub-options:** `allowReboot`, `cacheUrl`, `dates`, `enable`, `flakeRef`, `hostName`, `localAssembly`, `maxRuntime`, `ntfy.debounceSec`, `ntfy.enable`, `ntfy.tokenFile`, `ntfy.topicFile`, `ntfy.url`, `randomizedDelaySec`, `requireCache`
 - **Configured in:** `host:core-pi`, `host:hass-pi`, `host:mac-mini`, `host:nasbook`, `host:orin-nano`, `nix-config/modules/nixos/pull-deploy-node.nix`
 - **Enabled on:** _(nowhere)_
 
 ### `my.deploy.comin`
 
-- **Declared:** `nix-config/modules/nixos/comin.nix:207`
+- **Declared:** `nix-config/modules/nixos/comin.nix:208`
 - **Sub-options:** `branch`, `buildTimeout`, `deployAt`, `enable`, `exporter.enable`, `exporter.port`, `hostName`, `localAssembly`, `pollPeriod`, `requireCache`, `testingBranch`, `url`, `verifySignatures`
 - **Configured in:** `host:core-pi`, `host:hass-pi`, `host:mac-mini`, `host:nasbook`, `host:nixos-nvme`, `host:orin-nano`
 - **Enabled on:** core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
@@ -763,7 +763,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.services.githubNotify`
 
-- **Declared:** `nix-config/modules/nixos/services/github-notify.nix:98`
+- **Declared:** `nix-config/modules/nixos/services/github-notify.nix:99`
 - **Sub-options:** `enable`, `githubTokenFile`, `interval`, `ntfy.tokenFile`, `ntfy.topicFile`, `ntfy.url`, `quietOwnerReasons`, `quietOwners`, `reasons`
 - **Configured in:** `host:core-pi`
 - **Enabled on:** _(nowhere)_

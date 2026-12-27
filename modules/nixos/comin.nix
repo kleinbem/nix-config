@@ -7,6 +7,7 @@
   pkgs,
   inputs,
   options,
+  myInventory,
   ...
 }:
 let
@@ -78,7 +79,7 @@ let
               if [ -n "$topic" ] && curl -fsS --max-time 15 "''${auth[@]}" \
                 -H "Title: ${cfg.hostName}: deploy stuck" -H "Tags: warning" \
                 -d "comin has waited $((waited / 3600)) h to build $what; see journalctl -u comin-assemble." \
-                "https://ntfy.kleinbem.dev/$topic" >/dev/null; then
+                "https://${myInventory.network.nodes.ntfy.domain}/$topic" >/dev/null; then
                 touch "${stateDir}/$uuid.alerted"
               else
                 echo "comin-assemble: stuck-deploy alert for $what not sent; retrying next run"

@@ -57,8 +57,8 @@ in
         };
         ipv4 = {
           method = "manual";
-          address1 = "${physicalIp}/16,10.0.0.1";
-          dns = "10.0.0.1;";
+          address1 = "${physicalIp}/16,${myInventory.hosts.core-gateway.ip}";
+          dns = "${myInventory.hosts.core-gateway.ip};";
         };
         ipv6.method = "auto";
       };

@@ -1572,7 +1572,7 @@
     },
     "my.boot.clevis-initrd.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:65"],
+      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:66"],
       "modules": ["nix-config/modules/nixos/clevis-initrd.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -1586,7 +1586,7 @@
     },
     "my.boot.clevis-initrd.fallbackMessage": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:89"],
+      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:90"],
       "modules": ["nix-config/modules/nixos/clevis-initrd.nix"],
       "set_by": {
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"],
@@ -1597,7 +1597,7 @@
     },
     "my.boot.clevis-initrd.hostIp": {
       "type": "nullOr",
-      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:72"],
+      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:73"],
       "modules": ["nix-config/modules/nixos/clevis-initrd.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -1608,7 +1608,7 @@
     },
     "my.boot.clevis-initrd.luksDevice": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:67"],
+      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:68"],
       "modules": ["nix-config/modules/nixos/clevis-initrd.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -1621,13 +1621,13 @@
     },
     "my.boot.clevis-initrd.networkInterface": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:78"],
+      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:79"],
       "modules": ["nix-config/modules/nixos/clevis-initrd.nix"],
       "set_by": {}
     },
     "my.boot.clevis-initrd.secretFile": {
       "type": "path",
-      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:84"],
+      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:85"],
       "modules": ["nix-config/modules/nixos/clevis-initrd.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -8135,26 +8135,26 @@
     },
     "my.deploy.autoUpgrade.allowReboot": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:110"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:111"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {},
       "true_on": []
     },
     "my.deploy.autoUpgrade.cacheUrl": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:187"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:188"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.dates": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:89"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:90"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:80"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:81"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -8167,38 +8167,38 @@
     },
     "my.deploy.autoUpgrade.flakeRef": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:132"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:133"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.hostName": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:121"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:122"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.localAssembly": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:173"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:174"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {},
       "true_on": []
     },
     "my.deploy.autoUpgrade.maxRuntime": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:196"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:197"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.ntfy.debounceSec": {
       "type": "int",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:249"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:250"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.ntfy.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:211"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:212"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {
         "nix-config/modules/nixos/pull-deploy-node.nix": ["core-pi", "hass-pi", "mac-mini", "nasbook"]
@@ -8207,31 +8207,31 @@
     },
     "my.deploy.autoUpgrade.ntfy.tokenFile": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:237"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:238"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.ntfy.topicFile": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:228"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:229"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.ntfy.url": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:222"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:223"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.randomizedDelaySec": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:100"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:101"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {}
     },
     "my.deploy.autoUpgrade.requireCache": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:143"],
+      "declared": ["nix-config/modules/nixos/auto-upgrade.nix:144"],
       "modules": ["nix-config/modules/nixos/auto-upgrade.nix"],
       "set_by": {
         "nix-config/modules/nixos/pull-deploy-node.nix": ["core-pi", "hass-pi", "mac-mini", "nasbook"]
@@ -8240,19 +8240,19 @@
     },
     "my.deploy.comin.branch": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/comin.nix:218"],
+      "declared": ["nix-config/modules/nixos/comin.nix:219"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.buildTimeout": {
       "type": "int",
-      "declared": ["nix-config/modules/nixos/comin.nix:299"],
+      "declared": ["nix-config/modules/nixos/comin.nix:300"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.deployAt": {
       "type": "nullOr",
-      "declared": ["nix-config/modules/nixos/comin.nix:286"],
+      "declared": ["nix-config/modules/nixos/comin.nix:287"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {
         "nix-config/hosts/nixos-nvme/default.nix": ["nixos-nvme"]
@@ -8260,7 +8260,7 @@
     },
     "my.deploy.comin.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/comin.nix:207"],
+      "declared": ["nix-config/modules/nixos/comin.nix:208"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -8274,26 +8274,26 @@
     },
     "my.deploy.comin.exporter.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/comin.nix:306"],
+      "declared": ["nix-config/modules/nixos/comin.nix:307"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {},
       "true_on": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"]
     },
     "my.deploy.comin.exporter.port": {
       "type": "unsignedInt16",
-      "declared": ["nix-config/modules/nixos/comin.nix:311"],
+      "declared": ["nix-config/modules/nixos/comin.nix:312"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.hostName": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/comin.nix:239"],
+      "declared": ["nix-config/modules/nixos/comin.nix:240"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.localAssembly": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/comin.nix:273"],
+      "declared": ["nix-config/modules/nixos/comin.nix:274"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -8307,13 +8307,13 @@
     },
     "my.deploy.comin.pollPeriod": {
       "type": "int",
-      "declared": ["nix-config/modules/nixos/comin.nix:245"],
+      "declared": ["nix-config/modules/nixos/comin.nix:246"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.requireCache": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/comin.nix:261"],
+      "declared": ["nix-config/modules/nixos/comin.nix:262"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -8327,19 +8327,19 @@
     },
     "my.deploy.comin.testingBranch": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/comin.nix:229"],
+      "declared": ["nix-config/modules/nixos/comin.nix:230"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.url": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/comin.nix:212"],
+      "declared": ["nix-config/modules/nixos/comin.nix:213"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {}
     },
     "my.deploy.comin.verifySignatures": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/comin.nix:251"],
+      "declared": ["nix-config/modules/nixos/comin.nix:252"],
       "modules": ["nix-config/modules/nixos/comin.nix"],
       "set_by": {},
       "true_on": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"]
@@ -8748,7 +8748,7 @@
     },
     "my.services": {
       "type": "submodule",
-      "declared": ["nix-config/modules/nixos/networking.nix:44", "nix-config/modules/nixos/options.nix:74", "nix-config/modules/nixos/printing.nix:14", "nix-config/modules/nixos/services/cadre.nix:20", "nix-config/modules/nixos/services/github-notify.nix:97", "nix-config/modules/nixos/services/mesh-llm-gpu-runner.nix:23", "nix-config/modules/nixos/services/rpi-eeprom.nix:13", "nix-config/modules/nixos/services/tang.nix:11", "nix-config/modules/nixos/services/timesync.nix:34", "nix-config/modules/nixos/snapper.nix:12", "nix-config/modules/nixos/threed-printing.nix:16", "nix-presets/nixosModules/photo-frame/default.nix:19"],
+      "declared": ["nix-config/modules/nixos/networking.nix:44", "nix-config/modules/nixos/options.nix:74", "nix-config/modules/nixos/printing.nix:14", "nix-config/modules/nixos/services/cadre.nix:20", "nix-config/modules/nixos/services/github-notify.nix:98", "nix-config/modules/nixos/services/mesh-llm-gpu-runner.nix:23", "nix-config/modules/nixos/services/rpi-eeprom.nix:13", "nix-config/modules/nixos/services/tang.nix:11", "nix-config/modules/nixos/services/timesync.nix:34", "nix-config/modules/nixos/snapper.nix:12", "nix-config/modules/nixos/threed-printing.nix:16", "nix-presets/nixosModules/photo-frame/default.nix:19"],
       "modules": ["nix-config/modules/nixos/networking.nix", "nix-config/modules/nixos/options.nix", "nix-config/modules/nixos/printing.nix", "nix-config/modules/nixos/services/cadre.nix", "nix-config/modules/nixos/services/github-notify.nix", "nix-config/modules/nixos/services/mesh-llm-gpu-runner.nix", "nix-config/modules/nixos/services/rpi-eeprom.nix", "nix-config/modules/nixos/services/tang.nix", "nix-config/modules/nixos/services/timesync.nix", "nix-config/modules/nixos/snapper.nix", "nix-config/modules/nixos/threed-printing.nix", "nix-presets/nixosModules/photo-frame/default.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -8857,7 +8857,7 @@
     },
     "my.services.githubNotify.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/services/github-notify.nix:98"],
+      "declared": ["nix-config/modules/nixos/services/github-notify.nix:99"],
       "modules": ["nix-config/modules/nixos/services/github-notify.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"]
@@ -8866,7 +8866,7 @@
     },
     "my.services.githubNotify.githubTokenFile": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/services/github-notify.nix:100"],
+      "declared": ["nix-config/modules/nixos/services/github-notify.nix:101"],
       "modules": ["nix-config/modules/nixos/services/github-notify.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"]
@@ -8874,13 +8874,13 @@
     },
     "my.services.githubNotify.interval": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/services/github-notify.nix:162"],
+      "declared": ["nix-config/modules/nixos/services/github-notify.nix:163"],
       "modules": ["nix-config/modules/nixos/services/github-notify.nix"],
       "set_by": {}
     },
     "my.services.githubNotify.ntfy.tokenFile": {
       "type": "nullOr",
-      "declared": ["nix-config/modules/nixos/services/github-notify.nix:118"],
+      "declared": ["nix-config/modules/nixos/services/github-notify.nix:119"],
       "modules": ["nix-config/modules/nixos/services/github-notify.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"]
@@ -8888,7 +8888,7 @@
     },
     "my.services.githubNotify.ntfy.topicFile": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/services/github-notify.nix:114"],
+      "declared": ["nix-config/modules/nixos/services/github-notify.nix:115"],
       "modules": ["nix-config/modules/nixos/services/github-notify.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"]
@@ -8896,7 +8896,7 @@
     },
     "my.services.githubNotify.ntfy.url": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/services/github-notify.nix:110"],
+      "declared": ["nix-config/modules/nixos/services/github-notify.nix:111"],
       "modules": ["nix-config/modules/nixos/services/github-notify.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"]
@@ -8904,19 +8904,19 @@
     },
     "my.services.githubNotify.quietOwnerReasons": {
       "type": "listOf",
-      "declared": ["nix-config/modules/nixos/services/github-notify.nix:153"],
+      "declared": ["nix-config/modules/nixos/services/github-notify.nix:154"],
       "modules": ["nix-config/modules/nixos/services/github-notify.nix"],
       "set_by": {}
     },
     "my.services.githubNotify.quietOwners": {
       "type": "listOf",
-      "declared": ["nix-config/modules/nixos/services/github-notify.nix:140"],
+      "declared": ["nix-config/modules/nixos/services/github-notify.nix:141"],
       "modules": ["nix-config/modules/nixos/services/github-notify.nix"],
       "set_by": {}
     },
     "my.services.githubNotify.reasons": {
       "type": "listOf",
-      "declared": ["nix-config/modules/nixos/services/github-notify.nix:125"],
+      "declared": ["nix-config/modules/nixos/services/github-notify.nix:126"],
       "modules": ["nix-config/modules/nixos/services/github-notify.nix"],
       "set_by": {}
     },

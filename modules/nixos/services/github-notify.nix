@@ -3,6 +3,7 @@
   lib,
   options,
   pkgs,
+  myInventory,
   ...
 }:
 let
@@ -109,7 +110,7 @@ in
     ntfy = {
       url = lib.mkOption {
         type = lib.types.str;
-        default = "https://ntfy.kleinbem.dev";
+        default = "https://${myInventory.network.nodes.ntfy.domain}";
       };
       topicFile = lib.mkOption {
         type = lib.types.str;

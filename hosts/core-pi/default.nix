@@ -145,7 +145,7 @@ let
     {
       name = "ntfy";
       group = "Infrastructure";
-      url = "https://ntfy.kleinbem.dev";
+      url = "https://${myInventory.network.nodes.ntfy.domain}";
       interval = "3m";
       conditions = answers;
     }

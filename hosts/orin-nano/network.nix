@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  lib,
+  pkgs,
+  myInventory,
+  ...
+}:
 {
   services = {
     netbird.enable = true;
@@ -37,7 +42,7 @@
         ipv4 = {
           addresses = [
             {
-              address = "10.0.0.15";
+              address = myInventory.hosts.orin-nano.ip;
               prefixLength = 16;
             }
           ];
@@ -55,7 +60,7 @@
       ];
     };
     defaultGateway = {
-      address = "10.0.0.1";
+      address = myInventory.hosts.core-gateway.ip;
       interface = "enP8p1s0";
     };
     # The kernel has NFT_CT, NFT_REDIR and NFT_FIB_* (kleinbem/nix-hardware#71),
