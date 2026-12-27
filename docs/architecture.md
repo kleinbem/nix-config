@@ -30,7 +30,7 @@ flowchart LR
 
 ## Invariants
 
-1. **Opt-out Switchboard:** Every custom option lives under `my.*` and defaults to `enable = false`; hosts explicitly opt in.
+1. **Opt-out Switchboard:** Custom options live under `my.*` (NixOS) and `modules.*` (Home-Manager) and default to `enable = false`; hosts and users explicitly opt in.
 2. **Generated ground truth:** `docs/INFRASTRUCTURE.yaml`, `docs/OPTIONS.md`, `docs/IMPORTS.md`, `docs/REVDEPS.md`, `docs/SYSTEM_REFERENCE.md`, and `docs/surveyor-index.json` are regenerated deterministically via `just dev::sync-agent`, never hand-edited.
 3. **Preflight before push:** `just dev::preflight` verifies formatting, pre-commit checks, and host evaluations before pushing to `main` so CI cache builds stay green.
 4. **Fleet-wide autonomous upkeep:** `hosts/nixos-nvme/fleet-housekeeping.nix` (read-only weekly scout) and `hosts/nixos-nvme/unattended-work.nix` (bounded issue worker) keep all active fleet repositories continuously audited.
