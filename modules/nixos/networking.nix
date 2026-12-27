@@ -166,7 +166,7 @@ in
               echo "NetBird needs login. Attempting to join with setup key..."
               KEY_PATH="${config.sops.secrets.netbird_setup_key.path}"
               if [ -f "$KEY_PATH" ]; then
-                if ! "$NETBIRD" up --setup-key "$(cat "$KEY_PATH")"${sshServerFlag}; then
+                if ! "$NETBIRD" up --setup-key-file "$KEY_PATH"${sshServerFlag}; then
                   echo "Failed to join NetBird with the setup key; log in by hand." >&2
                   exit 1
                 fi
