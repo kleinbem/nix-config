@@ -113,7 +113,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.atticPull`
 
-- **Declared:** `nix-config/modules/nixos/attic-pull.nix:18`
+- **Declared:** `nix-config/modules/nixos/attic-pull.nix:23`
 - **Sub-options:** `cacheHostIp`, `manageHostsEntry`
 - **Configured in:** `host:core-pi`, `nix-config/modules/nixos/ai-hardening.nix`
 
@@ -639,14 +639,14 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.developDir`
 
-- **Declared:** `nix-config/modules/nixos/options.nix:20`
+- **Declared:** `nix-config/modules/nixos/options.nix:24`
 - **Configured in:** _(not set anywhere)_
 
 ## `my.git`
 
 ### `my.git`
 
-- **Declared:** `nix-config/modules/nixos/options.nix:27`
+- **Declared:** `nix-config/modules/nixos/options.nix:31`
 - **Sub-options:** `email`, `name`
 - **Configured in:** _(not set anywhere)_
 
@@ -654,7 +654,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.hardware`
 
-- **Declared:** `nix-config/modules/nixos/options.nix:63`
+- **Declared:** `nix-config/modules/nixos/options.nix:67`
 - **Sub-options:** `gpuRenderNode`
 - **Configured in:** `host:container-factory`
 
@@ -687,7 +687,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.home`
 
-- **Declared:** `nix-config/modules/nixos/options.nix:14`
+- **Declared:** `nix-config/modules/nixos/options.nix:18`
 - **Configured in:** _(not set anywhere)_
 
 ## `my.hostSecrets`
@@ -718,7 +718,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.network`
 
-- **Declared:** `nix-config/modules/nixos/options.nix:40`
+- **Declared:** `nix-config/modules/nixos/options.nix:44`
 - **Sub-options:** `bridge`, `externalInterface`, `hostAddress`, `subnet`
 - **Configured in:** `host:container-factory`, `host:mac-mini`, `host:nasbook`, `host:orin-nano`, `nix-config/modules/nixos/nix-gantry.nix`, `nix-config/modules/nixos/rpi5-node.nix`
 
@@ -741,7 +741,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.security.ai-hardening`
 
-- **Declared:** `nix-config/modules/nixos/ai-hardening.nix:21`
+- **Declared:** `nix-config/modules/nixos/ai-hardening.nix:22`
 - **Sub-options:** `airlockIPs`, `enable`, `strictEgress`, `whitelistDomains`
 - **Configured in:** `host:nixos-nvme`, `host:orin-nano`
 - **Enabled on:** nixos-nvme
@@ -841,7 +841,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.username`
 
-- **Declared:** `nix-config/modules/nixos/options.nix:8`
+- **Declared:** `nix-config/modules/nixos/options.nix:12`
 - **Configured in:** _(not set anywhere)_
 
 ## `my.virtualisation`
