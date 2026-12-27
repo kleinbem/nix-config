@@ -49,6 +49,16 @@ jobs:
           free-disk-space: 'true'
           ca-cert: nix-config/pki/caddy-root.crt
 
+      # free-disk-space sets remove_swap: true; heavy C++ builds like bambu-studio
+      # exceed ubuntu-latest's 16 GiB RAM without swap and get OOM-killed (exit 137).
+      - name: Add swap for heavy builds
+        run: |
+          sudo fallocate -l 12G /swapfile-ci
+          sudo chmod 600 /swapfile-ci
+          sudo mkswap /swapfile-ci
+          sudo swapon /swapfile-ci
+          free -h
+
       - name: Dummy secrets
         run: ./nix-config/.github/scripts/setup-dummy-secrets.sh
 
