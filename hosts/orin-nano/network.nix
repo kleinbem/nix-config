@@ -30,10 +30,6 @@
   networking = {
     # systemd-resolved manages DNS; disable resolvconf to avoid conflict with networking.nix
     resolvconf.enable = lib.mkForce false;
-    nameservers = [
-      "1.1.1.1"
-      "8.8.8.8"
-    ];
     # Container bridge — needed by frigate/syncthing nspawn containers
     bridges."cbr0".interfaces = [ ];
     useDHCP = false;

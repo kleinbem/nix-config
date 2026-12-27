@@ -200,11 +200,6 @@ in
   networking = {
     useDHCP = false;
     resolvconf.enable = lib.mkForce false;
-    nameservers = [
-      "127.0.0.1"
-      "1.1.1.1"
-      "8.8.8.8"
-    ];
     interfaces."end0" = {
       ipv4 = {
         addresses = [
