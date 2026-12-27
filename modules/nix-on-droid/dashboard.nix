@@ -130,6 +130,7 @@ in
       if ! kill -0 "$TTYD_PID" 2>/dev/null; then
         echo "ERROR: ttyd failed to start (see /tmp/ttyd.log)" >&2
         cat /tmp/ttyd.log >&2 || true
+        kill "$OLIVETIN_PID" 2>/dev/null || true
         exit 1
       fi
 
