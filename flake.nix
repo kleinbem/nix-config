@@ -208,11 +208,14 @@
     nix-flatpak.url = "github:gmodena/nix-flatpak";
 
     nix-on-droid = {
-      url = "github:nix-community/nix-on-droid/release-24.05";
-      # NOTE: Do NOT follow nixpkgs here. nix-on-droid needs its own pinned
-      # nixpkgs with an older glibc to avoid the TCGETS2 proot-termux bug.
-      # See: https://github.com/nix-community/nix-on-droid/issues/495
-      inputs.home-manager.follows = "home-manager";
+      # Tracks master for the proot-termux 2026-02-20 update
+      # (upstream: nix-community/nix-on-droid#529) required for glibc 2.42+
+      # (upstream: nix-community/nix-on-droid#495).
+      url = "github:nix-community/nix-on-droid";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        home-manager.follows = "home-manager";
+      };
     };
 
     # Tracking upstream nixpkgs packaging in NixOS/nixpkgs#537215.
