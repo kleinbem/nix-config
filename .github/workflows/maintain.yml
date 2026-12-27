@@ -187,7 +187,7 @@ jobs:
         id: holds
         if: always() && (steps.validate.outcome == 'failure' || steps.validate.outcome == 'success')
         continue-on-error: true
-        uses: kleinbem-dev/nix-detour/update@47cd7bb18db5cd9c3c250f1bb583571d71b155ca # v0.6.0
+        uses: kleinbem-dev/nix-detour/update@2ed1f6f1bd684bae620b50a236d4fdaddc3bc195 # v0.6.1
         with:
           token: ${{ steps.app-token.outputs.token }}
           directory: nix-config
@@ -227,6 +227,7 @@ jobs:
           OUTCOME: ${{ steps.validate.outcome }}
           HOLDS_REPORT: ${{ steps.holds.outputs.report || '(no report, see the run)' }}
           HOLDS_OUTCOME: ${{ steps.holds.outcome }}
+          HOLDS_CLEAN: ${{ steps.holds.outputs.clean }}
           HOLDS_HELD: ${{ steps.holds.outputs.held }}
           HOLDS_FAILED: ${{ steps.holds.outputs.failed }}
           HOLDS_AHEAD: ${{ steps.holds.outputs.ahead }}
@@ -241,7 +242,7 @@ jobs:
             # Without a report (the step failed) nothing is known either way.
             [[ $HOLDS_OUTCOME == success ]] || exit 0
             issue="$(gh issue list --state open --search "in:title \"$BUILD_ISSUE_TITLE\"" --json number --jq '.[0].number // empty')"
-            if [[ $HOLDS_REPORT == "Nothing fails." ]]; then
+            if [[ $HOLDS_CLEAN == true ]]; then
               # Only a run that built the fetches shows the builds work again.
               [[ -z $issue || $BUILD_MODE != fetches ]] || gh issue close "$issue" --comment "Nothing fails any more: $RUN_URL"
               exit 0
