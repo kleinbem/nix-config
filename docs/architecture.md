@@ -6,9 +6,9 @@ High-level consumer flake architecture, module boundaries, and ground-truth gene
 
 ```mermaid
 flowchart LR
-  Inv["inventory.nix + personas.nix"] --> Hosts["hosts/<name>/ (Per-Machine Configurations)"]
+  Inv["inventory.nix + personas.nix"] --> Hosts["hosts/{name}/ (Per-Machine Configurations)"]
   Modules["modules/nixos/ (Switchboard my.* Modules)"] --> Hosts
-  HM["modules/home-manager/ + users/<name>/"] --> Hosts
+  HM["modules/home-manager/ + users/{name}/"] --> Hosts
   Flake["flake.nix + modules/flake/"] --> Hosts
   Inputs["Sibling Flakes (nix-presets, nix-packages, nix-hardware, nix-detour-fleet, nix-gantry)"] --> Flake
   Hosts --> Survey["just dev::sync-agent (nix-surveyor)"]

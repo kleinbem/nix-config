@@ -121,7 +121,7 @@ in
       Type = "oneshot";
       WorkingDirectory = workspace;
       ExecStart = "${runScript}";
-      TimeoutStartSec = "120min";
+      TimeoutStartSec = "330min";
       Nice = 15;
       Environment = [
         "PATH=/etc/profiles/per-user/martin/bin:/run/current-system/sw/bin:${config.home.homeDirectory}/.local/bin"
