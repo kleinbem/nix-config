@@ -56,7 +56,7 @@ runs:
         echo "Sibling revs: $revs"
 
     - name: Nix setup
-      uses: kleinbem/actions/nix-setup@3c9d160f86dea7e660d3c3464b5e8cb68c492adc # v1.12.0
+      uses: kleinbem/actions/nix-setup@d24fe938b1d979a618351be4173beb8294d8578d # v1.13.0
       with:
         netbird-setup-key: ${{ inputs.netbird-setup-key }}
         attic-token: ${{ inputs.attic-token }}
