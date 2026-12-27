@@ -106,7 +106,7 @@ scan_host() {
     manifest_count=$((manifest_count + 1))
   done < <(
     printf '%s\0' "${store_paths[@]}" |
-      xargs -0 -r -n 200 sh -c '
+      xargs -0 -r -n 200 bash -c '
         find "$@" -maxdepth 7 -type f \( \
           -name "METADATA" -o -name "PKG-INFO" -o \
           -name "package.json" -o -name "package-lock.json" -o \
