@@ -12,7 +12,7 @@ flowchart LR
   Flake["flake.nix + modules/flake/"] --> Hosts
   Inputs["Sibling Flakes (nix-presets, nix-packages, nix-hardware, nix-detour-fleet, nix-gantry)"] --> Flake
   Hosts --> Survey["just dev::sync-agent (nix-surveyor)"]
-  Survey --> Docs["docs/{INFRASTRUCTURE.yaml,OPTIONS.md,IMPORTS.md,REVDEPS.md,surveyor-index.json}"]
+  Survey --> Docs["docs/{INFRASTRUCTURE.yaml,OPTIONS.md,IMPORTS.md,REVDEPS.md,SYSTEM_REFERENCE.md,surveyor-index.json}"]
   Hosts --> Timers["Autonomous Maintenance (fleet-housekeeping.nix, unattended-work.nix)"]
 ```
 
@@ -31,6 +31,6 @@ flowchart LR
 ## Invariants
 
 1. **Opt-out Switchboard:** Every custom option lives under `my.*` and defaults to `enable = false`; hosts explicitly opt in.
-2. **Generated ground truth:** `docs/OPTIONS.md`, `docs/IMPORTS.md`, `docs/REVDEPS.md`, and `docs/surveyor-index.json` are regenerated deterministically via `just dev::sync-agent`, never hand-edited.
+2. **Generated ground truth:** `docs/INFRASTRUCTURE.yaml`, `docs/OPTIONS.md`, `docs/IMPORTS.md`, `docs/REVDEPS.md`, `docs/SYSTEM_REFERENCE.md`, and `docs/surveyor-index.json` are regenerated deterministically via `just dev::sync-agent`, never hand-edited.
 3. **Preflight before push:** `just dev::preflight` verifies formatting, pre-commit checks, and host evaluations before pushing to `main` so CI cache builds stay green.
 4. **Fleet-wide autonomous upkeep:** `hosts/nixos-nvme/fleet-housekeeping.nix` (read-only weekly scout) and `hosts/nixos-nvme/unattended-work.nix` (bounded issue worker) keep all active fleet repositories continuously audited.
