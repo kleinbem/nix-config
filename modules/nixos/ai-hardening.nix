@@ -1,13 +1,14 @@
 {
   config,
   lib,
+  myInventory,
   ...
 }:
 
 let
   cfg = config.my.security.ai-hardening;
   net = config.my.network;
-  inv = import ../../inventory.nix;
+  inv = myInventory;
   # This host's NetBird mesh IP (null when not enrolled), where the agent's
   # embedded DNS server listens.
   hostNetbirdIp = (inv.hosts.${config.networking.hostName} or { }).netbirdIp or null;
@@ -26,17 +27,13 @@ in
     };
     airlockIPs = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default =
-        let
-          inv = import ../../inventory.nix;
-        in
-        [
-          inv.network.nodes.comfyui.ip
-          inv.network.nodes.langflow.ip
-          inv.network.nodes.langfuse.ip
-          inv.network.nodes.langgraph.ip
-          inv.network.nodes.litellm.ip
-        ];
+      default = [
+        inv.network.nodes.comfyui.ip
+        inv.network.nodes.langflow.ip
+        inv.network.nodes.langfuse.ip
+        inv.network.nodes.langgraph.ip
+        inv.network.nodes.litellm.ip
+      ];
       description = "List of AI container IP addresses subject to strict egress filtering.";
     };
     whitelistDomains = lib.mkOption {

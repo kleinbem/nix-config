@@ -5,7 +5,6 @@
   # USERS & SECURITY
   # ==========================================
   users = {
-    mutableUsers = false;
     users = {
       root = {
         # Restoring sops-based password now that system is stable
@@ -46,7 +45,4 @@
     };
     tpm2.enable = true;
   };
-
-  programs.fuse.userAllowOther = true;
-
 }
