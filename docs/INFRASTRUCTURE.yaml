@@ -995,6 +995,7 @@ hosts:
       - netdata
       - netdata.enable
       - netdata.ip
+      - revue
       - syncthing
       - syncthing.enable
       - syncthing.guiPasswordFile
@@ -1053,6 +1054,7 @@ hosts:
     - code-server
     - dev-db
     - netdata
+    - revue
     - syncthing
     secrets_consumed:
     - attic_pull_token
@@ -1100,6 +1102,7 @@ hosts:
     - restic_system_password
     - revue_api_key
     - revue_claude_oauth_token
+    - revue_github_app_private_key
     - revue_webhook_secret
     - skills_refresh_token
     - syncthing_gui_password
@@ -2047,8 +2050,8 @@ services:
   revue:
     name: Revue AI Reviewer
     category: Dev
-    host: unassigned
-    ip: 10.0.0.5
+    host: nixos-nvme
+    ip: 10.85.46.52
     port: 8383
     external_port: 443
     domain: revue.kleinbem.dev
