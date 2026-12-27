@@ -40,29 +40,60 @@ attic-coverage host="$(hostname)":
     echo "   Tip: commit + push so CI builds them → pulls into Attic → just jj::pull-all && just dev::apply {{host}}"
     exit 1
 
+# Exit 0 = built, 1 = failed or cancelled, 2 = still building,
+# 3 = GitHub did not answer, 4 = no build of this commit.
 # What CI's build of a host said for the newest pushed commit in @'s history.
-# Exit 1 when that build failed, 0 otherwise (also when there is no status).
 [group("Development")]
 [no-exit-message]
 ci-status host="$(hostname)":
     #!/usr/bin/env bash
     set -uo pipefail
-    sha=$(jj log --ignore-working-copy --no-graph -r 'heads(::@ & ::main@origin)' -T commit_id 2>/dev/null) || exit 0
-    [ -n "$sha" ] || exit 0
-    status=$(timeout 15 gh api "repos/kleinbem/nix-config/commits/$sha/statuses?per_page=100" \
-        --jq '[.[] | select(.context == "CI/{{host}}")][0] // empty | [.state, .description, .target_url] | @tsv' 2>/dev/null) || exit 0
-    [ -n "$status" ] || exit 0
+    repo=kleinbem/nix-config
+    sha=$(jj log --ignore-working-copy --no-graph -r 'heads(::@ & ::main@origin)' -T commit_id 2>/dev/null)
+    [ -n "$sha" ] || { echo "ℹ️  CI status unknown: no pushed commit found."; exit 4; }
+    at="{{host}} at ${sha:0:8}"
+    no_answer() { echo "ℹ️  CI status of $at unknown: GitHub didn't answer."; exit 3; }
+    status=$(timeout 15 gh api "repos/$repo/commits/$sha/statuses?per_page=100" \
+        --jq '[.[] | select(.context == "CI/{{host}}")][0] // empty | [.state, .description, .target_url] | @tsv' 2>/dev/null) || no_answer
+    if [ -z "$status" ]; then
+        # A run queued behind an older one hasn't set its status yet, and one
+        # cancelled in the queue never will: take the run's own state. A green
+        # run without a status for this host didn't build it.
+        workflow=build-all.yaml
+        [ "{{host}}" != nixos-nvme ] || workflow=build-nvme.yaml
+        status=$(timeout 15 gh api "repos/$repo/actions/workflows/$workflow/runs?head_sha=$sha" \
+            --jq '.workflow_runs[0] // empty | select(.status != "completed" or (.conclusion | IN("success", "skipped", "neutral") | not))
+                | [if .status == "completed" then .conclusion else "pending" end, "run \(.conclusion // .status)", .html_url] | @tsv' 2>/dev/null) || no_answer
+        [ -n "$status" ] || { echo "ℹ️  CI has no build of $at."; exit 4; }
+    fi
     IFS=$'\t' read -r state desc url <<<"$status"
+
+    show_jobs() {
+        timeout 15 gh run view "${url##*/}" -R "$repo" --json createdAt,jobs --jq '
+            "   triggered \((now - (.createdAt | fromdate)) / 60 | floor) min ago, \([.jobs[] | select(.status == "completed")] | length) of \(.jobs | length) jobs done",
+            (.jobs[] | select(.conclusion == "failure") | "   ✗ \(.name)"),
+            (.jobs[] | select(.status == "in_progress") | "   ⏵ \(.name)")' 2>/dev/null || true
+        echo "   $url"
+    }
+
     case "$state" in
+        success) echo "✓ CI built $at; anything not cached comes from local changes." ;;
+        pending)
+            echo "⏳ CI is still building $at:"
+            show_jobs
+            exit 2
+            ;;
         failure)
-            echo "❌ CI could not build {{host}} at ${sha:0:8}: $desc"
-            echo "   $url"
+            echo "❌ CI could not build $at: $desc"
+            show_jobs
             echo "   A local build most likely fails the same way."
             exit 1
             ;;
-        error) echo "⚠️  CI's build of {{host}} at ${sha:0:8} did not finish: $desc ($url)" ;;
-        pending) echo "⏳ CI is still building {{host}} at ${sha:0:8}: $url" ;;
-        success) echo "✓ CI built {{host}} at ${sha:0:8}; what is missing comes from local changes." ;;
+        *)
+            echo "⚠️  CI's build of $at did not finish: $desc"
+            echo "   $url"
+            exit 1
+            ;;
     esac
 
 [group("Development")]
@@ -83,8 +114,8 @@ apply *args="":
         cat <<'HELP'
     Usage: just dev::apply [HOST] [FLAGS]
 
-    Align sub-flakes with origin/main, evaluate the host
-    closure, surface any paths not yet in Attic, and switch the system.
+    Align sub-flakes with origin/main, check CI's build of
+    that commit, evaluate the host closure, surface any paths not yet in Attic, and switch the system.
     If HOST is provided, applies to that remote device using nixos-rebuild.
 
     Mode flags (mutually exclusive):
@@ -98,7 +129,7 @@ apply *args="":
       --debug           Verbose nh output + --show-trace on the build.
       --auth sudo       Cache the sudo timestamp up front; avoids mid-run prompt.
       --allow-local-build
-                        Don't ask when paths would build locally (CI not green yet).
+                        Don't ask when CI isn't green or paths would build locally.
 
       -h, --help        Print this help and exit.
 
@@ -160,7 +191,33 @@ apply *args="":
     # main; uncommitted re-pins conflict on the next pull. By hand if needed:
     # `just maintenance::update-local` in nix/.
 
-    # 2. Eval check + cache coverage (skipped with --fast)
+    # 2. CI's verdict first: the eval below takes minutes. Asks only at a
+    # terminal; the coverage probe still catches uncached paths after it.
+    while true; do
+        ci=0
+        just dev::ci-status "$TARGET_HOST" || ci=$?
+        if [ "$ci" -ne 1 ] && [ "$ci" -ne 2 ]; then break; fi
+        if [ "$FAST" -eq 1 ] || [ "$ALLOW_LOCAL" -eq 1 ] || [ ! -t 0 ]; then break; fi
+        if [ "$ci" -eq 1 ]; then
+            read -r -p "Apply anyway? [y/N] " answer || answer=n
+            # Some terminal modes send \r with Enter; here and below.
+            case "${answer//[[:space:]]/}" in [yY]*) break ;; *) echo "Not applying."; exit 1 ;; esac
+        fi
+        read -r -p "[w]ait for CI, [c]ontinue or [a]bort? [W/c/a] " answer || answer=a
+        case "${answer//[[:space:]]/}" in
+            [cC]*) break ;;
+            ""|[wW]*) ;;
+            *) echo "Not applying."; exit 1 ;;
+        esac
+        echo "Waiting for CI, checking every minute (Ctrl-C stops)..."
+        while [ "$ci" -eq 2 ] || [ "$ci" -eq 3 ]; do
+            sleep 60
+            ci=0
+            just dev::ci-status "$TARGET_HOST" >/dev/null || ci=$?
+        done
+    done
+
+    # 3. Eval check + cache coverage (skipped with --fast)
     if [ "$FAST" -eq 0 ]; then
         if [ "$TARGET_HOST" = "$(hostname)" ]; then
             just dev::check
@@ -190,7 +247,7 @@ apply *args="":
         fi
     fi
 
-    # 3. Deploy!
+    # 4. Deploy!
     if [ "$TARGET_HOST" = "$(hostname)" ]; then
         # A pull deploy switching at the same moment makes one of the two fail.
         # A running oneshot is "activating", which is-active's exit code misses.
