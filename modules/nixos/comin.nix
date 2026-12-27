@@ -152,6 +152,10 @@ let
         lib.optionalString (cfg.deployAt != null) " --for build"
       }; then
         rm -f "${stateDir}/$uuid" "${stateDir}/$uuid.alerted"
+      else
+        cur=$(comin status --json | jq -r '.build_confirmer.submitted // ""') || exit 1
+        [ "$cur" != "$uuid" ] || exit 1
+        echo "comin-assemble: generation $uuid replaced before confirmation; leaving for next run"
       fi
     '';
   };
