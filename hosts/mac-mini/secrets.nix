@@ -139,11 +139,10 @@ in
     // lib.optionalAttrs config.my.containers.monitoring.grafanaOidc.enable {
       # Authentik OIDC client secret for Grafana's login. Value comes from
       # `tofu output -raw grafana_oidc_client_secret` in nix/infra.
-      # 0444, not mkPerContainerSecrets' 0400: grafana's in-container user
-      # can't read a root-only bind mount, and its uid varies by package.
+      # 0400 root:root — Grafana reads the bind mount via systemd LoadCredential.
       monitoring_grafana_oauth_client_secret = {
         sopsFile = secretFile "nix/per-container/monitoring.yaml";
-        mode = "0444";
+        mode = "0400";
       };
     }
     // lib.optionalAttrs hasGrafanaSecretKey {
@@ -160,9 +159,10 @@ in
 
     templates = {
       # Merged on top of alertmanager-ntfy's settings inside the monitoring
-      # container (my.containers.monitoring.ntfy.authConfigFile).
+      # container (my.containers.monitoring.ntfy.authConfigFile) via systemd
+      # LoadCredential, so the host file stays 0400 root:root.
       "alertmanager-ntfy.yml" = lib.mkIf hasMonitoringNtfy {
-        mode = "0444";
+        mode = "0400";
         content = ''
           ntfy:
             auth:
