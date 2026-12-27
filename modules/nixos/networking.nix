@@ -142,7 +142,7 @@ in
             Type = "oneshot";
             RemainAfterExit = true;
             # Backstop: oneshot units have no start timeout by default.
-            TimeoutStartSec = "3min";
+            TimeoutStartSec = "5min";
           };
 
           script = ''
@@ -166,7 +166,16 @@ in
               echo "NetBird needs login. Attempting to join with setup key..."
               KEY_PATH="${config.sops.secrets.netbird_setup_key.path}"
               if [ -f "$KEY_PATH" ]; then
-                if ! "$NETBIRD" up --setup-key-file "$KEY_PATH"${sshServerFlag}; then
+                # At boot the network may not be up yet.
+                JOINED=0
+                for _ in 1 2 3 4; do
+                  if timeout 30 "$NETBIRD" up --setup-key-file "$KEY_PATH"${sshServerFlag}; then
+                    JOINED=1
+                    break
+                  fi
+                  sleep 10
+                done
+                if [ "$JOINED" -ne 1 ]; then
                   echo "Failed to join NetBird with the setup key; log in by hand." >&2
                   exit 1
                 fi
