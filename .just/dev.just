@@ -62,7 +62,7 @@ ci-status host="$(hostname)":
         workflow=build-all.yaml
         [ "{{host}}" != nixos-nvme ] || workflow=build-nvme.yaml
         status=$(timeout 15 gh api "repos/$repo/actions/workflows/$workflow/runs?head_sha=$sha" \
-            --jq '.workflow_runs[0] // empty | select(.status != "completed" or (.conclusion | IN("failure", "cancelled", "timed_out")))
+            --jq '.workflow_runs[0] // empty | select(.status != "completed" or (.conclusion | IN("success", "skipped", "neutral") | not))
                 | [if .status == "completed" then .conclusion else "pending" end, "run \(.conclusion // .status)", .html_url] | @tsv' 2>/dev/null) || no_answer
         [ -n "$status" ] || { echo "ℹ️  CI has no build of $at."; exit 4; }
     fi
