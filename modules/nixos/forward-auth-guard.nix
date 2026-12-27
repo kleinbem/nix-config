@@ -100,15 +100,19 @@ in
     (lib.mkIf
       (!config.networking.nftables.enable && config.networking.firewall.enable && guarded != { })
       {
-        networking.firewall.extraCommands = ''
-          fa_guard="${chain}-$(date +%s)-$$"
-          iptables -w -N ${next}
-          iptables -w -A ${next} -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
-          ${lib.concatStrings (lib.mapAttrsToList mkIptablesRules guarded)}
-          iptables -w -I FORWARD 1 -j ${next}
-          ${dropOthers next}
-          rm -f ${reloadMarker}
-        '';
+        networking.firewall.extraCommands = lib.mkMerge [
+          ''
+            fa_guard="${chain}-$(date +%s)-$$"
+            iptables -w -N ${next}
+            iptables -w -A ${next} -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+            ${lib.concatStrings (lib.mapAttrsToList mkIptablesRules guarded)}
+            iptables -w -I FORWARD 1 -j ${next}
+            ${dropOthers next}
+          ''
+          (lib.mkAfter ''
+            rm -f ${reloadMarker}
+          '')
+        ];
         # firewall-reload runs extraStopCommands while INPUT -> nixos-drop is
         # present, then runs firewall-start; if firewall-start fails, NixOS
         # deletes INPUT -> nixos-drop and calls firewall-stop. Track reloads
