@@ -145,11 +145,19 @@ let
         echo "comin-assemble: building ''${#small[@]} assembly steps for $what"
         nix build --no-link -L --option always-allow-substitutes true "''${small[@]/%/^*}"
       fi
-      # accept takes no id: confirm only if the generation checked here still
-      # waits. A newer one slipping in would still fail on max-jobs = 0.
-      [ "$(comin status --json | jq -r '.build_confirmer.submitted // ""')" = "$uuid" ] || exit 0
-      comin confirmation accept${lib.optionalString (cfg.deployAt != null) " --for build"}
-      rm -f "${stateDir}/$uuid" "${stateDir}/$uuid.alerted"
+      # Bind confirmation to the exact UUID checked above; if a newer
+      # generation replaced it, accept fails and leaves the new one for the
+      # next assembly run.
+      if comin confirmation accept --uuid "$uuid"${
+        lib.optionalString (cfg.deployAt != null) " --for build"
+      }; then
+        rm -f "${stateDir}/$uuid" "${stateDir}/$uuid.alerted"
+      else
+        cur=$(comin status --json | jq -r '.build_confirmer.submitted // ""') || exit 1
+        [ "$cur" != "$uuid" ] || exit 1
+        rm -f "${stateDir}/$uuid" "${stateDir}/$uuid.alerted"
+        echo "comin-assemble: generation $uuid replaced before confirmation; leaving for next run"
+      fi
     '';
   };
   # The Persistent catch-up after a night spent off runs at boot, before
@@ -195,7 +203,12 @@ let
             if [ -n "$held" ] &&
               [ "$(jq -r '.builder.generation.uuid // ""' <<<"$st")" = "$held" ] &&
               [ "$(jq -r '.builder.generation.source.git.selected_commit_id // ""' <<<"$st")" = "$target" ]; then
-              exec comin confirmation accept --for deploy
+              if comin confirmation accept --for deploy --uuid "$held"; then
+                exit 0
+              fi
+              cur=$(comin status --json | jq -r '.deploy_confirmer.submitted // ""') || exit 1
+              [ "$cur" != "$held" ] || exit 1
+              echo "comin-deploy: held generation $held changed before confirmation; continuing wait"
             fi
           fi
         fi
@@ -366,7 +379,11 @@ in
         services.comin = {
           enable = true;
           # comin's module defaults to pkgs.comin, which only its overlay adds.
-          package = inputs.comin.packages.${pkgs.stdenv.hostPlatform.system}.comin;
+          # no-link: not reported upstream yet (no nlewo/comin issue or PR yet for --uuid
+          # confirmation scoping); keeps helpers from confirming a replacement generation.
+          package = inputs.comin.packages.${pkgs.stdenv.hostPlatform.system}.comin.overrideAttrs (old: {
+            patches = (old.patches or [ ]) ++ [ ./comin-confirm-uuid.patch ];
+          });
           hostname = cfg.hostName;
           inherit (cfg) buildTimeout;
           remotes = [
