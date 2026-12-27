@@ -9,7 +9,7 @@ let
   commonData = import ./code-common/settings.nix;
 
   # Use the nix-vscode-extensions overlay for consistent extension management.
-  # The overlay is configured in modules/nixos/common.nix.
+  # The overlay is configured in modules/nixos/workstation.nix.
   vsx = pkgs.open-vsx;
   mkt = pkgs.vscode-marketplace;
 

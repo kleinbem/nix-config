@@ -31,8 +31,6 @@ in
       enable = true;
       flakePath = "/home/martin/Develop/github.com/kleinbem/nix-devshells";
     };
-    # Off: PWAs installed through Chrome replace these browser shortcuts.
-    service-launchers.enable = false;
     mcp = {
       enable = true;
       # GIMP 3 + gimp3-mcp; start the plugin in GIMP via Tools > MCP > Start MCP Server
@@ -73,7 +71,6 @@ in
       goose.extraPackages = [ pkgs.claude-agent-acp ];
     };
     gnome.enable = true;
-    syncthing.enable = false; # Migrated to system container fleet
     android.enable = true; # User tools (apkeep, matepad CLI) for MatePad Pro
   };
 

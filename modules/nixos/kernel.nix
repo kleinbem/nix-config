@@ -23,18 +23,20 @@
     };
 
     kernelParams = [
-      "intel_pstate=active"
       "transparent_hugepage=madvise"
       "nvme_load_type=1"
-      "i915.enable_guc=3" # GuC/HuC on 12th/13th gen Intel
-      "snd_hda_intel.power_save=0"
-      "snd_hda_intel.power_save_controller=N"
       "quiet"
       "loglevel=3"
       "systemd.show_status=auto"
       "rd.udev.log_level=3"
-      "acpi_osi=Linux"
       "audit=1" # auditd events (audit.nix)
+    ]
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isx86 [
+      "intel_pstate=active"
+      "i915.enable_guc=3" # GuC/HuC on 12th/13th gen Intel
+      "snd_hda_intel.power_save=0"
+      "snd_hda_intel.power_save_controller=N"
+      "acpi_osi=Linux"
     ];
 
     # Early KMS for i915; the module does not exist in the Tegra kernel.

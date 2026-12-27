@@ -142,23 +142,6 @@ in
         passwordFile = config.sops.secrets.paperless_password.path;
       };
 
-      agent-team = {
-        enable = false;
-        ip = "${myInventory.network.nodes.agent-team.ip}/24";
-      };
-
-      monitoring = {
-        enable = false;
-        ip = "${myInventory.network.nodes.monitoring.ip}/24";
-        hostDataDir = "/var/lib/images/monitoring";
-        # Automatically scrape the host and important infrastructure nodes
-        nodeTargets = [
-          myInventory.hosts.nixos-nvme.ip
-          myInventory.hosts.core-gateway.ip
-          myInventory.hosts.ap-upstairs.ip
-        ];
-      };
-
       loki = {
         enable = true;
         ip = "${myInventory.network.nodes.loki.ip}/24";
@@ -290,10 +273,6 @@ in
       "d /mnt/data/Archive 0755 martin users - -"
       "d /mnt/data/Archive/Inbox 0755 martin users - -"
       "d /mnt/data/Archive/Paperless 0755 root root - -"
-      # agent-team's bind-mount sources; the container won't start without them.
-      "d /var/lib/images/agent-team - - - - -"
-      "d /var/lib/images/agent-team/workspace - - - - -"
-      "d /var/lib/images/agent-team/state - - - - -"
     ];
   };
 
