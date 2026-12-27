@@ -43,7 +43,14 @@
     manifestUrl = "https://github.com/kleinbem/nix-config/releases/download/container-manifest/manifest.json";
     containers =
       let
-        excludeFromUpdater = [ "llama-cpp" ];
+        # Exclude containers with host-only overrides not mirrored in
+        # container-factory (see hosts/container-factory/known-mismatches.nix),
+        # so an updater run cannot silently revert host settings.
+        excludeFromUpdater = [
+          "llama-cpp"
+          "frigate"
+          "syncthing"
+        ];
         allEnabled = lib.attrNames (lib.filterAttrs (_: v: v.enable or false) config.my.containers);
       in
       lib.subtractLists excludeFromUpdater allEnabled;

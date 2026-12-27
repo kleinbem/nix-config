@@ -308,7 +308,9 @@ in
       };
 
       # Stage the host-local initrd SSH key on the root-only boot partition,
-      # where initrd-ssh-hostkey picks it up on the next boot.
+      # where initrd-ssh-hostkey picks it up on subsequent boots. Fresh installs
+      # unlock the first boot via console (or Tang) before this unit runs after
+      # multi-user.target, unless the installer pre-stages the key onto /boot.
       stage-initrd-ssh-hostkey = {
         description = "Stage the initrd SSH host key on the boot partition";
         wantedBy = [ "multi-user.target" ];

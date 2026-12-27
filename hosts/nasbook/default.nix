@@ -58,6 +58,8 @@ in
     keys.ssh.yubikey
     keys.ssh.fido2
     keys.ssh.fido2-backup
+    # Pairs with the `nasbook-auto` SSH alias in users/martin/home.nix.
+    "no-touch-required ${keys.ssh.fido2-notouch}"
   ];
 
   my = {

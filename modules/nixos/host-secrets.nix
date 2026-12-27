@@ -19,7 +19,14 @@ in
       type = lib.types.str;
       default = "${cfg.dir}/initrd/ssh_host_ed25519_key";
       readOnly = true;
-      description = "This host's initrd SSH host key (generated on the host).";
+      description = ''
+        This host's initrd SSH host key (generated on the host via
+        `just access::host-keygen <host>`). On fresh RPi5 installs,
+        `stage-initrd-ssh-hostkey` copies this key onto `/boot` during the first
+        userspace boot, so first-boot LUKS unlock is console/Tang-only unless
+        the key is pre-staged onto `/boot/initrd-secrets/ssh_host_ed25519_key`
+        during installation.
+      '';
     };
   };
 

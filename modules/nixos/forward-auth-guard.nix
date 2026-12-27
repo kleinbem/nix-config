@@ -36,12 +36,21 @@ let
   # after an interrupted start.
   chain = "fa-guard";
   next = "$fa_guard";
+  reloadMarker = "/run/fa-guard.reloading";
   dropOthers = keep: ''
     for c in $(iptables -w -S | sed -n 's/^-N \(${chain}-[^ ]*\)$/\1/p'); do
       [ "$c" = "${keep}" ] && continue
       while iptables -w -D FORWARD -j "$c" 2>/dev/null; do :; done
       iptables -w -F "$c"
       iptables -w -X "$c"
+    done
+  '';
+  dropUnattached = ''
+    for c in $(iptables -w -S | sed -n 's/^-N \(${chain}-[^ ]*\)$/\1/p'); do
+      if ! iptables -w -C FORWARD -j "$c" 2>/dev/null; then
+        iptables -w -F "$c"
+        iptables -w -X "$c"
+      fi
     done
   '';
   mkIptablesRules =
@@ -58,15 +67,34 @@ in
 {
   config = lib.mkMerge [
     (lib.mkIf (config.networking.nftables.enable && guarded != { }) {
-      networking.nftables.tables.forward-auth-guard = {
-        family = "inet";
-        content = ''
-          chain forward {
-            type filter hook forward priority filter - 1; policy accept;
-            ct state established,related accept
-          ${lib.concatStringsSep "\n" (lib.mapAttrsToList mkRules guarded)}
-          }
-        '';
+      # `ct state` in the bridge family requires nf_conntrack_bridge.
+      boot.kernelModules = [ "nf_conntrack_bridge" ];
+      networking.nftables.tables = {
+        forward-auth-guard = {
+          family = "inet";
+          content = ''
+            chain forward {
+              type filter hook forward priority filter - 1; policy accept;
+              ct state established,related accept
+            ${lib.concatStringsSep "\n" (lib.mapAttrsToList mkRules guarded)}
+            }
+          '';
+        };
+        # Same-bridge L2 container-to-container traffic does not traverse the
+        # inet forward hook (br_netfilter is intentionally unloaded). Enforce
+        # the guard at the bridge hook regardless of my.zeroTrust.bridge mode.
+        forward-auth-guard-bridge = {
+          family = "bridge";
+          content = ''
+            chain forward {
+              type filter hook forward priority filter - 1; policy accept;
+              meta ibrname != "${config.my.network.bridge}" accept
+              ether type != ip accept
+              ct state established,related accept
+            ${lib.concatStringsSep "\n" (lib.mapAttrsToList mkRules guarded)}
+            }
+          '';
+        };
       };
     })
     (lib.mkIf
@@ -79,11 +107,21 @@ in
           ${lib.concatStrings (lib.mapAttrsToList mkIptablesRules guarded)}
           iptables -w -I FORWARD 1 -j ${next}
           ${dropOthers next}
+          rm -f ${reloadMarker}
         '';
-        # firewall-reload runs these before firewall-start, with its nixos-drop
-        # jump in INPUT; keep the guard then, start replaces it.
+        # firewall-reload runs extraStopCommands while INPUT -> nixos-drop is
+        # present, then runs firewall-start; if firewall-start fails, NixOS
+        # deletes INPUT -> nixos-drop and calls firewall-stop. Track reloads
+        # with reloadMarker so a failed reload preserves the active guard in
+        # FORWARD (dropping only unattached partial chains), while a deliberate
+        # `systemctl stop firewall` removes all guard chains.
         networking.firewall.extraStopCommands = ''
-          if ! iptables -w -C INPUT -j nixos-drop 2>/dev/null; then
+          if iptables -w -C INPUT -j nixos-drop 2>/dev/null; then
+            : > ${reloadMarker}
+          elif [ -f ${reloadMarker} ]; then
+            rm -f ${reloadMarker}
+            ${dropUnattached}
+          else
             ${dropOthers ""}
           fi
         '';

@@ -307,45 +307,6 @@ in
           N8N_USER_MANAGEMENT_MAIN_USER_PASSWORD=${config.sops.placeholder.n8n_user_management_main_user_password}
         '';
       }
-      # json-exporter config for the GitHub Actions dashboard. The token
-      # (github_pat, repo scope) has to sit inside the config. 0444 because
-      # json-exporter runs as a DynamicUser in the monitoring container.
-      //
-        lib.optionalAttrs
-          (config.my.containers.monitoring.enable && config.my.containers.monitoring.githubMetrics.enable)
-          {
-            "json-exporter.yml" = {
-              mode = "0444";
-              content = ''
-                modules:
-                  runners:
-                    headers:
-                      Authorization: "Bearer ${config.sops.placeholder.github_pat}"
-                      Accept: "application/vnd.github+json"
-                      X-GitHub-Api-Version: "2022-11-28"
-                    metrics:
-                      - name: github_runner
-                        type: object
-                        help: "Self-hosted runner (value=busy 1/0; label status=online/offline)"
-                        path: '{.runners[*]}'
-                        labels:
-                          name: '{.name}'
-                          status: '{.status}'
-                        values:
-                          busy: '{.busy}'
-                  runs_count:
-                    headers:
-                      Authorization: "Bearer ${config.sops.placeholder.github_pat}"
-                      Accept: "application/vnd.github+json"
-                      X-GitHub-Api-Version: "2022-11-28"
-                    metrics:
-                      - name: github_workflow_runs
-                        type: value
-                        help: "Workflow runs in the queried status"
-                        path: '{.total_count}'
-              '';
-            };
-          }
       // lib.optionalAttrs config.my.containers.langfuse.enable {
         # 0400: carries the DB password; root reads it inside the container.
         "langfuse.env" = {
