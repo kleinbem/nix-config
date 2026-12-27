@@ -1799,11 +1799,11 @@
     "kleinbem-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1798168718,
-        "narHash": "sha256-nUCdr0uqyXRu4eE+JgMfNLx8UdpyacNz5c6csUg/MRE=",
+        "lastModified": 1798387496,
+        "narHash": "sha256-f/Gjg9jkZDhncCScLkfXhiiYVCnRygylS3HzDY2zg9w=",
         "owner": "kleinbem",
         "repo": "kleinbem-secrets",
-        "rev": "1c4d3fbd510b12db91c0afc8bb2709c410dc1f65",
+        "rev": "a3faaa1c250356a5faa66155c2b835c6319c0c3e",
         "type": "github"
       },
       "original": {

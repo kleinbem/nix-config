@@ -50,11 +50,18 @@ in
         container = "stalwart";
         keys = [
           "admin_password_hash"
+          "cloudflare_dns_token"
         ]
         ++ lib.concatMap (login: [
           "mailbox_${login}_hash"
           "mailbox_${login}_email"
         ]) stalwartLogins;
+      }
+    )
+    // lib.optionalAttrs config.my.containers.syncthing.enable (
+      secretHelpers.mkPerContainerSecrets {
+        container = "syncthing";
+        keys = [ "gui_password" ];
       }
     )
     // lib.optionalAttrs config.my.containers.forgejo.enable (

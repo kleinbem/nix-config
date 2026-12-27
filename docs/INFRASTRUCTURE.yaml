@@ -821,9 +821,11 @@ hosts:
       - roundcube.ip
       - roundcube.mailDomain
       - roundcube.mailHost
+      - roundcube.mailHostIp
       - roundcube.verifyMailCert
       - stalwart
       - stalwart.accounts
+      - stalwart.acmeCloudflareTokenFile
       - stalwart.adminPasswordFile
       - stalwart.domain
       - stalwart.enable
@@ -832,6 +834,7 @@ hosts:
       - stalwart.memoryLimit
       - syncthing
       - syncthing.enable
+      - syncthing.guiPasswordFile
       - syncthing.hostDataDir
       - syncthing.ip
       dataDisk:
@@ -887,6 +890,8 @@ hosts:
     - rclone_config
     - restic_password
     - stalwart_admin_password_hash
+    - stalwart_cloudflare_dns_token
+    - syncthing_gui_password
     hardware_profile: x86_64 Laptop/NAS with dedicated Btrfs /data storage pool
   nixos-nvme:
     tier: workstation
@@ -992,6 +997,7 @@ hosts:
       - netdata.ip
       - syncthing
       - syncthing.enable
+      - syncthing.guiPasswordFile
       - syncthing.hostDataDir
       - syncthing.ip
       - syncthing.vaults
@@ -1096,6 +1102,7 @@ hosts:
     - revue_claude_oauth_token
     - revue_webhook_secret
     - skills_refresh_token
+    - syncthing_gui_password
     - u2f_keys
     hardware_profile: Intel Core Desktop (Zotac) + renderD128 QuickSync + FIDO2/YubiKey
   orin-nano:
@@ -1178,6 +1185,7 @@ hosts:
       - ollama.memoryLimit
       - syncthing
       - syncthing.enable
+      - syncthing.guiPasswordFile
       - syncthing.hostDataDir
       - syncthing.ip
       - syncthing.vaults
@@ -1217,6 +1225,7 @@ hosts:
     - frigate_rtsp_env
     - github_read_all_token
     - netbird_setup_key
+    - syncthing_gui_password
     hardware_profile: NVIDIA Jetson Orin Nano (6-core ARM Cortex-A78AE, Ampere GPU, TensorRT/CUDA)
   phone:
     tier: mobile

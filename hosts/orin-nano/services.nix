@@ -144,6 +144,7 @@
         enable = true;
         ip = "${myInventory.network.nodes.syncthing-orin.ip}/24";
         hostDataDir = "/var/lib/images/syncthing";
+        guiPasswordFile = lib.mkIf config.my.containers.syncthing.enable config.sops.secrets.syncthing_gui_password.path;
         vaults = {
           # Container path = host path (persistent — / is tmpfs on Orin)
           "/home/martin/Develop/github.com/kleinbem/nix" = "/nix/persist/syncthing/nix-config";

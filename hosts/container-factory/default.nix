@@ -217,8 +217,9 @@ let
     stalwart = {
       ip = "${myInventory.network.nodes.stalwart.ip}/24"; # nasbook
       hostDataDir = dataDir "stalwart";
-      # Non-null so the closure includes the fallback-admin block.
+      # Non-null so the closure includes the fallback-admin and ACME DNS-01 blocks.
       adminPasswordFile = "/run/secrets/factory-dummy";
+      acmeCloudflareTokenFile = "/run/secrets/factory-dummy";
       accounts = import ../../lib/stalwart-accounts.nix {
         secretPath = _: _: "/run/secrets/factory-dummy";
       };
@@ -227,11 +228,10 @@ let
       ip = "${myInventory.network.nodes.roundcube.ip}/24"; # nasbook
       hostDataDir = dataDir "roundcube";
       inherit (myInventory.network.nodes.roundcube) domain;
-      mailHost = myInventory.network.nodes.stalwart.ip;
+      mailHost = "mail.kleinbem.dev";
+      mailHostIp = myInventory.network.nodes.stalwart.ip;
       mailDomain = "kleinbem.dev";
-      # Stalwart's certificate is self-signed.
-      # tracking: kleinbem/nix-config#1154
-      verifyMailCert = false;
+      verifyMailCert = true;
     };
     forgejo = {
       ip = "${myInventory.network.nodes.forgejo.ip}/24"; # nasbook, real address like stalwart
@@ -312,7 +312,11 @@ let
     ntfy.ip = "${myInventory.network.nodes.ntfy.ip}/24"; # core-pi
     agent-team.ip = "${myInventory.network.nodes.agent-team.ip}/24"; # nasbook
     netdata = { };
-    syncthing.ip = "${myInventory.network.nodes.syncthing.ip}/24"; # nasbook (arm.nix overrides for orin-nano)
+    syncthing = {
+      ip = "${myInventory.network.nodes.syncthing.ip}/24"; # nasbook (arm.nix overrides for orin-nano)
+      # Non-null so the closure keeps the authenticated network GUI and LoadCredential unit.
+      guiPasswordFile = "/run/secrets/factory-dummy";
+    };
     backup.ip = "10.85.46.128/24"; # nixos-nvme (only host running the backup container)
     dev-db = {
       ip = "${myInventory.network.nodes.dev-db.ip}/24"; # nixos-nvme

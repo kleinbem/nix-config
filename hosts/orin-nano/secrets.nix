@@ -30,6 +30,9 @@
         # attic-login stores the token once for the post-build hook.
         restartUnits = [ "attic-login.service" ];
       };
+    }
+    // lib.optionalAttrs config.my.containers.syncthing.enable {
+      syncthing_gui_password.sopsFile = secretFile "nix/per-container/syncthing.yaml";
     };
   };
 }

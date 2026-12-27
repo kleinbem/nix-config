@@ -67,7 +67,7 @@
         enable = true;
         ip = "${myInventory.network.nodes.syncthing.ip}/24";
         hostDataDir = "/var/lib/images/syncthing";
-        # secretsFile = config.sops.templates."syncthing.env".path;
+        guiPasswordFile = lib.mkIf config.my.containers.syncthing.enable config.sops.secrets.syncthing_gui_password.path;
         vaults = {
           "/home/${config.my.username}/Documents/Notes" = "/home/${config.my.username}/Documents/Notes";
           "/home/${config.my.username}/Develop" = "/home/${config.my.username}/Develop";
