@@ -1705,10 +1705,10 @@ services:
     host: mac-mini
     ip: 10.85.50.10
     port: 8888
-    external_port: null
-    domain: null
+    external_port: 443
+    domain: hindsight.kleinbem.dev
     public: false
-    auth: Default
+    auth: None (Internal / Anonymous)
     mtls: false
     upstream_preset: nix-presets/containers/hindsight.nix
     persistence_path: /var/lib/machines/hindsight
