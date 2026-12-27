@@ -82,8 +82,11 @@
       nix-security-audit = final.writeShellApplication {
         name = "nix-security-audit";
         runtimeInputs = with final; [
+          bash
           coreutils
+          findutils
           gnugrep
+          nix
           trivy
           util-linux # flock
           gitleaks

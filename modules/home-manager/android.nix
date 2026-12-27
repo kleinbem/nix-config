@@ -127,25 +127,58 @@ let
         echo "Treating '$target' as package ID. Fetching via apkeep..."
         local cache_dir="''${XDG_CACHE_HOME:-$HOME/.cache}/apkeep"
         mkdir -p "$cache_dir"
-        
-        if ${pkgs.apkeep}/bin/apkeep -d f-droid -a "$target" "$cache_dir" 2>/dev/null; then
-          echo "Downloaded from F-Droid."
-        elif ${pkgs.apkeep}/bin/apkeep -d apk-pure -a "$target" -o "acknowledge_dangers=true" "$cache_dir" 2>/dev/null; then
-          echo "Downloaded from APKPure."
-        else
-          echo "Failed to download $target via apkeep. Provide APK file or download via Aurora Store." >&2
+        local dl_dir
+        dl_dir=$(mktemp -d "$cache_dir/dl.XXXXXX")
+        # shellcheck disable=SC2064
+        trap "rm -rf $(printf '%q' "$dl_dir")" EXIT RETURN
+        local apk_file="" apkeep_out="" apkeep_rc=0
+
+        apkeep_out=$(${pkgs.apkeep}/bin/apkeep -d f-droid -a "$target" "$dl_dir" 2>&1) || apkeep_rc=$?
+        if grep -qi "sha256sum does not match" <<<"$apkeep_out"; then
+          echo "ERROR: F-Droid SHA-256 verification failed for $target; refusing to install." >&2
+          echo "$apkeep_out" >&2
+          rm -rf "$dl_dir"
           exit 1
         fi
-        
-        local apk_file
-        apk_file=$(find "$cache_dir" -name "''${target}*.apk" | head -n 1)
+        if [ "$apkeep_rc" -eq 0 ]; then
+          apk_file=$(find "$dl_dir" -maxdepth 1 -type f -name "''${target}*.apk" -print -quit)
+          if [ -n "$apk_file" ]; then
+            if ! grep -qF "downloaded successfully!" <<<"$apkeep_out"; then
+              echo "ERROR: F-Droid download for $target did not confirm checksum verification; refusing to install." >&2
+              echo "$apkeep_out" >&2
+              rm -rf "$dl_dir"
+              exit 1
+            fi
+            echo "Downloaded and verified from F-Droid."
+          fi
+        fi
+
+        if [ -z "$apk_file" ]; then
+          rm -rf "''${dl_dir:?}"/*
+          apkeep_rc=0
+          apkeep_out=$(${pkgs.apkeep}/bin/apkeep -d apk-pure -a "$target" -o "acknowledge_dangers=true" "$dl_dir" 2>&1) || apkeep_rc=$?
+          if grep -qiE "sha256sum does not match|invalid checksum" <<<"$apkeep_out"; then
+            echo "ERROR: APKPure checksum verification failed for $target; refusing to install." >&2
+            echo "$apkeep_out" >&2
+            rm -rf "$dl_dir"
+            exit 1
+          fi
+          if [ "$apkeep_rc" -eq 0 ]; then
+            apk_file=$(find "$dl_dir" -maxdepth 1 -type f -name "''${target}*.apk" -print -quit)
+            if [ -n "$apk_file" ]; then
+              echo "Downloaded from APKPure."
+            fi
+          fi
+        fi
+
         if [ -n "$apk_file" ] && [ -f "$apk_file" ]; then
           echo "Installing $apk_file..."
           $ADB install -r -d "$apk_file"
           echo "Installation complete!"
-          rm -f "$apk_file"
+          rm -rf "$dl_dir"
         else
-          echo "Could not find downloaded APK." >&2
+          rm -rf "$dl_dir"
+          echo "Failed to download $target via apkeep. Provide APK file or download via Aurora Store." >&2
           exit 1
         fi
       fi
@@ -408,25 +441,58 @@ let
         echo "Treating '$target' as package ID. Fetching via apkeep..."
         local cache_dir="''${XDG_CACHE_HOME:-$HOME/.cache}/apkeep"
         mkdir -p "$cache_dir"
+        local dl_dir
+        dl_dir=$(mktemp -d "$cache_dir/dl.XXXXXX")
+        # shellcheck disable=SC2064
+        trap "rm -rf $(printf '%q' "$dl_dir")" EXIT RETURN
+        local apk_file="" apkeep_out="" apkeep_rc=0
 
-        if ${pkgs.apkeep}/bin/apkeep -d f-droid -a "$target" "$cache_dir" 2>/dev/null; then
-          echo "Downloaded from F-Droid."
-        elif ${pkgs.apkeep}/bin/apkeep -d apk-pure -a "$target" -o "acknowledge_dangers=true" "$cache_dir" 2>/dev/null; then
-          echo "Downloaded from APKPure."
-        else
-          echo "Failed to download $target via apkeep." >&2
+        apkeep_out=$(${pkgs.apkeep}/bin/apkeep -d f-droid -a "$target" "$dl_dir" 2>&1) || apkeep_rc=$?
+        if grep -qi "sha256sum does not match" <<<"$apkeep_out"; then
+          echo "ERROR: F-Droid SHA-256 verification failed for $target; refusing to install." >&2
+          echo "$apkeep_out" >&2
+          rm -rf "$dl_dir"
           exit 1
         fi
+        if [ "$apkeep_rc" -eq 0 ]; then
+          apk_file=$(find "$dl_dir" -maxdepth 1 -type f -name "''${target}*.apk" -print -quit)
+          if [ -n "$apk_file" ]; then
+            if ! grep -qF "downloaded successfully!" <<<"$apkeep_out"; then
+              echo "ERROR: F-Droid download for $target did not confirm checksum verification; refusing to install." >&2
+              echo "$apkeep_out" >&2
+              rm -rf "$dl_dir"
+              exit 1
+            fi
+            echo "Downloaded and verified from F-Droid."
+          fi
+        fi
 
-        local apk_file
-        apk_file=$(find "$cache_dir" -name "''${target}*.apk" | head -n 1)
+        if [ -z "$apk_file" ]; then
+          rm -rf "''${dl_dir:?}"/*
+          apkeep_rc=0
+          apkeep_out=$(${pkgs.apkeep}/bin/apkeep -d apk-pure -a "$target" -o "acknowledge_dangers=true" "$dl_dir" 2>&1) || apkeep_rc=$?
+          if grep -qiE "sha256sum does not match|invalid checksum" <<<"$apkeep_out"; then
+            echo "ERROR: APKPure checksum verification failed for $target; refusing to install." >&2
+            echo "$apkeep_out" >&2
+            rm -rf "$dl_dir"
+            exit 1
+          fi
+          if [ "$apkeep_rc" -eq 0 ]; then
+            apk_file=$(find "$dl_dir" -maxdepth 1 -type f -name "''${target}*.apk" -print -quit)
+            if [ -n "$apk_file" ]; then
+              echo "Downloaded from APKPure."
+            fi
+          fi
+        fi
+
         if [ -n "$apk_file" ] && [ -f "$apk_file" ]; then
           echo "Installing $apk_file..."
           adb_phone install -r -d "$apk_file"
           echo "Installation complete!"
-          rm -f "$apk_file"
+          rm -rf "$dl_dir"
         else
-          echo "Could not find downloaded APK." >&2
+          rm -rf "$dl_dir"
+          echo "Failed to download $target via apkeep." >&2
           exit 1
         fi
       fi
