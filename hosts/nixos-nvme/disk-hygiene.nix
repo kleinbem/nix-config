@@ -28,7 +28,7 @@ let
           fi
         done
         echo "Removing stale Cargo target dir: $dir"
-        rm -rf -- "$dir"
+        rm -rf -- "$dir" || echo "Could not remove all of $dir" >&2
       }
 
       # Repos and their <repo>.ws/ workspaces. Other build systems have target/
