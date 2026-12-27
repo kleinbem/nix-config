@@ -696,6 +696,12 @@ rec {
       hindsight = {
         ip = "10.85.50.10"; # mac-mini
         port = 8888;
+        externalPort = 443;
+        domain = "hindsight.kleinbem.dev";
+        meshOnly = true;
+        # No Authentik forward-auth: MCP clients authenticate with their own
+        # bearer key (`hindsight_api_key`), and forward-auth would intercept them.
+        auth = false;
         meta = {
           name = "Hindsight";
           category = "AI";
