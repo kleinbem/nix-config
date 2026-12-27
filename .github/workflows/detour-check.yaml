@@ -66,7 +66,7 @@ jobs:
       # removed once the PR no longer moves nixpkgs.
       - name: What this PR breaks
         id: holds
-        uses: kleinbem-dev/nix-detour/update@47cd7bb18db5cd9c3c250f1bb583571d71b155ca # v0.6.0
+        uses: kleinbem-dev/nix-detour/update@2ed1f6f1bd684bae620b50a236d4fdaddc3bc195 # v0.6.1
         with:
           token: ${{ github.token }}
           directory: nix-config
@@ -80,7 +80,8 @@ jobs:
           build: true
           comment: true
 
-      # Not clean: something to hold or that fails, a hold that doesn't reach,
+      # Not clean: something to hold or that fails, a hold that doesn't
+      # reach a package that isn't cached and doesn't build here,
       # a download that failed (so not checked), or a hold nix-detour-fleet
       # has by now while this lock has an older revision of it.
       - name: Fail on what it breaks
