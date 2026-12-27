@@ -6,7 +6,7 @@
 
 Use this index to find (1) where an option is declared, (2) which files set it (any value, `enable = false` included) and (3) where it is enabled. Before editing a module, grep this file for the namespace to see the blast radius. Read from the evaluated hosts; `nix-config/docs/surveyor-index.json` has the same per option. An option that only a module no host loads declares is not listed.
 
-**Options indexed:** 1151 in 113 groups  
+**Options indexed:** 1154 in 113 groups  
 **Hosts evaluated:** 9
 
 ---
@@ -513,21 +513,21 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 ### `my.containers.roundcube`
 
 - **Declared:** `nix-presets/containers/roundcube.nix:17`, `nix-presets/lib/tls-options.nix:6`
-- **Sub-options:** `domain`, `enable`, `hostDataDir`, `ip`, `mailDomain`, `mailHost`, `memoryLimit`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`, `verifyMailCert`
+- **Sub-options:** `domain`, `enable`, `hostDataDir`, `ip`, `mailDomain`, `mailHost`, `mailHostIp`, `memoryLimit`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`, `verifyMailCert`
 - **Configured in:** `host:container-factory`, `host:nasbook`
 - **Enabled on:** container-factory, nasbook
 
 ### `my.containers.stalwart`
 
-- **Declared:** `nix-presets/containers/stalwart.nix:43`, `nix-presets/lib/tls-options.nix:6`
-- **Sub-options:** `accounts`, `accounts.<name>.admin`, `accounts.<name>.description`, `accounts.<name>.emailFile`, `accounts.<name>.emails`, `accounts.<name>.secretFile`, `adminPasswordFile`, `domain`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `relaySecretFile`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`
+- **Declared:** `nix-presets/containers/stalwart.nix:44`, `nix-presets/lib/tls-options.nix:6`
+- **Sub-options:** `accounts`, `accounts.<name>.admin`, `accounts.<name>.description`, `accounts.<name>.emailFile`, `accounts.<name>.emails`, `accounts.<name>.secretFile`, `acmeCloudflareTokenFile`, `adminPasswordFile`, `domain`, `enable`, `hostDataDir`, `ip`, `memoryLimit`, `relaySecretFile`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`
 - **Configured in:** `host:container-factory`, `host:nasbook`
 - **Enabled on:** container-factory, nasbook
 
 ### `my.containers.syncthing`
 
-- **Declared:** `nix-presets/containers/syncthing.nix:13`
-- **Sub-options:** `enable`, `hostDataDir`, `ip`, `memoryLimit`, `secretsFile`, `user`, `vaults`
+- **Declared:** `nix-presets/containers/syncthing.nix:14`
+- **Sub-options:** `enable`, `guiPasswordFile`, `hostDataDir`, `ip`, `memoryLimit`, `secretsFile`, `user`, `vaults`
 - **Configured in:** `host:container-factory`, `host:nasbook`, `host:nixos-nvme`, `host:orin-nano`
 - **Enabled on:** container-factory, nasbook, nixos-nvme, orin-nano
 
