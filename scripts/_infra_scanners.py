@@ -8,9 +8,14 @@ container opt-ins, system/home-manager module catalogs) without invoking
 from __future__ import annotations
 
 import re
-from collections import defaultdict
+from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
+
+
+class _Declaration(Protocol):
+    namespace: str
+
 
 _ATTR_NAME = re.compile(r'^\s*"?([A-Za-z0-9_-][A-Za-z0-9_.-]*?)"?\s*(?:=|\.[A-Za-z])')
 
@@ -61,7 +66,7 @@ def _secret_block_names(txt: str) -> set[str]:
     lines = txt.splitlines()
     i = 0
     while i < len(lines):
-        if not re.search(r"\bsecrets\s*=\s*\{\s*$", lines[i]):
+        if not re.search(r"\bsecrets\s*=\s*\{\s*$", lines[i].split("#", 1)[0]):
             i += 1
             continue
         i = _scan_set(lines, i + 1, 1, names)
@@ -84,7 +89,7 @@ def _secret_block_names(txt: str) -> set[str]:
 def scan_host_secrets(nix_config: Path) -> dict[str, list[str]]:
     """Scan each host for sops.secrets references."""
     hosts_dir = nix_config / "hosts"
-    result: dict[str, list[str]] = defaultdict(list)
+    result: dict[str, list[str]] = {}
     if not hosts_dir.is_dir():
         return result
 
@@ -155,7 +160,9 @@ def scan_host_disko(nix_config: Path) -> dict[str, dict[str, Any]]:
 
 
 def build_system_modules(
-    nix_config: Path, *, declarations_fn: Any | None = None
+    nix_config: Path,
+    *,
+    declarations_fn: Callable[[Path], Sequence[_Declaration]] | None = None,
 ) -> dict[str, Any]:
     """Catalog top-level NixOS system modules and their declared option namespaces."""
     if declarations_fn is None:
