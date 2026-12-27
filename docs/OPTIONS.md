@@ -660,7 +660,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.hardware.rpi-direct-boot`
 
-- **Declared:** `nix-config/modules/nixos/rpi-direct-boot.nix:156`
+- **Declared:** `nix-config/modules/nixos/rpi-direct-boot.nix:160`
 - **Sub-options:** `enable`
 - **Configured in:** `nix-config/modules/nixos/rpi5-node.nix`
 - **Enabled on:** core-pi, hass-pi

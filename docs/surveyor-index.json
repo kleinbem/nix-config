@@ -8503,7 +8503,7 @@
     },
     "my.hardware.rpi-direct-boot.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/rpi-direct-boot.nix:156"],
+      "declared": ["nix-config/modules/nixos/rpi-direct-boot.nix:160"],
       "modules": ["nix-config/modules/nixos/rpi-direct-boot.nix"],
       "set_by": {
         "nix-config/modules/nixos/rpi5-node.nix": ["core-pi", "hass-pi"]
