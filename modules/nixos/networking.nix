@@ -141,18 +141,43 @@ in
           serviceConfig = {
             Type = "oneshot";
             RemainAfterExit = true;
+            # Backstop: oneshot units have no start timeout by default.
+            TimeoutStartSec = "5min";
           };
 
           script = ''
-            # Wait a moment for the daemon to fully settle
-            sleep 2
-            STATUS=$(${lib.getExe config.services.netbird.package} status 2>&1 || true)
+            NETBIRD=${lib.getExe config.services.netbird.package}
+            # The daemon socket comes up after netbird.service is active. Wait
+            # until status answers, or reports NeedsLogin, instead of guessing.
+            READY=0
+            DEADLINE=$((SECONDS + 60))
+            while [ "$SECONDS" -lt "$DEADLINE" ]; do
+              if STATUS=$(timeout 10 "$NETBIRD" status 2>&1) || echo "$STATUS" | grep -iq "NeedsLogin"; then
+                READY=1
+                break
+              fi
+              sleep 1
+            done
+            if [ "$READY" -ne 1 ]; then
+              echo "NetBird daemon not ready after 60 s: $STATUS" >&2
+              exit 1
+            fi
             if echo "$STATUS" | grep -iq "NeedsLogin"; then
               echo "NetBird needs login. Attempting to join with setup key..."
               KEY_PATH="${config.sops.secrets.netbird_setup_key.path}"
               if [ -f "$KEY_PATH" ]; then
-                if ! ${lib.getExe config.services.netbird.package} up --setup-key "$(cat "$KEY_PATH")"${sshServerFlag}; then
-                  echo "Warning: Failed to authenticate NetBird daemon. You may need to manually log in."
+                # At boot the network may not be up yet.
+                JOINED=0
+                for _ in 1 2 3 4; do
+                  if timeout 30 "$NETBIRD" up --setup-key-file "$KEY_PATH"${sshServerFlag}; then
+                    JOINED=1
+                    break
+                  fi
+                  sleep 10
+                done
+                if [ "$JOINED" -ne 1 ]; then
+                  echo "Failed to join NetBird with the setup key; log in by hand." >&2
+                  exit 1
                 fi
               else
                 echo "Error: Setup key file not found at $KEY_PATH"
