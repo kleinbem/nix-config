@@ -164,12 +164,7 @@ systemd.services.my_app = {
 
 ### ✅ DO: Rotate Credentials Regularly
 
-```bash
-cd ~/Develop/github.com/kleinbem/kleinbem-secrets
-sops nix/per-host/<device>.yaml   # change the value
-just save-all "chore: rotate <service> credentials" kleinbem-secrets && just push-all kleinbem-secrets
-cd ~/Develop/github.com/kleinbem/nix && just apply
-```
+Follow [Rotate Secrets](#3-rotate-secrets) on the cadence in [Key Rotation Strategy](#key-rotation-strategy).
 
 **Benefit:** Limits exposure window if key is leaked
 
@@ -326,16 +321,7 @@ sops.templates."app-env".content = ''
 
 ## Key Rotation Strategy
 
-Same mechanics for every cadence — edit the right `kleinbem-secrets` file, push, bump `kleinbem-secrets` in `nix-config/flake.lock`, and redeploy:
-
-```bash
-cd ~/Develop/github.com/kleinbem/kleinbem-secrets
-sops nix/shared.yaml   # or per-host/<device>.yaml, per-container/<name>.yaml
-just save-all "chore: rotate <service> credentials" kleinbem-secrets && just push-all kleinbem-secrets
-cd ~/Develop/github.com/kleinbem/nix-config && NIX_CONFIG="access-tokens = github.com=$(gh auth token)" nix flake update kleinbem-secrets
-# commit & merge the lock bump PR for fleet comin deploys, or for immediate local switch:
-cd ~/Develop/github.com/kleinbem/nix && just apply
-```
+Use the canonical procedure in [Rotate Secrets](#3-rotate-secrets) for every cadence:
 
 - **Monthly** — low-risk dev/API keys.
 - **Quarterly** — critical secrets (database/admin passwords).
