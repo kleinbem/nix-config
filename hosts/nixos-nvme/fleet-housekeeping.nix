@@ -25,11 +25,23 @@ let
     "kleinbem-dev/nix-surveyor"
     "kleinbem-dev/nix-gantry"
     "kleinbem/mesh-dev-plugin"
+    "kleinbem/mesh-distill-plugin"
     "kleinbem/layerstream-plugin"
     "kleinbem/hf-bench"
     "kleinbem/chrome-open-in-app"
     "kleinbem/jj-toolbox"
     "kleinbem/nix-toolbox"
+    "kleinbem/kleinbem"
+    "kleinbem/actions"
+    "kleinbem/skills"
+    "kleinbem/nix-omarchy"
+    "kleinbem/nix-packages"
+    "kleinbem/nix-presets"
+    "kleinbem/nix-config"
+    "kleinbem/openwrt-builder"
+    "kleinbem/android-config"
+    "kleinbem/mesh-llm-gpu"
+    "kleinbem/aur-packages"
   ];
 
   runScript = pkgs.writeShellScript "fleet-housekeeping-weekly" ''
@@ -94,7 +106,7 @@ let
       1. STRICTLY READ-ONLY: do not commit, push, open PRs, merge, or delete branches. (Pass -R $repo to gh commands since ephemeral jj workspaces have no .git directory.)
       2. Run the deterministic scouts from $ws_dir: code-metrics.py all, upkeep-scout.sh, check-doc-paths.sh AGENTS.md, check-arch-names.py docs/architecture.md (if present), and ui-values.sh (if the repo has a web UI).
       3. Deduplicate against open and closed GitHub issues on $repo (gh issue list -R $repo --label housekeeping --state all).
-      4. File up to 10 bounded, single-PR GitHub issues labeled housekeeping (create the label if missing). State whether each is auto-merge eligible or needs review. NEVER add the automerge label.
+      4. File up to 10 bounded, single-PR GitHub issues labeled housekeeping. State whether each is auto-merge eligible or needs review (respecting the repo's AGENTS.md Protected paths). NEVER add the automerge label.
       5. Never file a public issue for an exploitable security vulnerability or private detail; include security findings only in your summary output."
 
       if ! (cd "$ws_dir" && agy \
@@ -121,7 +133,7 @@ in
       Type = "oneshot";
       WorkingDirectory = workspace;
       ExecStart = "${runScript}";
-      TimeoutStartSec = "330min";
+      TimeoutStartSec = "540min";
       Nice = 15;
       Environment = [
         "PATH=/etc/profiles/per-user/martin/bin:/run/current-system/sw/bin:${config.home.homeDirectory}/.local/bin"
