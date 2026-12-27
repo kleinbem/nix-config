@@ -72,11 +72,14 @@ in
     # ==========================================
 
     networking = {
-      # Use local resolver first, then privacy-focused public fallbacks
-      nameservers = [
+      # Public fallback resolvers. When services.dnsmasq is enabled, NixOS's
+      # dnsmasq module adds 127.0.0.1 at default priority (resolveLocalQueries),
+      # so mkAfter keeps local resolution first without placing 127.0.0.1 on
+      # hosts with no local DNS (core-pi, hass-pi) or feeding loopback into
+      # systemd-resolved.
+      nameservers = lib.mkAfter [
         "1.1.1.1" # Cloudflare
-        "8.8.8.8" # Google (as requested by user)
-        "127.0.0.1" # Local resolver (dnsmasq/resolved)
+        "8.8.8.8" # Google
         "9.9.9.9" # Quad9
       ];
 
