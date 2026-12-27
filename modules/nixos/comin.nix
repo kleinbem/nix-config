@@ -155,6 +155,7 @@ let
       else
         cur=$(comin status --json | jq -r '.build_confirmer.submitted // ""') || exit 1
         [ "$cur" != "$uuid" ] || exit 1
+        rm -f "${stateDir}/$uuid" "${stateDir}/$uuid.alerted"
         echo "comin-assemble: generation $uuid replaced before confirmation; leaving for next run"
       fi
     '';
