@@ -70,13 +70,17 @@ for unit in comin.service netbird.service; do
 done
 
 echo "Checking systemd-nspawn Containers:"
-running_containers=$(systemctl list-units --type=service --state=active --no-legend 'container@*.service' | awk '{print $1}')
-if [ -n "$running_containers" ]; then
-  while IFS= read -r unit; do
-    echo "  - $unit... ✅ Active"
-  done <<<"$running_containers"
+containers=$(systemctl list-units --type=service --all --plain --no-legend 'container@*.service' | awk '{print $1, $3}')
+if [ -n "$containers" ]; then
+  while IFS=' ' read -r unit state; do
+    if [ "$state" = "active" ]; then
+      echo "  - $unit... ✅ Active"
+    else
+      echo "  - $unit... ⚠️  $state"
+    fi
+  done <<<"$containers"
 else
-  echo "  - (none running)"
+  echo "  - (none configured)"
 fi
 
 # 4. Check Tools existence
