@@ -133,6 +133,9 @@ let
       mv -f "$ESP/config.txt.new" "$ESP/config.txt"
       sync
 
+      # Remove any leftover .tmp files from interrupted previous runs.
+      rm -f "$ESP"/k-*.img.tmp "$ESP"/i-*.img.tmp "$ESP"/d-*.dtb.tmp "$ESP"/c-*.txt.tmp "$ESP"/config.txt.new
+
       # Prune generations older than current and previous (skip if re-syncing
       # the same generation so the previous generation is retained).
       if [ "$PREV_GEN" != "$GEN_ID" ]; then
