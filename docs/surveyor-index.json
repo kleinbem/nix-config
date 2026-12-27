@@ -8355,7 +8355,7 @@
     },
     "my.desktop.claude.enable": {
       "type": "bool",
-      "declared": ["nix-presets/nixosModules/claude.nix:54"],
+      "declared": ["nix-presets/nixosModules/claude.nix:56"],
       "modules": ["nix-presets/flake.nix#nixosModules.all"],
       "set_by": {
         "nix-config/hosts/nixos-nvme/default.nix": ["nixos-nvme"]
