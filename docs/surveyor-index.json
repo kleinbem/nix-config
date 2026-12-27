@@ -7455,7 +7455,10 @@
       "type": "nullOr",
       "declared": ["nix-presets/containers/roundcube.nix:40"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.roundcube"],
-      "set_by": {}
+      "set_by": {
+        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
+        "nix-config/hosts/nasbook/default.nix": ["nasbook"]
+      }
     },
     "my.containers.roundcube.memoryLimit": {
       "type": "nullOr",
@@ -7533,7 +7536,7 @@
         "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
         "nix-config/hosts/nasbook/default.nix": ["nasbook"]
       },
-      "true_on": ["nixos-nvme"]
+      "true_on": ["container-factory", "container-factory-aarch64", "nasbook", "nixos-nvme"]
     },
     "my.containers.stalwart.accounts": {
       "type": "attrsOf",
@@ -7578,7 +7581,10 @@
       "type": "nullOr",
       "declared": ["nix-presets/containers/stalwart.nix:87"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.stalwart"],
-      "set_by": {}
+      "set_by": {
+        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
+        "nix-config/hosts/nasbook/default.nix": ["nasbook"]
+      }
     },
     "my.containers.stalwart.adminPasswordFile": {
       "type": "nullOr",
@@ -7724,7 +7730,12 @@
       "type": "nullOr",
       "declared": ["nix-presets/containers/syncthing.nix:38"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.syncthing"],
-      "set_by": {}
+      "set_by": {
+        "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
+        "nix-config/hosts/nasbook/default.nix": ["nasbook"],
+        "nix-config/hosts/nixos-nvme/containers.nix": ["nixos-nvme"],
+        "nix-config/hosts/orin-nano/services.nix": ["orin-nano"]
+      }
     },
     "my.containers.syncthing.hostDataDir": {
       "type": "str",
