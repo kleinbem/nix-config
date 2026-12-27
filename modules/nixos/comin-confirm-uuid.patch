@@ -1,5 +1,5 @@
 diff --git a/cmd/confirmation.go b/cmd/confirmation.go
-index e68dfea..879281a 100644
+index e68dfea..cbd0c78 100644
 --- a/cmd/confirmation.go
 +++ b/cmd/confirmation.go
 @@ -17,12 +17,13 @@ var confirmationCmd = &cobra.Command{
@@ -8,55 +8,68 @@ index e68dfea..879281a 100644
  var confirmationFor string
 +var confirmationUuid string
  
- // acceptConfirmation picks the generation to confirm, prints the status
- // message, and returns the generation UUID and confirmation scope (or an empty
- // scope when no confirmation is required). Without forWhat, a generation waiting
- // for building is accepted for deploying too.
+-// acceptConfirmation picks the generation to confirm, prints the status
+-// message, and returns the generation UUID and confirmation scope (or an empty
+-// scope when no confirmation is required). Without forWhat, a generation waiting
+-// for building is accepted for deploying too.
 -func acceptConfirmation(buildUuid, deployUuid, forWhat string) (uuid, scope string) {
++// acceptConfirmation picks the generation to confirm and returns the generation
++// UUID and confirmation scope (or an empty scope when no confirmation is
++// required). Without forWhat, a generation waiting for building is accepted for
++// deploying too.
 +func acceptConfirmation(buildUuid, deployUuid, forWhat, wantUuid string) (uuid, scope string, err error) {
  	switch forWhat {
  	case "build":
  		uuid, scope = buildUuid, "build"
-@@ -35,16 +36,19 @@ func acceptConfirmation(buildUuid, deployUuid, forWhat string) (uuid, scope stri
+@@ -35,16 +36,13 @@ func acceptConfirmation(buildUuid, deployUuid, forWhat string) (uuid, scope stri
  			uuid, scope = deployUuid, "deploy"
  		}
  	}
+-	switch {
+-	case uuid == "":
+-		fmt.Printf("No confirmation is required\n")
+-		return "", ""
+-	case scope == "all":
+-		fmt.Printf("Generation %s accepted for building and deploying\n", uuid)
+-	default:
+-		fmt.Printf("Generation %s accepted for %sing\n", uuid, scope)
 +	if wantUuid != "" && uuid != wantUuid {
 +		return "", "", fmt.Errorf("generation %s is not waiting for confirmation (waiting: %q)", wantUuid, uuid)
 +	}
- 	switch {
- 	case uuid == "":
- 		fmt.Printf("No confirmation is required\n")
--		return "", ""
++	if uuid == "" {
 +		return "", "", nil
- 	case scope == "all":
- 		fmt.Printf("Generation %s accepted for building and deploying\n", uuid)
- 	default:
- 		fmt.Printf("Generation %s accepted for %sing\n", uuid, scope)
  	}
 -	return uuid, scope
 +	return uuid, scope, nil
  }
  
  var confirmationAcceptCmd = &cobra.Command{
-@@ -66,9 +70,14 @@ var confirmationAcceptCmd = &cobra.Command{
+@@ -66,9 +64,21 @@ var confirmationAcceptCmd = &cobra.Command{
  		if err != nil {
  			logrus.Fatal(err)
  		}
 -		uuid, scope := acceptConfirmation(state.BuildConfirmer.Submitted, state.DeployConfirmer.Submitted, confirmationFor)
+-		if scope != "" {
+-			c.Confirm(uuid, scope) // nolint
 +		uuid, scope, err := acceptConfirmation(state.BuildConfirmer.Submitted, state.DeployConfirmer.Submitted, confirmationFor, confirmationUuid)
 +		if err != nil {
 +			logrus.Fatal(err)
 +		}
- 		if scope != "" {
--			c.Confirm(uuid, scope) // nolint
-+			if err := c.Confirm(uuid, scope); err != nil {
-+				logrus.Fatal(err)
-+			}
++		if scope == "" {
++			fmt.Printf("No confirmation is required\n")
++			return
++		}
++		if err := c.Confirm(uuid, scope); err != nil {
++			logrus.Fatal(err)
++		}
++		if scope == "all" {
++			fmt.Printf("Generation %s accepted for building and deploying\n", uuid)
++		} else {
++			fmt.Printf("Generation %s accepted for %sing\n", uuid, scope)
  		}
  	},
  }
-@@ -119,4 +128,6 @@ func init() {
+@@ -119,4 +129,6 @@ func init() {
  	confirmationAcceptCmd.Flags().StringVar(&confirmationFor, "for", "",
  		"accept only the generation waiting for building or for deploying (build or deploy); "+
  			"without it, a generation waiting for building is accepted for both")
@@ -106,7 +119,7 @@ index 6a792d6..a6c88ab 100644
  			assert.Equal(t, c.scope, scope)
  		})
 diff --git a/internal/manager/confirmer.go b/internal/manager/confirmer.go
-index fb0ad62..37e9635 100644
+index fb0ad62..bde839e 100644
 --- a/internal/manager/confirmer.go
 +++ b/internal/manager/confirmer.go
 @@ -71,6 +71,7 @@ func NewConfirmer(broker *broker.Broker, mode Mode, duration time.Duration, reas

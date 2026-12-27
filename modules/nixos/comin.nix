@@ -372,8 +372,8 @@ in
         services.comin = {
           enable = true;
           # comin's module defaults to pkgs.comin, which only its overlay adds.
-          # tracking: kleinbem/nix-config#1007 — add --uuid to `confirmation accept`
-          # and reject stale UUIDs server-side so helpers cannot confirm a replacement generation.
+          # no-link: not reported upstream yet (no nlewo/comin issue or PR yet for --uuid
+          # confirmation scoping); keeps helpers from confirming a replacement generation.
           package = inputs.comin.packages.${pkgs.stdenv.hostPlatform.system}.comin.overrideAttrs (old: {
             patches = (old.patches or [ ]) ++ [ ./comin-confirm-uuid.patch ];
           });
