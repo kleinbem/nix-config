@@ -15,7 +15,7 @@ permissions: {}
 
 jobs:
   image-bump:
-    uses: kleinbem/actions/.github/workflows/image-bump.yaml@e6fb58d67f88231ccadea2062131172928107064 # v1.12.1
+    uses: kleinbem/actions/.github/workflows/image-bump.yaml@d24fe938b1d979a618351be4173beb8294d8578d # v1.13.0
     with:
       dry-run: ${{ inputs.dry-run || false }}
     secrets:

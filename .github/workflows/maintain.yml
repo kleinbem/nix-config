@@ -50,7 +50,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Nix
-        uses: kleinbem/actions/nix-setup@e6fb58d67f88231ccadea2062131172928107064 # v1.12.1
+        uses: kleinbem/actions/nix-setup@d24fe938b1d979a618351be4173beb8294d8578d # v1.13.0
         with:
           github-token: ${{ steps.app-token.outputs.token }}
 
@@ -324,7 +324,7 @@ jobs:
       # new one instead of a reopen.
       - name: Commit the lock and open or update its PR
         if: github.ref == 'refs/heads/main' && steps.pr-base.outputs.skip != 'true'
-        uses: kleinbem/actions/lock-pr@e6fb58d67f88231ccadea2062131172928107064 # v1.12.1
+        uses: kleinbem/actions/lock-pr@d24fe938b1d979a618351be4173beb8294d8578d # v1.13.0
         with:
           token: ${{ steps.app-token-post.outputs.token }}
           working-directory: nix-config

@@ -13,12 +13,23 @@
 let
   workspace = "${config.home.homeDirectory}/Develop/github.com/kleinbem";
   repos = [
-    "kleinbem/layerstream-plugin"
-    "kleinbem-dev/revue"
+    "kleinbem/web-config"
     "kleinbem/kleinbem-site"
-    "kleinbem-dev/coderabbit-steward"
     "kleinbem-dev/foyer"
     "kleinbem-dev/attic-ui"
+    "kleinbem-dev/meet-cue"
+    "kleinbem-dev/coderabbit-steward"
+    "kleinbem-dev/revue"
+    "kleinbem-dev/cadre"
+    "kleinbem-dev/nix-detour"
+    "kleinbem-dev/nix-surveyor"
+    "kleinbem-dev/nix-gantry"
+    "kleinbem/mesh-dev-plugin"
+    "kleinbem/layerstream-plugin"
+    "kleinbem/hf-bench"
+    "kleinbem/chrome-open-in-app"
+    "kleinbem/jj-toolbox"
+    "kleinbem/nix-toolbox"
   ];
 
   runScript = pkgs.writeShellScript "fleet-housekeeping-weekly" ''
@@ -46,8 +57,8 @@ let
       active_ws_dir=""
     }
     trap cleanup_ws EXIT
-    trap 'exit 130' INT
-    trap 'exit 143' TERM
+    trap 'cleanup_ws; trap - INT; kill -INT $$' INT
+    trap 'cleanup_ws; trap - TERM; kill -TERM $$' TERM
 
     for repo in ${pkgs.lib.escapeShellArgs repos}; do
       name="''${repo#*/}"

@@ -15,12 +15,23 @@ let
   workspace = "${config.home.homeDirectory}/Develop/github.com/kleinbem";
   pickScript = "${config.home.homeDirectory}/.agents/skills/unattended-work/scripts/pick-issue.sh";
   repos = [
-    "kleinbem/layerstream-plugin"
-    "kleinbem-dev/revue"
+    "kleinbem/web-config"
     "kleinbem/kleinbem-site"
-    "kleinbem-dev/coderabbit-steward"
     "kleinbem-dev/foyer"
     "kleinbem-dev/attic-ui"
+    "kleinbem-dev/meet-cue"
+    "kleinbem-dev/coderabbit-steward"
+    "kleinbem-dev/revue"
+    "kleinbem-dev/cadre"
+    "kleinbem-dev/nix-detour"
+    "kleinbem-dev/nix-surveyor"
+    "kleinbem-dev/nix-gantry"
+    "kleinbem/mesh-dev-plugin"
+    "kleinbem/layerstream-plugin"
+    "kleinbem/hf-bench"
+    "kleinbem/chrome-open-in-app"
+    "kleinbem/jj-toolbox"
+    "kleinbem/nix-toolbox"
   ];
 
   runScript = pkgs.writeShellScript "unattended-work-runner" ''
