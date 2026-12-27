@@ -137,6 +137,7 @@ in
           ];
           requires = [ "netbird.service" ];
           wantedBy = [ "multi-user.target" ];
+          environment.NB_DAEMON_ADDR = config.services.netbird.clients.default.environment.NB_DAEMON_ADDR;
 
           serviceConfig = {
             Type = "oneshot";

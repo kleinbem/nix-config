@@ -70,6 +70,13 @@ in
       description = "The LUKS device name to unlock (e.g. 'core_crypt').";
     };
 
+    sourceDevice = lib.mkOption {
+      type = lib.types.str;
+      default = config.boot.initrd.luks.devices.${cfg.luksDevice}.device;
+      defaultText = lib.literalExpression "config.boot.initrd.luks.devices.\${cfg.luksDevice}.device";
+      description = "Underlying block device path for `luksDevice`, used to match systemd ask-password queries.";
+    };
+
     hostIp = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
@@ -182,13 +189,14 @@ in
               exit 0
             fi
 
-            echo "clevis-jwe-unlock: Decrypted passphrase successfully. Waiting for systemd password query for ${cfg.luksDevice}..."
+            echo "clevis-jwe-unlock: Decrypted passphrase successfully. Waiting for systemd password query for ${cfg.luksDevice} (${cfg.sourceDevice})..."
             # Wait for the systemd ask-password query to appear (timeout after 30 seconds)
             for attempt in {1..120}; do
               if [ -e "/dev/mapper/${cfg.luksDevice}" ]; then
                 echo "clevis-jwe-unlock: Device ${cfg.luksDevice} was unlocked by another agent. Exiting."
                 exit 0
               fi
+              target_dev=$(${pkgs.coreutils}/bin/readlink -f "${cfg.sourceDevice}" 2>/dev/null || echo "${cfg.sourceDevice}")
               for question in /run/systemd/ask-password/ask.*; do
                 if [ -f "$question" ]; then
                   socket=""
@@ -201,7 +209,11 @@ in
                   done < "$question"
 
                   if [ -n "$device_id" ] && [ -n "$socket" ] && [ -S "$socket" ]; then
-                    echo "clevis-jwe-unlock: Found password query (Id: $device_id). Sending decrypted passphrase..."
+                    query_dev=$(${pkgs.coreutils}/bin/readlink -f "$device_id" 2>/dev/null || echo "$device_id")
+                    if [ "$device_id" != "${cfg.sourceDevice}" ] && [ "$query_dev" != "$target_dev" ]; then
+                      continue
+                    fi
+                    echo "clevis-jwe-unlock: Found matching password query (Id: $device_id). Sending decrypted passphrase..."
                     if printf '%s' "$PASSPHRASE" | ${pkgs.systemd}/lib/systemd/systemd-reply-password 1 "$socket"; then
                       echo "clevis-jwe-unlock: Successfully unlocked ${cfg.luksDevice} via systemd ask-password."
                       exit 0

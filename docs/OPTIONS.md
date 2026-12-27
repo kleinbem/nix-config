@@ -6,7 +6,7 @@
 
 Use this index to find (1) where an option is declared, (2) which files set it (any value, `enable = false` included) and (3) where it is enabled. Before editing a module, grep this file for the namespace to see the blast radius. Read from the evaluated hosts; `nix-config/docs/surveyor-index.json` has the same per option. An option that only a module no host loads declares is not listed.
 
-**Options indexed:** 1156 in 114 groups  
+**Options indexed:** 1157 in 114 groups  
 **Hosts evaluated:** 9
 
 ---
@@ -146,7 +146,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 ### `my.boot.clevis-initrd`
 
 - **Declared:** `nix-config/modules/nixos/clevis-initrd.nix:66`
-- **Sub-options:** `enable`, `fallbackMessage`, `hostIp`, `luksDevice`, `networkInterface`, `secretFile`
+- **Sub-options:** `enable`, `fallbackMessage`, `hostIp`, `luksDevice`, `networkInterface`, `secretFile`, `sourceDevice`
 - **Configured in:** `host:core-pi`, `host:hass-pi`, `host:mac-mini`, `host:nasbook`, `host:nixos-nvme`, `host:orin-nano`
 - **Enabled on:** core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 
@@ -312,7 +312,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 - **Declared:** `nix-presets/containers/frigate.nix:33`
 - **Sub-options:** `detector`, `enable`, `enableGPU`, `enableHailo`, `environmentFile`, `hostDataDir`, `innerConfig`, `ip`, `jetson`, `jetsonDevices`, `mediaDir`, `memoryLimit`
 - **Configured in:** `host:container-factory`, `host:orin-nano`
-- **Enabled on:** container-factory-aarch64, orin-nano
+- **Enabled on:** orin-nano
 
 ### `my.containers.gatus`
 
@@ -536,7 +536,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 - **Declared:** `nix-presets/containers/syncthing.nix:13`
 - **Sub-options:** `enable`, `hostDataDir`, `ip`, `memoryLimit`, `secretsFile`, `user`, `vaults`
 - **Configured in:** `host:container-factory`, `host:nasbook`, `host:nixos-nvme`, `host:orin-nano`
-- **Enabled on:** container-factory, container-factory-aarch64, nasbook, nixos-nvme, orin-nano
+- **Enabled on:** container-factory, nasbook, nixos-nvme, orin-nano
 
 ### `my.containers.vaultwarden`
 

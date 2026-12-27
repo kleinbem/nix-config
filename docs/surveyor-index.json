@@ -1590,7 +1590,7 @@
     },
     "my.boot.clevis-initrd.fallbackMessage": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:90"],
+      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:97"],
       "modules": ["nix-config/modules/nixos/clevis-initrd.nix"],
       "set_by": {
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"],
@@ -1601,7 +1601,7 @@
     },
     "my.boot.clevis-initrd.hostIp": {
       "type": "nullOr",
-      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:73"],
+      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:80"],
       "modules": ["nix-config/modules/nixos/clevis-initrd.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -1625,13 +1625,13 @@
     },
     "my.boot.clevis-initrd.networkInterface": {
       "type": "str",
-      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:79"],
+      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:86"],
       "modules": ["nix-config/modules/nixos/clevis-initrd.nix"],
       "set_by": {}
     },
     "my.boot.clevis-initrd.secretFile": {
       "type": "path",
-      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:85"],
+      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:92"],
       "modules": ["nix-config/modules/nixos/clevis-initrd.nix"],
       "set_by": {
         "nix-config/hosts/core-pi/default.nix": ["core-pi"],
@@ -1641,6 +1641,12 @@
         "nix-config/hosts/nixos-nvme/hardware-boot.nix": ["nixos-nvme"],
         "nix-config/hosts/orin-nano/services.nix": ["orin-nano"]
       }
+    },
+    "my.boot.clevis-initrd.sourceDevice": {
+      "type": "str",
+      "declared": ["nix-config/modules/nixos/clevis-initrd.nix:73"],
+      "modules": ["nix-config/modules/nixos/clevis-initrd.nix"],
+      "set_by": {}
     },
     "my.boot.initrd-fan.enable": {
       "type": "bool",
@@ -4153,7 +4159,7 @@
         "nix-config/hosts/container-factory/default.nix": ["container-factory", "container-factory-aarch64"],
         "nix-config/hosts/orin-nano/services.nix": ["orin-nano"]
       },
-      "true_on": ["container-factory-aarch64", "orin-nano"]
+      "true_on": ["orin-nano"]
     },
     "my.containers.frigate.enableGPU": {
       "type": "bool",
@@ -7742,7 +7748,7 @@
         "nix-config/hosts/nixos-nvme/containers.nix": ["nixos-nvme"],
         "nix-config/hosts/orin-nano/services.nix": ["orin-nano"]
       },
-      "true_on": ["container-factory", "container-factory-aarch64", "nasbook", "nixos-nvme", "orin-nano"]
+      "true_on": ["container-factory", "nasbook", "nixos-nvme", "orin-nano"]
     },
     "my.containers.syncthing.hostDataDir": {
       "type": "str",
