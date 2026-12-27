@@ -8,22 +8,6 @@
 
 let
   cfg = config.my.desktop;
-
-  # mat2's test_all_parametred has an ffmpeg-version-dependent assertion that
-  # flakes; skip just that test.
-  metadata-cleaner-fixed = pkgs.metadata-cleaner.overrideAttrs (old: {
-    # `dependencies` becomes propagatedBuildInputs before mkDerivation, so
-    # that's the attribute to patch.
-    propagatedBuildInputs = map (
-      dep:
-      if (dep.pname or null) == "mat2" then
-        dep.overridePythonAttrs (o: {
-          disabledTests = (o.disabledTests or [ ]) ++ [ "test_all_parametred" ];
-        })
-      else
-        dep
-    ) old.propagatedBuildInputs;
-  });
 in
 {
   options.my.desktop = {
@@ -215,7 +199,7 @@ in
 
         # Utilities (homelab / privacy / imaging)
         impression # GUI USB/SD image writer (Orin/OpenWrt installer flashing)
-        metadata-cleaner-fixed # Strip EXIF/metadata before sharing (privacy)
+        metadata-cleaner # Strip EXIF/metadata before sharing (privacy)
         switcheroo # Batch image format/resize converter (GTK4)
         dialect # Translation front-end (self-hostable backend)
         eyedropper # Color picker / palette builder

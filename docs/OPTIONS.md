@@ -588,14 +588,14 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.desktop.cosmic`
 
-- **Declared:** `nix-config/modules/nixos/desktop.nix:44`
+- **Declared:** `nix-config/modules/nixos/desktop.nix:28`
 - **Sub-options:** `enable`
 - **Configured in:** `host:nixos-nvme`
 - **Enabled on:** nixos-nvme
 
 ### `my.desktop.gnome`
 
-- **Declared:** `nix-config/modules/nixos/desktop.nix:30`
+- **Declared:** `nix-config/modules/nixos/desktop.nix:14`
 - **Sub-options:** `enable`
 - **Configured in:** `host:mac-mini`, `host:nixos-nvme`
 - **Enabled on:** mac-mini, nixos-nvme
@@ -609,7 +609,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.desktop.omarchy`
 
-- **Declared:** `nix-config/modules/nixos/desktop.nix:32`
+- **Declared:** `nix-config/modules/nixos/desktop.nix:16`
 - **Sub-options:** `enable`, `lockBar`, `screens`
 - **Configured in:** `host:nixos-nvme`
 - **Enabled on:** nixos-nvme
@@ -623,7 +623,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.desktop.sway`
 
-- **Declared:** `nix-config/modules/nixos/desktop.nix:45`
+- **Declared:** `nix-config/modules/nixos/desktop.nix:29`
 - **Sub-options:** `enable`
 - **Configured in:** `host:nixos-nvme`
 - **Enabled on:** nixos-nvme

@@ -8350,7 +8350,7 @@
     },
     "my.desktop.cosmic.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/desktop.nix:44"],
+      "declared": ["nix-config/modules/nixos/desktop.nix:28"],
       "modules": ["nix-config/modules/nixos/desktop.nix"],
       "set_by": {
         "nix-config/hosts/nixos-nvme/default.nix": ["nixos-nvme"]
@@ -8359,7 +8359,7 @@
     },
     "my.desktop.gnome.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/desktop.nix:30"],
+      "declared": ["nix-config/modules/nixos/desktop.nix:14"],
       "modules": ["nix-config/modules/nixos/desktop.nix"],
       "set_by": {
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"],
@@ -8390,7 +8390,7 @@
     },
     "my.desktop.omarchy.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/desktop.nix:32"],
+      "declared": ["nix-config/modules/nixos/desktop.nix:16"],
       "modules": ["nix-config/modules/nixos/desktop.nix"],
       "set_by": {
         "nix-config/hosts/nixos-nvme/default.nix": ["nixos-nvme"]
@@ -8399,14 +8399,14 @@
     },
     "my.desktop.omarchy.lockBar": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/desktop.nix:38"],
+      "declared": ["nix-config/modules/nixos/desktop.nix:22"],
       "modules": ["nix-config/modules/nixos/desktop.nix"],
       "set_by": {},
       "true_on": ["mac-mini", "nixos-nvme"]
     },
     "my.desktop.omarchy.screens": {
       "type": "listOf",
-      "declared": ["nix-config/modules/nixos/desktop.nix:33"],
+      "declared": ["nix-config/modules/nixos/desktop.nix:17"],
       "modules": ["nix-config/modules/nixos/desktop.nix"],
       "set_by": {
         "nix-config/hosts/nixos-nvme/default.nix": ["nixos-nvme"]
@@ -8454,7 +8454,7 @@
     },
     "my.desktop.sway.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/nixos/desktop.nix:45"],
+      "declared": ["nix-config/modules/nixos/desktop.nix:29"],
       "modules": ["nix-config/modules/nixos/desktop.nix"],
       "set_by": {
         "nix-config/hosts/nixos-nvme/default.nix": ["nixos-nvme"]
