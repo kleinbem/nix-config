@@ -42,14 +42,11 @@ let
     envTemplate = "openwebui.env";
   };
 
-  # The personas/<name>.yaml key holding each tool's API key. Keep in sync
-  # with persona-runtime.nix's toolSpecs. A new persona also needs its
-  # personas/<name>.yaml and an invocablePersonaNames entry in default.nix.
-  toolApiKeyField = {
-    gemini-cli = "gemini_api_key";
-    claude-code = "anthropic_api_key";
-  };
-  invocablePersonas = lib.filterAttrs (_: p: toolApiKeyField ? ${p.tool}) (import ../../personas.nix);
+  # Persona tool-key mapping and invocable persona list shared with default.nix.
+  inherit (import ../../lib/invocable-personas.nix { inherit lib; })
+    toolApiKeyField
+    invocablePersonas
+    ;
   hermesDiscord = config.my.containers.hermes.enable && config.my.containers.hermes.discord.enable;
 
   personaSopsFile = name: secretFile "personas/${name}.yaml";

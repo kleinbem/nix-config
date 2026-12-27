@@ -1,7 +1,11 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  myInventory,
+  ...
+}:
 let
   inherit (lib) mkOption types;
-  myInventory = import ../../inventory.nix;
 in
 {
   options.my = {

@@ -132,7 +132,7 @@ in
 
     herdr-remote-client = {
       enable = true;
-      serverIp = "10.0.0.5"; # nixos-nvme physical LAN IP (inventory.nix)
+      serverIp = myInventory.hosts.nixos-nvme.physicalIp;
     };
 
     services.tang.enable = true;
