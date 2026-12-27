@@ -66,10 +66,14 @@ note_tag() {
 }
 
 remote_docs_json=$(curl -fsS "${auth[@]}" "${BASE_URL}/api/v1/documents" 2>/dev/null || echo '{}')
-declare -A remote_by_tag
+declare -A remote_by_hash
 while IFS=$'\t' read -r doc_title doc_loc; do
   [ -n "$doc_title" ] && [ -n "$doc_loc" ] || continue
-  remote_by_tag["$doc_title"]+="${doc_loc}"$'\n'
+  # Key by the 12-hex prefix (strictly [0-9a-f]) so filenames with brackets or
+  # special characters never break bash associative array subscripts.
+  if [[ $doc_title =~ ^([0-9a-f]{12})- ]]; then
+    remote_by_hash["${BASH_REMATCH[1]}"]+="${doc_loc}"$'\n'
+  fi
 done < <(
   jq -r --arg folder "$FOLDER" '
     (.localFiles.items // [])[]
@@ -110,13 +114,14 @@ while IFS= read -r -d '' f; do
   prev_sha=$(jq -r --arg k "$rel" '.[$k].sha256 // empty' <<<"$state")
   prev_loc=$(jq -r --arg k "$rel" '.[$k].location // empty' <<<"$state")
   tag=$(note_tag "$rel")
+  tag_hash="${tag%%-*}"
 
   [ -n "$prev_sha" ] && [ "$prev_sha" = "$sha" ] && continue
 
   # Reconcile any untracked remote copies for this note left by an interrupted
   # upload (server accepted the note before save_state ran).
   reconcile_failed=0
-  if [ -n "${remote_by_tag[$tag]:-}" ]; then
+  if [ -n "${remote_by_hash[$tag_hash]:-}" ]; then
     while IFS= read -r orphan_loc; do
       [ -n "$orphan_loc" ] || continue
       [ "$orphan_loc" = "$prev_loc" ] && continue
@@ -124,7 +129,7 @@ while IFS= read -r -d '' f; do
         echo "anythingllm-vault-sync: removing orphaned copy $orphan_loc failed for $rel" >&2
         reconcile_failed=1
       fi
-    done <<<"${remote_by_tag[$tag]}"
+    done <<<"${remote_by_hash[$tag_hash]}"
   fi
   [ "$reconcile_failed" -eq 0 ] || continue
 

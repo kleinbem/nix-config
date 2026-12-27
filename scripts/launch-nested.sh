@@ -42,8 +42,12 @@ echo "🚀 Preparing nested session for $TARGET_USER..."
 XHOST_ENTRY="SI:localuser:$TARGET_USER"
 if [ "$(id -u)" -eq 0 ]; then
   STATE_DIR="/run/launch-nested"
+elif [ -n "${XDG_RUNTIME_DIR:-}" ]; then
+  # Use a subdirectory so `install -d -m 0700` never modifies $XDG_RUNTIME_DIR's
+  # permissions or POSIX ACL mask while another session holds a traverse ACL.
+  STATE_DIR="${XDG_RUNTIME_DIR}/launch-nested"
 else
-  STATE_DIR="${XDG_RUNTIME_DIR:-$HOME/.local/state/launch-nested}"
+  STATE_DIR="$HOME/.local/state/launch-nested"
 fi
 install -d -m 0700 "$STATE_DIR"
 

@@ -93,18 +93,22 @@ let
 
       if [ ! -f "$ESP/$K_FILE" ]; then
         cp "$ESP/$KERNEL_PATH" "$ESP/$K_FILE.tmp"
+        sync
         mv -f "$ESP/$K_FILE.tmp" "$ESP/$K_FILE"
       fi
       if [ ! -f "$ESP/$I_FILE" ]; then
         cp "$ESP/$INITRD_PATH" "$ESP/$I_FILE.tmp"
+        sync
         mv -f "$ESP/$I_FILE.tmp" "$ESP/$I_FILE"
       fi
       if [ ! -f "$ESP/$D_FILE" ]; then
         cp "$ESP/$FDT_PATH" "$ESP/$D_FILE.tmp"
+        sync
         mv -f "$ESP/$D_FILE.tmp" "$ESP/$D_FILE"
       fi
       if [ ! -f "$ESP/$C_FILE" ]; then
         printf '%s\n' "$APPEND_TEXT" > "$ESP/$C_FILE.tmp"
+        sync
         mv -f "$ESP/$C_FILE.tmp" "$ESP/$C_FILE"
       fi
 

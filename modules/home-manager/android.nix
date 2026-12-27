@@ -141,7 +141,7 @@ let
           exit 1
         fi
         if [ "$apkeep_rc" -eq 0 ]; then
-          apk_file=$(find "$dl_dir" -maxdepth 1 -type f -name "''${target}*.apk" | head -n 1)
+          apk_file=$(find "$dl_dir" -maxdepth 1 -type f -name "''${target}*.apk" -print -quit)
           if [ -n "$apk_file" ]; then
             if ! grep -qF "downloaded successfully!" <<<"$apkeep_out"; then
               echo "ERROR: F-Droid download for $target did not confirm checksum verification; refusing to install." >&2
@@ -164,7 +164,7 @@ let
             exit 1
           fi
           if [ "$apkeep_rc" -eq 0 ]; then
-            apk_file=$(find "$dl_dir" -maxdepth 1 -type f -name "''${target}*.apk" | head -n 1)
+            apk_file=$(find "$dl_dir" -maxdepth 1 -type f -name "''${target}*.apk" -print -quit)
             if [ -n "$apk_file" ]; then
               echo "Downloaded from APKPure."
             fi
@@ -455,7 +455,7 @@ let
           exit 1
         fi
         if [ "$apkeep_rc" -eq 0 ]; then
-          apk_file=$(find "$dl_dir" -maxdepth 1 -type f -name "''${target}*.apk" | head -n 1)
+          apk_file=$(find "$dl_dir" -maxdepth 1 -type f -name "''${target}*.apk" -print -quit)
           if [ -n "$apk_file" ]; then
             if ! grep -qF "downloaded successfully!" <<<"$apkeep_out"; then
               echo "ERROR: F-Droid download for $target did not confirm checksum verification; refusing to install." >&2
@@ -478,7 +478,7 @@ let
             exit 1
           fi
           if [ "$apkeep_rc" -eq 0 ]; then
-            apk_file=$(find "$dl_dir" -maxdepth 1 -type f -name "''${target}*.apk" | head -n 1)
+            apk_file=$(find "$dl_dir" -maxdepth 1 -type f -name "''${target}*.apk" -print -quit)
             if [ -n "$apk_file" ]; then
               echo "Downloaded from APKPure."
             fi

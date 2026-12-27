@@ -105,11 +105,14 @@ scan_host() {
     cp -L "$manifest" "$stage_dir/$rel" 2>/dev/null || continue
     manifest_count=$((manifest_count + 1))
   done < <(
-    find "${store_paths[@]}" -maxdepth 7 -type f \( \
-      -name 'METADATA' -o -name 'PKG-INFO' -o \
-      -name 'package.json' -o -name 'package-lock.json' -o \
-      -name 'Cargo.lock' -o -name 'go.mod' \
-      \) -print0 2>/dev/null || true
+    printf '%s\0' "${store_paths[@]}" |
+      xargs -0 -r -n 200 sh -c '
+        find "$@" -maxdepth 7 -type f \( \
+          -name "METADATA" -o -name "PKG-INFO" -o \
+          -name "package.json" -o -name "package-lock.json" -o \
+          -name "Cargo.lock" -o -name "go.mod" \
+        \) -print0 2>/dev/null || true
+      ' _
   )
 
   if [ "$manifest_count" -eq 0 ]; then
