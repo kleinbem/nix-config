@@ -161,6 +161,7 @@ in
         enable = true;
         ip = "${myInventory.network.nodes.syncthing.ip}/24";
         hostDataDir = "/var/lib/images/syncthing";
+        guiPasswordFile = lib.mkIf config.my.containers.syncthing.enable config.sops.secrets.syncthing_gui_password.path;
       };
 
       qbittorrent = {
@@ -187,6 +188,7 @@ in
         domain = "kleinbem.dev";
         memoryLimit = "1G";
         adminPasswordFile = lib.mkIf config.my.containers.stalwart.enable config.sops.secrets.stalwart_admin_password_hash.path;
+        acmeCloudflareTokenFile = lib.mkIf config.my.containers.stalwart.enable config.sops.secrets.stalwart_cloudflare_dns_token.path;
         # Each login's sha-512 hash and address are `stalwart_mailbox_<login>_hash`
         # and `_email` in kleinbem-secrets/nix/per-container/stalwart.yaml.
         accounts = lib.mkIf config.my.containers.stalwart.enable (
@@ -201,11 +203,10 @@ in
         ip = "${myInventory.network.nodes.roundcube.ip}/24";
         hostDataDir = "/var/lib/images/roundcube";
         inherit (myInventory.network.nodes.roundcube) domain;
-        mailHost = myInventory.network.nodes.stalwart.ip;
+        mailHost = "mail.kleinbem.dev";
+        mailHostIp = myInventory.network.nodes.stalwart.ip;
         mailDomain = "kleinbem.dev";
-        # Stalwart's certificate is self-signed.
-        # tracking: kleinbem/nix-config#1154
-        verifyMailCert = false;
+        verifyMailCert = true;
       };
 
       forgejo = {

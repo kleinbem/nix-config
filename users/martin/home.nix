@@ -47,7 +47,7 @@ in
       # (mac-mini's own copy is root's, for the server).
       hindsight = {
         enable = (osConfig.sops.secrets.hindsight_api_key.owner or null) == "martin";
-        url = "http://${myInventory.network.nodes.hindsight.ip}:${toString myInventory.network.nodes.hindsight.port}";
+        url = "https://${myInventory.network.nodes.hindsight.domain}";
       };
     };
 

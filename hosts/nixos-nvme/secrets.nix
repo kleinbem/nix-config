@@ -181,9 +181,9 @@ in
         owner = "martin";
       }; # User backup
       restic_system_password = { }; # Root backup
-
-      # Syncthing
-      # syncthing_gui_password = { };
+    }
+    // lib.optionalAttrs config.my.containers.syncthing.enable {
+      syncthing_gui_password.sopsFile = secretFile "nix/per-container/syncthing.yaml";
     }
     # Secrets below are gated on their feature: activation fails if a declared
     # key is missing from sops. To enable one, add the key first (e.g.
@@ -283,9 +283,6 @@ in
             TYPESENSE_API_KEY=${config.sops.placeholder.buzz_typesense_api_key}
           '';
         };
-        # "syncthing.env".content = ''
-        #   SYNCTHING_GUI_PASSWORD=${config.sops.placeholder.syncthing_gui_password}
-        # '';
       }
       // lib.optionalAttrs config.my.containers.open-webui.enable {
         "openwebui.env".content = ''
