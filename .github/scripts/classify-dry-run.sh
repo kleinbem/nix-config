@@ -7,7 +7,7 @@
 set -euo pipefail
 
 out=$(cat)
-scripts/heavy-drvs.sh <<<"$out"
+classified=$(scripts/heavy-drvs.sh <<<"$out")
 
 mapfile -t unknown < <(awk '/know how to build these paths/ {f = 1; next}
   f && /^  \/nix\/store\// {print $1; next} {f = 0}' <<<"$out")
@@ -17,6 +17,7 @@ if [ "${#unknown[@]}" -eq 0 ]; then
     echo "::error::$1: the dry-run names unbuildable paths, but none could be parsed" >&2
     exit 1
   fi
+  [ -z "$classified" ] || echo "$classified"
   exit 0
 fi
 
@@ -48,7 +49,9 @@ for p in "${unknown[@]}"; do
   echo "::warning::$1: $p is referenced from the cache but missing there; its producer is $found" >&2
   producers+=("$found")
 done
-{
+classified+=$'\n'$({
   echo "these derivations will be built:"
   printf '  %s\n' "${producers[@]}"
-} | scripts/heavy-drvs.sh
+} | scripts/heavy-drvs.sh)
+# Two outputs can share a drv, and the dry-run may already list it.
+awk 'NF && !seen[$0]++' <<<"$classified"

@@ -170,6 +170,9 @@ jobs:
           # nixos-nvme is left out: build-nvme.yaml builds it.
           # No $NIX_OVERRIDES: this must be the exact closure the device evaluates.
           HOSTS=(hass-pi core-pi orin-nano mac-mini nasbook)
+          # From this workflow's own revision: an older candidate lacks the script.
+          classify="$RUNNER_TEMP/classify-dry-run.sh"
+          git show "$GITHUB_WORKFLOW_SHA:.github/scripts/classify-dry-run.sh" >"$classify"
           fail=0
           for h in "${HOSTS[@]}"; do
             echo "::group::dry-run $h"
@@ -192,7 +195,7 @@ jobs:
             # appear under "don't know how to build"; classify-dry-run.sh
             # resolves their producer.
             if grep -qxF "$h" .github/local-assembly-hosts; then
-              if ! classified=$(.github/scripts/classify-dry-run.sh "$target" <<<"$out"); then
+              if ! classified=$(bash "$classify" "$target" <<<"$out"); then
                 echo "::error::$h: could not classify the dry-run. Blocking promotion."
                 fail=1
                 echo "::endgroup::"
