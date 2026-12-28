@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # scripts/heavy-drvs.sh for CI: also covers "don't know how to build". The
 # dry-run says that (and still exits 0) when a cached path references one that
-# Attic's per-path retention evicted. Such a path is classified by the drv that
-# produces it in this closure; one without a drv here is an error.
+# no configured cache has (Attic evicted it, or skipped it as signed upstream).
+# Such a path is classified by the drv that produces it in this closure; one
+# without a drv here is an error.
 # Usage: classify-dry-run.sh <installable> [nix eval args...] < dry-run output
 set -euo pipefail
 
