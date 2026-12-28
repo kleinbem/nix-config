@@ -263,6 +263,11 @@ jobs:
         run: |
           set -euo pipefail
           echo '{}' > /tmp/systems.json
+          # The caches the devices use, from the same list.
+          urls=$(nix eval --json --file modules/nixos/keys.nix upstreamSubstituters |
+            jq -r '.[]')
+          subs=(--substituter https://cache.kleinbem.dev/system)
+          for u in $urls; do subs+=(--substituter "$u"); done
           for entry in "x86_64-linux:container-factory" "aarch64-linux:container-factory-aarch64"; do
             sys="${entry%%:*}"; factory="${entry##*:}"
             echo "::group::manifest $sys ($factory)"
@@ -272,8 +277,7 @@ jobs:
             # shellcheck disable=SC2086 # NIX_OVERRIDES is a list of flags
             nix run --inputs-from . nix-gantry#publish-manifest -- \
               --flake-ref . --config "$factory" --system "$sys" --no-build \
-              --substituter https://cache.nixos.org \
-              --substituter https://cache.kleinbem.dev/system \
+              "${subs[@]}" \
               -- $NIX_OVERRIDES > "/tmp/fragment-$sys.json"
             jq -s 'add' /tmp/systems.json "/tmp/fragment-$sys.json" > /tmp/systems.tmp && mv /tmp/systems.tmp /tmp/systems.json
             echo "::endgroup::"
