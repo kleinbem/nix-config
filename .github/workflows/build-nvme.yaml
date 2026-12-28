@@ -7,7 +7,8 @@ name: "Build nixos-nvme toplevel (best-effort)"
 # units, the toplevel) reference the whole ~57 GiB closure but take seconds,
 # and the host, which has that closure, builds them itself
 # (scripts/heavy-drvs.sh, my.deploy.comin.localAssembly).
-# No pull_request trigger: without a cache push the build would be wasted.
+# build-all.yaml calls this on PRs that move nixpkgs, where a failure blocks the
+# merge. Those builds are pushed too: main then finds them cached.
 
 on:
   push:
@@ -17,6 +18,22 @@ on:
       - '**.md'
       - 'docs/**'
       - 'LICENSE'
+  workflow_call:
+    secrets:
+      NETBIRD_SETUP_KEY_EPHEMERAL:
+        required: true
+      ATTIC_PULL_TOKEN:
+        required: true
+      ATTIC_PUSH_TOKEN:
+        required: true
+      APP_ID:
+        required: true
+      APP_PRIVATE_KEY:
+        required: true
+      NTFY_ALERT_TOPIC:
+        required: false
+      NTFY_CI_TOKEN:
+        required: false
   workflow_dispatch:
   schedule:
     - cron: '0 4 * * 1'
@@ -24,7 +41,9 @@ on:
 # A newer push queues behind a running build (GitHub keeps the newest pending
 # run); what a run built is in Attic either way.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # Not github.workflow: in a called run that is the caller, whose own group
+  # this would then wait for.
+  group: build-nvme-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -32,6 +51,8 @@ permissions:
 
 env:
   ATTR: ".#nixosConfigurations.nixos-nvme.config.system.build.toplevel"
+  # On a PR github.sha is the test merge, where nobody sees a status.
+  STATUS_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 
 jobs:
   plan:
@@ -60,7 +81,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          gh api "repos/${{ github.repository }}/statuses/${{ github.sha }}" \
+          gh api "repos/${{ github.repository }}/statuses/$STATUS_SHA" \
             -f state="pending" \
             -f context="CI/nixos-nvme" \
             -f description="Workstation package build is pending" \
@@ -240,7 +261,7 @@ jobs:
             failure) state="failure"; desc="Workstation package build failed${CAUSE:+: $CAUSE}" ;;
             *) state="error"; desc="Workstation package build was cancelled" ;;
           esac
-          gh api "repos/${{ github.repository }}/statuses/${{ github.sha }}" \
+          gh api "repos/${{ github.repository }}/statuses/$STATUS_SHA" \
             -f state="$state" \
             -f context="CI/nixos-nvme" \
             -f description="${desc:0:140}" \
