@@ -170,9 +170,11 @@ jobs:
           # nixos-nvme is left out: build-nvme.yaml builds it.
           # No $NIX_OVERRIDES: this must be the exact closure the device evaluates.
           HOSTS=(hass-pi core-pi orin-nano mac-mini nasbook)
+          # From this workflow's own revision: an older candidate lacks the script.
+          classify="$RUNNER_TEMP/classify-dry-run.sh"
+          git show "$GITHUB_WORKFLOW_SHA:.github/scripts/classify-dry-run.sh" >"$classify"
           fail=0
           for h in "${HOSTS[@]}"; do
-            host_fail=0
             echo "::group::dry-run $h"
             target=".#nixosConfigurations.$h.config.system.build.toplevel"
             # Same flags as a device. always-allow-substitutes matters: nixpkgs
@@ -190,55 +192,20 @@ jobs:
             # Hosts in .github/local-assembly-hosts build their assembly steps
             # (etc, units, toplevel) themselves: only a missing package blocks.
             # On an x86_64 runner, uncached aarch64/preferLocalBuild paths
-            # appear under "don't know how to build"; resolve their producer
-            # drv in the closure and apply the same heavy-drvs split.
+            # appear under "don't know how to build"; classify-dry-run.sh
+            # resolves their producer.
             if grep -qxF "$h" .github/local-assembly-hosts; then
-              if ! classified=$(scripts/heavy-drvs.sh <<<"$out"); then
+              if ! classified=$(bash "$classify" "$target" <<<"$out"); then
                 echo "::error::$h: could not classify the dry-run. Blocking promotion."
                 fail=1
                 echo "::endgroup::"
                 continue
               fi
-              mapfile -t unknown < <(awk '/know how to build these paths/ {f = 1; next}
-                f && /^  \/nix\/store\// {print $1; next} {f = 0}' <<<"$out")
-              if [ "${#unknown[@]}" -eq 0 ] && grep -qiE 'do.?n.?t know how to build' <<<"$out"; then
-                echo "::error::$h: dry-run names unbuildable paths, but none could be parsed. Blocking promotion."
-                fail=1
-                host_fail=1
-              elif [ "${#unknown[@]}" -gt 0 ]; then
-                drv=$(nix path-info --derivation "$target")
-                mapfile -t drvs < <(nix-store --query --requisites "$drv" | grep '\.drv$' || true)
-                for p in "${unknown[@]}"; do
-                  name=${p#/nix/store/*-}
-                  found=
-                  for d in "${drvs[@]}"; do
-                    dname=${d#/nix/store/*-}
-                    dname=${dname%.drv}
-                    [ "$name" = "$dname" ] || [ "${name#"$dname"-}" != "$name" ] || continue
-                    outs=$(nix-store --query --outputs "$d")
-                    if grep -qxF "$p" <<<"$outs"; then
-                      found=$d
-                      break
-                    fi
-                  done
-                  if [ -z "$found" ]; then
-                    echo "::error::$h: $p is neither cached nor buildable from this closure. Blocking promotion."
-                    fail=1
-                    host_fail=1
-                  elif ! kind=$(scripts/heavy-drvs.sh <<<"$(printf 'these derivations will be built:\n  %s\n' "$found")"); then
-                    echo "::error::$h: could not classify $found. Blocking promotion."
-                    fail=1
-                    host_fail=1
-                  else
-                    classified+=$'\n'"$kind"
-                  fi
-                done
-              fi
               if grep -q '^heavy ' <<<"$classified"; then
                 grep '^heavy ' <<<"$classified"
                 echo "::error::$h: packages are NOT cached — the device would wait for them. Blocking promotion."
                 fail=1
-              elif [ "$host_fail" -eq 0 ]; then
+              else
                 echo "✅ $h: all packages cached; $(grep -c '^small ' <<<"$classified" || true) assembly steps left to the host."
               fi
             elif grep -qiE 'will be built|do.?n.?t know how to build' <<<"$out"; then
