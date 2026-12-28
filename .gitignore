@@ -28,6 +28,8 @@ _
 *~
 .DS_Store
 .envrc
+.env
+.env.*
 
 # Preserve VSCode settings
 !.vscode/
