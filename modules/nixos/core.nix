@@ -57,14 +57,7 @@ in
       auto-allocate-uids = true;
       extra-system-features = [ "uid-range" ];
       auto-optimise-store = true;
-      substituters = [
-        "https://cache.nixos.org"
-        "https://nix-community.cachix.org"
-        "https://devenv.cachix.org"
-        "https://anduril.cachix.org"
-        "https://cache.nixos-cuda.org"
-        "https://cache.kleinbem.dev/system"
-      ];
+      substituters = keys.upstreamSubstituters ++ [ "https://cache.kleinbem.dev/system" ];
       trusted-public-keys = keys.upstreamCaches ++ [
         "system:dCe+aNk1+Dwf3IG6OVBKcf5h0oL0hkRVqYiLN7iOJhU="
         keys.binaryCache.kleinbem-fleet-build
