@@ -30,6 +30,7 @@ jobs:
       contents: read
     outputs:
       code: ${{ steps.diff.outputs.code }}
+      nixpkgs: ${{ steps.diff.outputs.nixpkgs }}
     steps:
       - name: Checkout repository
         if: github.event_name == 'pull_request'
@@ -47,12 +48,18 @@ jobs:
           set -euo pipefail
           if [ "$EVENT" != pull_request ]; then
             echo "code=true" >> "$GITHUB_OUTPUT"
+            echo "nixpkgs=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           files=$(git diff --name-only "$BASE...$HEAD")
           code=$(grep -vE '\.md$|^docs/|^LICENSE$' <<<"$files" || true)
           echo "code=$([ -n "$code" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "Changed outside docs: ${code:-none}"
+          rev() { git show "$1:flake.lock" | jq -er '.nodes[.nodes.root.inputs.nixpkgs].locked.rev'; }
+          old=$(rev "$(git merge-base "$BASE" "$HEAD")")
+          new=$(rev "$HEAD")
+          echo "nixpkgs=$([ "$old" != "$new" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "nixpkgs: $old -> $new"
 
   # Each sibling's main, resolved once: both matrix jobs and promote (via the
   # artifact) evaluate the same revs, so a sibling merge mid-run can't change
@@ -674,12 +681,33 @@ jobs:
           nix run github:Mic92/nix-fast-build -- "${COMMON[@]}" \
             --flake ".#nixosConfigurations.$TARGET.config.system.build.toplevel" $NIX_OVERRIDES
 
+  # A new nixpkgs can break desktop packages no other host has. Only then: the
+  # build takes hours. Fork PRs get no secrets, so they skip it.
+  build-nvme:
+    name: nixos-nvme
+    needs: changes
+    if: >-
+      github.event_name == 'pull_request' && needs.changes.outputs.nixpkgs == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      statuses: write
+    uses: ./.github/workflows/build-nvme.yaml
+    secrets:
+      NETBIRD_SETUP_KEY_EPHEMERAL: ${{ secrets.NETBIRD_SETUP_KEY_EPHEMERAL }}
+      ATTIC_PULL_TOKEN: ${{ secrets.ATTIC_PULL_TOKEN }}
+      ATTIC_PUSH_TOKEN: ${{ secrets.ATTIC_PUSH_TOKEN }}
+      APP_ID: ${{ secrets.APP_ID }}
+      APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+      NTFY_ALERT_TOPIC: ${{ secrets.NTFY_ALERT_TOPIC }}
+      NTFY_CI_TOKEN: ${{ secrets.NTFY_CI_TOKEN }}
+
   # The required check: green when builds passed or a docs-only PR skipped them.
   # A skipped matrix job doesn't report its expanded names, so matrix jobs
   # themselves can't be required.
   build:
     name: Build
-    needs: [changes, siblings, build-all, build-pr]
+    needs: [changes, siblings, build-all, build-pr, build-nvme]
     if: always()
     runs-on: ubuntu-latest
     permissions: {}
@@ -690,8 +718,10 @@ jobs:
           SIBLINGS: ${{ needs.siblings.result }}
           BUILD: ${{ needs.build-all.result }}
           BUILD_PR: ${{ needs.build-pr.result }}
+          BUILD_NVME: ${{ needs.build-nvme.result }}
         run: |
-          echo "changes=$CHANGES siblings=$SIBLINGS build-all=$BUILD build-pr=$BUILD_PR"
+          echo "changes=$CHANGES siblings=$SIBLINGS build-all=$BUILD build-pr=$BUILD_PR build-nvme=$BUILD_NVME"
           [ "$CHANGES" = success ] && [ "$SIBLINGS" = success ] &&
             { [ "$BUILD" = success ] || [ "$BUILD" = skipped ]; } &&
-            { [ "$BUILD_PR" = success ] || [ "$BUILD_PR" = skipped ]; }
+            { [ "$BUILD_PR" = success ] || [ "$BUILD_PR" = skipped ]; } &&
+            { [ "$BUILD_NVME" = success ] || [ "$BUILD_NVME" = skipped ]; }
