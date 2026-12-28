@@ -70,3 +70,17 @@ runs:
         # nix-config's own copy stays authoritative for this repo; the
         # action ships the same root for repos that have none.
         ca-cert: pki/caddy-root.crt
+
+    - name: Add the fleet's public caches
+      shell: bash
+      run: |
+        # Attic skips paths these caches sign, so without them a closure from
+        # Attic can miss a path. In the user nix.conf, after `attic use`: its
+        # `substituters =` line there overrides anything set in extra-conf.
+        set -euo pipefail
+        conf="${XDG_CONFIG_HOME:-$HOME/.config}/nix/nix.conf"
+        mkdir -p "$(dirname "$conf")"
+        list() { nix eval --raw --file modules/nixos/keys.nix "$1" --apply 'builtins.concatStringsSep " "'; }
+        urls=$(list upstreamSubstituters)
+        keys=$(list upstreamCaches)
+        printf '\nextra-substituters = %s\nextra-trusted-public-keys = %s\n' "$urls" "$keys" >> "$conf"

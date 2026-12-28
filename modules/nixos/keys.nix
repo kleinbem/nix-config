@@ -106,13 +106,23 @@ rec {
   # Public caches the fleet substitutes from. core.nix trusts them, and
   # Attic skips paths signed by any of them (the atticd upstream filter on
   # core-pi and push-cache's local filter), so it holds only what no
-  # public cache has. Add a new public cache here, not in core.nix.
+  # public cache has. Add a new public cache here and to
+  # upstreamSubstituters, not in core.nix.
   upstreamCaches = [
     "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
     cachix.nix-community
     cachix.devenv
     cachix.anduril
     binaryCache.nixos-cuda
+  ];
+  # Their URLs. CI reads these too (nix-fleet-setup): a path Attic skipped is
+  # only fetchable from the cache that has it.
+  upstreamSubstituters = [
+    "https://cache.nixos.org"
+    "https://nix-community.cachix.org"
+    "https://devenv.cachix.org"
+    "https://anduril.cachix.org"
+    "https://cache.nixos-cuda.org"
   ];
   # Just the key names, which is what Attic's filter matches on.
   upstreamCacheKeyNames = map (k: builtins.head (builtins.split ":" k)) upstreamCaches;
