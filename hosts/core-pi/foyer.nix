@@ -103,6 +103,12 @@ in
       icon = "🔀";
     }
     {
+      # Staff-only: anyone else is sent to the sign-in page or gets a 404.
+      name = "Brand Studio";
+      url = "https://www.kleinbem.dev/studio";
+      icon = "📣";
+    }
+    {
       name = "kleinbem repos";
       url = "https://github.com/kleinbem?tab=repositories";
       icon = "🐙";
