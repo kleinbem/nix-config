@@ -7,7 +7,7 @@
 Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md` — that one shows opted-in `my.*` options, this one shows raw module imports (including modules with no `my.*` options).
 
 **Hosts indexed:** 10  
-**Distinct imports:** 103
+**Distinct imports:** 104
 
 ---
 
@@ -54,7 +54,7 @@ Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md
 - **Hardware:** `nix-hardware:nixos-nvme`
 - **Users:** `user:dhirujaan`, `user:martin`
 - **Other inputs:** `disko:disko`, `envoi:default`, `nix-gantry:updater`, `self.nixosModules.nix-app-center-kept`
-- **Local:** `./ai.nix`, `./containers.nix`, `./disko.nix`, `./garage.nix`, `./hardware-boot.nix`, `./herdr.nix`, `./monitors.nix`, `./network.nix`, `./secrets.nix`
+- **Local:** `./ai.nix`, `./brand-routine.nix`, `./containers.nix`, `./disko.nix`, `./garage.nix`, `./hardware-boot.nix`, `./herdr.nix`, `./monitors.nix`, `./network.nix`, `./secrets.nix`
 
 ### `orin-nano`
 
@@ -83,6 +83,7 @@ Top-level imports per host, plus a reverse index. Use this alongside `OPTIONS.md
 
 - `../../modules/nixos/options.nix` ← container-factory
 - `./ai.nix` ← nixos-nvme
+- `./brand-routine.nix` ← nixos-nvme
 - `./containers.nix` ← nixos-nvme
 - `./data-disk.nix` ← nasbook
 - `./disko.nix` ← mac-mini, nasbook, nixos-nvme, orin-nano, orin-nano-bootstrap

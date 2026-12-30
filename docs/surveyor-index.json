@@ -114,6 +114,10 @@
       "loaded_by": ["nixos-nvme"],
       "disabled_by": []
     },
+    "nix-config/hosts/nixos-nvme/brand-routine.nix": {
+      "loaded_by": ["martin@nixos-nvme", "nixos-nvme"],
+      "disabled_by": []
+    },
     "nix-config/hosts/nixos-nvme/caddy-ca-refresh.nix": {
       "loaded_by": ["martin@nixos-nvme"],
       "disabled_by": []
