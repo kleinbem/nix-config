@@ -62,6 +62,10 @@ repo_atlas:
     path: coderabbit-steward/
     url: git@github.com:kleinbem-dev/coderabbit-steward.git
     role: Supporting repository.
+  envoi:
+    path: envoi/
+    url: git@github.com:kleinbem-dev/envoi.git
+    role: Supporting repository.
   foyer:
     path: foyer/
     url: git@github.com:kleinbem-dev/foyer.git
@@ -93,10 +97,6 @@ repo_atlas:
   mesh-dev-plugin:
     path: mesh-dev-plugin/
     url: git@github.com:kleinbem/mesh-dev-plugin.git
-    role: Supporting repository.
-  mesh-distill-plugin:
-    path: mesh-distill-plugin/
-    url: git@github.com:kleinbem/mesh-distill-plugin.git
     role: Supporting repository.
   mesh-llm-ci:
     path: mesh-llm-ci/
