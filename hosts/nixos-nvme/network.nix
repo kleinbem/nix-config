@@ -74,6 +74,12 @@ in
       # extraForwardRules is silently dropped.
       filterForward = true;
 
+      # envoi trusts Caddy's Authentik header: only Caddy may reach its LAN port
+      # directly. Same sources as forward-auth-guard.nix.
+      extraInputRules = ''
+        ip saddr { ${myInventory.hosts.core-pi.ip}, ${myInventory.network.nodes.caddy.ip} } tcp dport ${toString myInventory.network.nodes.envoi.port} accept comment "envoi only via Caddy"
+      '';
+
       # Zero Trust: NetBird is NOT blanket-trusted.
       # Only specific ports are open over the tunnel.
       interfaces = {

@@ -97,6 +97,7 @@
 - `comfyui` — ComfyUI _[src: nix-presets/containers/comfyui.nix:13]_
 - `common` _[src: nix-presets/containers/common.nix:1]_
 - `ente-web` — Ente Auth Web
+- `envoi` — Envoi
 - `garage` — Garage S3
 - `garage-webadmin` — Garage Web Admin
 - `github-runner` — GitHub Runner _[src: nix-presets/containers/github-runner.nix:82]_

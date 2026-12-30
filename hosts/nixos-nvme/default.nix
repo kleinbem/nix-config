@@ -39,6 +39,7 @@
     ./garage.nix
     ./monitors.nix
     ./herdr.nix
+    inputs.envoi.nixosModules.default
   ];
 
   # Lets other fleet devices (orin-nano, phone) SSH in, e.g. to attach a remote
@@ -65,6 +66,7 @@
     etc = { };
     variables = { };
     systemPackages = with pkgs; [
+      envoi
       sops
       age
       age-plugin-yubikey
@@ -215,6 +217,13 @@
     pcscd.enable = true;
     fprintd.enable = true;
     tumbler.enable = true; # Thumbnailer service for Thunar
+    envoi = {
+      enable = true;
+      listen = "0.0.0.0:${toString myInventory.network.nodes.envoi.port}";
+      publicUrl = "https://${myInventory.network.nodes.envoi.domain}";
+      trustAuthentikHeader = true;
+      publicAttentionFeed = true;
+    };
   };
 
   # ── Memory-creep logger & host cache dirs ─────────────────────────

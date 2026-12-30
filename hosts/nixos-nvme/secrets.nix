@@ -27,6 +27,13 @@ let
   # `claude setup-token` output: the daemon's Claude provider then no longer
   # depends on the interactive login, which expires.
   hasRevueClaudeToken = config.my.containers.revue.enable && hasKey "revue_claude_oauth_token";
+  hasEnvoiApiToken = config.services.envoi.enable && hasKey "envoi_api_token";
+  hasEnvoiAiBaseUrl = config.services.envoi.enable && hasKey "envoi_ai_base_url";
+  hasEnvoiAiApiKey = config.services.envoi.enable && hasKey "envoi_ai_api_key";
+  hasEnvoiNtfyUrl = config.services.envoi.enable && hasKey "envoi_ntfy_url";
+  hasEnvoiNtfyToken = config.services.envoi.enable && hasKey "envoi_ntfy_token";
+  hasEnvoiSecrets =
+    hasEnvoiApiToken || hasEnvoiAiBaseUrl || hasEnvoiAiApiKey || hasEnvoiNtfyUrl || hasEnvoiNtfyToken;
   # Plus the opencode module that reads it.
   opencodeGemini =
     config.home-manager.users.martin.modules.opencode.enable && hasKey "gemini_api_key";
@@ -94,6 +101,15 @@ in
         sopsFile = hostSops;
         mode = "0400";
       };
+      envoi_api_token = lib.mkIf hasEnvoiApiToken {
+        sopsFile = hostSops;
+        owner = "martin";
+        mode = "0400";
+      };
+      envoi_ai_base_url = lib.mkIf hasEnvoiAiBaseUrl { sopsFile = hostSops; };
+      envoi_ai_api_key = lib.mkIf hasEnvoiAiApiKey { sopsFile = hostSops; };
+      envoi_ntfy_url = lib.mkIf hasEnvoiNtfyUrl { sopsFile = hostSops; };
+      envoi_ntfy_token = lib.mkIf hasEnvoiNtfyToken { sopsFile = hostSops; };
       # Gemini API key (aistudio.google.com) for opencode's Google provider:
       # `sops nix/per-host/nixos-nvme.yaml`, add `gemini_api_key: <key>`.
       gemini_api_key = lib.mkIf opencodeGemini {
@@ -352,8 +368,32 @@ in
               GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github-app.pem
             '';
         };
+      }
+      // lib.optionalAttrs hasEnvoiSecrets {
+        "envoi.env" = {
+          mode = "0400";
+          restartUnits = [ "envoi.service" ];
+          content =
+            lib.optionalString hasEnvoiApiToken ''
+              ENVOI_API_TOKEN=${config.sops.placeholder.envoi_api_token}
+            ''
+            + lib.optionalString hasEnvoiAiBaseUrl ''
+              ENVOI_AI_BASE_URL=${config.sops.placeholder.envoi_ai_base_url}
+            ''
+            + lib.optionalString hasEnvoiAiApiKey ''
+              ENVOI_AI_API_KEY=${config.sops.placeholder.envoi_ai_api_key}
+            ''
+            + lib.optionalString hasEnvoiNtfyUrl ''
+              ENVOI_NTFY_URL=${config.sops.placeholder.envoi_ntfy_url}
+            ''
+            + lib.optionalString hasEnvoiNtfyToken ''
+              ENVOI_NTFY_TOKEN=${config.sops.placeholder.envoi_ntfy_token}
+            '';
+        };
       };
   };
+
+  services.envoi.environmentFile = lib.mkIf hasEnvoiSecrets config.sops.templates."envoi.env".path;
 
   my.security.loginPinHashFile = lib.mkIf hasLoginPin config.sops.secrets.martin_login_pin_hash.path;
 
