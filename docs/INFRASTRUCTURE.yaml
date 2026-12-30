@@ -1068,6 +1068,11 @@ hosts:
     - buzz_typesense_api_key
     - buzz_user_private_key
     - cr_steward_cli_token
+    - envoi_ai_api_key
+    - envoi_ai_base_url
+    - envoi_api_token
+    - envoi_ntfy_token
+    - envoi_ntfy_url
     - garage_admin_token
     - garage_rpc_secret
     - gemini_api_key
@@ -1613,6 +1618,20 @@ services:
     upstream_preset: null
     persistence_path: /var/lib/machines/ente-web
     description: E2E Encrypted 2FA Web Application.
+  envoi:
+    name: Envoi
+    category: Dev
+    host: unassigned
+    ip: 10.0.0.5
+    port: 8494
+    external_port: 443
+    domain: envoi.kleinbem.dev
+    public: true
+    auth: Cloudflare Access / SSO
+    mtls: false
+    upstream_preset: null
+    persistence_path: /var/lib/machines/envoi
+    description: Human-in-the-loop writing and sign-off desk for upstream contributions.
   forgejo:
     name: Forgejo
     category: Dev

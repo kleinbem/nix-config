@@ -8,6 +8,7 @@
     "cadre": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"],
     "comin": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"],
     "disko": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano", "orin-nano-bootstrap"],
+    "envoi": ["nixos-nvme"],
     "home-manager": ["core-pi", "dhirujaan@nixos-nvme", "hass-pi", "mac-mini", "martin@mac-mini", "martin@nixos-nvme", "nasbook", "nixos-nvme", "orin-nano"],
     "impermanence": ["dhirujaan@nixos-nvme", "martin@mac-mini", "martin@nixos-nvme"],
     "jetpack-nixos": ["orin-nano", "orin-nano-bootstrap"],
@@ -39,6 +40,10 @@
     },
     "cadre/modules/nixos/cadre.nix": {
       "loaded_by": ["core-pi", "hass-pi", "mac-mini", "nasbook", "nixos-nvme", "orin-nano"],
+      "disabled_by": []
+    },
+    "envoi/nix/module.nix": {
+      "loaded_by": ["nixos-nvme"],
       "disabled_by": []
     },
     "nix-config/flake.nix#nixosModules.nix-app-center-kept": {

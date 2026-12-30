@@ -121,6 +121,10 @@
       url = "github:kleinbem-dev/attic-ui";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    envoi = {
+      url = "github:kleinbem-dev/envoi";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     cadre = {
       url = "github:kleinbem-dev/cadre";
       inputs = {

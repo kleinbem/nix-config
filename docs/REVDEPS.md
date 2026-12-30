@@ -7,13 +7,14 @@
 Which hosts (and home-manager `user@host`s) load each module file, read from the evaluated module graph. Unlike `IMPORTS.md` this includes transitive imports. Grep a path to see who a change reaches. nix-on-droid hosts are not covered.
 
 **Hosts evaluated:** 9  
-**Files indexed:** 195
+**Files indexed:** 196
 
 ## Inputs → consumers
 
 - `cadre` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `comin` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `disko` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano, orin-nano-bootstrap
+- `envoi` ← nixos-nvme
 - `home-manager` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano; hm: dhirujaan@nixos-nvme, martin@mac-mini, martin@nixos-nvme
 - `impermanence` ← hm: dhirujaan@nixos-nvme, martin@mac-mini, martin@nixos-nvme
 - `jetpack-nixos` ← orin-nano, orin-nano-bootstrap
@@ -38,6 +39,10 @@ Which hosts (and home-manager `user@host`s) load each module file, read from the
 - `flake.nix#nixosModules.default` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/buzz-agents.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
 - `modules/nixos/cadre.nix` ← core-pi, hass-pi, mac-mini, nasbook, nixos-nvme, orin-nano
+
+## `envoi`
+
+- `nix/module.nix` ← nixos-nvme
 
 ## `nix-config`
 

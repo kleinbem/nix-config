@@ -975,6 +975,25 @@ rec {
           description = "CodeRabbit OSS budget tracker, scheduler, coverage map, and findings steward.";
         };
       };
+      envoi = {
+        ip = "10.0.0.5"; # nixos-nvme LAN IP
+        port = 8494;
+        externalPort = 443;
+        domain = "envoi.kleinbem.dev";
+        public = true; # tunnel ingress (lib/cloudflare-ingress.nix)
+        publicCert = true;
+        # Web desk stays behind Authentik; Bearer CLI/agent callers bypass forward_auth
+        # (with X-Authentik-* stripped) and authenticate against envoi directly.
+        auth = true;
+        authExcludePaths = [ "/health" ];
+        authBearerPaths = [ "/api/*" ];
+        meta = {
+          name = "Envoi";
+          category = "Dev";
+          icon = "✉️";
+          description = "Human-in-the-loop writing and sign-off desk for upstream contributions.";
+        };
+      };
     };
   };
 }

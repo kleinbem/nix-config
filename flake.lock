@@ -409,6 +409,26 @@
         "type": "github"
       }
     },
+    "envoi": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798584771,
+        "narHash": "sha256-aDrXovJ6aAiY8SmJ+u+b56ZDBM5R/sBnjFWFzV5Antc=",
+        "owner": "kleinbem-dev",
+        "repo": "envoi",
+        "rev": "4d047a812b2f182474e5cf947d1e3d6f41721272",
+        "type": "github"
+      },
+      "original": {
+        "owner": "kleinbem-dev",
+        "repo": "envoi",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -3471,6 +3491,7 @@
         "comin": "comin",
         "devenv": "devenv",
         "disko": "disko",
+        "envoi": "envoi",
         "flake-parts": "flake-parts_2",
         "ghostty": "ghostty",
         "git-hooks": "git-hooks_2",
