@@ -41,10 +41,11 @@ EOF
 echo "cloudflare_dyndns_token: dummy" >"$out/nix/per-host/mac-mini.yaml"
 # mac-mini's hindsight container asserts its API key, and nixos-nvme's MCP
 # client key is a policy clientSecret that must match a host.
-# nixos-nvme gates loginPinHashFile, hass-cli, skills-refresh and revue on
-# their provisioned keys; mirror them so CI evaluates the deployed branches.
+# nixos-nvme gates loginPinHashFile, hass-cli, skills-refresh, revue and
+# brand-routine on their provisioned keys; mirror them so CI evaluates the deployed branches.
 cat >"$out/nix/per-host/nixos-nvme.yaml" <<'EOF'
 hass_cli_token: dummy
+kleinbem_site_studio_agent_token: dummy
 martin_login_pin_hash: dummy
 revue_api_key: dummy
 revue_webhook_secret: dummy
