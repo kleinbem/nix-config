@@ -62,6 +62,10 @@ repo_atlas:
     path: coderabbit-steward/
     url: git@github.com:kleinbem-dev/coderabbit-steward.git
     role: Supporting repository.
+  envoi:
+    path: envoi/
+    url: git@github.com:kleinbem-dev/envoi.git
+    role: Supporting repository.
   foyer:
     path: foyer/
     url: git@github.com:kleinbem-dev/foyer.git
