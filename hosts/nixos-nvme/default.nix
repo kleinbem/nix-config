@@ -39,6 +39,7 @@
     ./garage.nix
     ./monitors.nix
     ./herdr.nix
+    ./brand-routine.nix
     inputs.envoi.nixosModules.default
   ];
 
