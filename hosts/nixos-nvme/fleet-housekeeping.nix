@@ -25,7 +25,6 @@ let
     "kleinbem-dev/nix-surveyor"
     "kleinbem-dev/nix-gantry"
     "kleinbem/mesh-dev-plugin"
-    "kleinbem/mesh-distill-plugin"
     "kleinbem/layerstream-plugin"
     "kleinbem/hf-bench"
     "kleinbem/chrome-open-in-app"
