@@ -226,6 +226,12 @@ rec {
         public = true; # tunnel ingress (lib/cloudflare-ingress.nix)
         maintenance = false;
         auth = false; # Gated at the edge by Cloudflare Access (terraform/cloudflare-access.tf)
+        # Same-origin proxy to envoi's live attention feed on nixos-nvme so
+        # home.kleinbem.dev fetches it without CORS or cross-origin auth redirects.
+        extraProxyRoutes."/feed/envoi.json" = {
+          upstream = "http://10.0.0.5:8494";
+          rewrite = "/api/v1/attention.json";
+        };
         meta = {
           name = "Dashboard";
           category = "Infrastructure";
