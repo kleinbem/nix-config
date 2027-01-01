@@ -166,6 +166,25 @@ in
     sops
     age
     libfido2
+    # Distillation worker toolchain (all pre-cached on cache.nixos.org so this 8 GB host
+    # never compiles them locally; llama-quantize is CPU-bound so cudaSupport = false).
+    # upstream: NixOS/nixpkgs#609443 (drop python312 passthru.doc until docutils >= 0.22 / Sphinx 9.1 doc builds pass).
+    (symlinkJoin {
+      name = "python312-nodoc";
+      paths = [ python312 ];
+    })
+    uv
+    # no-link: llama-quantize is CPU-bound; cudaSupport = false pulls cache.nixos.org and avoids compiling CUDA llama-cpp on 8 GB RAM.
+    (llama-cpp.override { cudaSupport = false; })
+    (writeShellScriptBin "mesh-distill-python" ''
+      export LD_LIBRARY_PATH="/run/current-system/sw/share/nix-ld/lib:/run/opengl-driver/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+      for py in /mnt/data/mesh-distill/venv/bin/python3 /mnt/models/bench/mesh-moa-distill/.venv/bin/python3; do
+        if [ -x "$py" ]; then
+          exec "$py" "$@"
+        fi
+      done
+      exec ${python312}/bin/python3.12 "$@"
+    '')
 
     inputs.jetpack-nixos.legacyPackages.${pkgs.stdenv.hostPlatform.system}.l4t-tools # Essential: provides tegrastats and L4T utilities
   ];
