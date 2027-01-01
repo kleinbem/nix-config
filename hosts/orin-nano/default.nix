@@ -168,7 +168,7 @@ in
     libfido2
     # Distillation worker toolchain (all pre-cached on cache.nixos.org so this 8 GB host
     # never compiles them locally; llama-quantize is CPU-bound so cudaSupport = false).
-    # no-link: symlinkJoin drops python312's passthru.doc (fails under sphinx 9.1 / docutils 0.23 when extraOutputsToInstall includes doc).
+    # upstream: NixOS/nixpkgs#609443 (drop python312 passthru.doc until docutils >= 0.22 / Sphinx 9.1 doc builds pass).
     (symlinkJoin {
       name = "python312-nodoc";
       paths = [ python312 ];
