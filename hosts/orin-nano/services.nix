@@ -154,9 +154,13 @@
     monitoring.node.enable = true;
   };
 
-  # Create persistent syncthing vault and frigate data directories on ext4 /nix
+  # Create persistent syncthing vault, frigate data, and mesh-distill state on persistent disks
+  # (keeps ML venv, jobs, and promoted GGUFs off the 4 GiB tmpfs root on this 8 GB host).
   systemd.tmpfiles.rules = [
     "d /nix/persist/syncthing/nix-config 0755 1000 100 - -"
     "d /nix/persist/var/lib/frigate 0755 root root - -"
+    "d /mnt/data/mesh-distill 0755 1000 100 - -"
+    "d /mnt/data/mesh-distill/jobs 0755 1000 100 - -"
+    "d /mnt/data/mesh-distill/promoted 0755 1000 100 - -"
   ];
 }
