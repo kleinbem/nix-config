@@ -111,11 +111,16 @@ in
     environment.XDG_STATE_HOME = "/mnt/data";
     preStart = lib.mkAfter ''
       stamp="$HOME/.mesh-llm/plugins/mesh-distill/.nix-store-stamp"
-      if [ "$(cat "$stamp" 2>/dev/null || true)" != "${meshDistillArchive}" ]; then
+      installed_bin="$HOME/.mesh-llm/plugins/installed/mesh-distill/mesh-distill"
+      if [ "$(cat "$stamp" 2>/dev/null || true)" != "${meshDistillArchive}" ] || [ ! -L "$installed_bin" ]; then
         ${config.services.mesh-llm.package}/bin/mesh-llm plugins install \
           --archive "${meshDistillArchive}/mesh-distill.tar.gz" \
           --name mesh-distill \
           --version "${meshDistillVersion}"
+        # no-link: NixOS-specific DynamicUser=true layout; point the executable at /nix/store
+        # (matching blobstore) so it executes from the immutable store rather than
+        # /var/lib/private/mesh-llm, while keeping plugin-install.json and bundle/ for Web UI loading.
+        ln -sf "${meshDistillArchive}/share/mesh-distill/mesh-distill" "$installed_bin"
         printf '%s\n' "${meshDistillArchive}" > "$stamp"
       fi
     '';
