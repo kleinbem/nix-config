@@ -168,7 +168,11 @@ in
     libfido2
     # Distillation worker toolchain (all pre-cached on cache.nixos.org so this 8 GB host
     # never compiles them locally; llama-quantize is CPU-bound so cudaSupport = false).
-    python312
+    # no-link: symlinkJoin drops python312's passthru.doc (fails under sphinx 9.1 / docutils 0.23 when extraOutputsToInstall includes doc).
+    (symlinkJoin {
+      name = "python312-nodoc";
+      paths = [ python312 ];
+    })
     uv
     # no-link: llama-quantize is CPU-bound; cudaSupport = false pulls cache.nixos.org and avoids compiling CUDA llama-cpp on 8 GB RAM.
     (llama-cpp.override { cudaSupport = false; })
