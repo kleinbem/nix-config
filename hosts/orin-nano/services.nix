@@ -21,14 +21,18 @@ let
     sourceRoot = ".";
     nativeBuildInputs = [ pkgs.autoPatchelfHook ];
     buildInputs = [ pkgs.stdenv.cc.cc.lib ];
+    # Run autoPatchelf explicitly before tar; stdenv executes postFixup before
+    # postFixupHooks, which would otherwise archive the unpatched ELF binary.
+    dontAutoPatchelf = true;
     installPhase = ''
       mkdir -p $out/share
       cp -r mesh-distill $out/share/mesh-distill
       chmod +x $out/share/mesh-distill/mesh-distill
     '';
-    # Pack after autoPatchelfHook runs in fixupPhase while keeping $out/share/mesh-distill
-    # unpacked so Nix tracks runtime references to glibc and libgcc_s.
+    # Keep $out/share/mesh-distill unpacked alongside the tarball so Nix tracks
+    # runtime references to glibc and libgcc_s.
     postFixup = ''
+      autoPatchelf $out/share/mesh-distill
       tar --sort=name --mtime='UTC 1970-01-01' --owner=0 --group=0 --numeric-owner \
         -czf $out/mesh-distill.tar.gz -C $out/share mesh-distill
     '';
@@ -61,6 +65,13 @@ in
   environment.etc.crypttab.text = ''
     orin_frigate_crypt /dev/disk/by-partlabel/disk-second-frigate /nix/persist/etc/crypt/frigate.key luks,discard,nofail,x-systemd.requires=nix.mount,x-systemd.after=nix.mount
   '';
+
+  assertions = [
+    {
+      assertion = lib.versionAtLeast config.services.mesh-llm.package.version "0.81.0";
+      message = "mesh-distill v${meshDistillVersion} requires mesh-llm >= 0.81.0 (got ${config.services.mesh-llm.package.version})";
+    }
+  ];
 
   services.mesh-llm.settings = {
     # Hindsight's fact-extraction prompt alone is ~5k tokens; mesh-llm's default
@@ -240,5 +251,8 @@ in
     "d /mnt/data/mesh-distill 2775 martin mesh-distill - -"
     "d /mnt/data/mesh-distill/jobs 2775 martin mesh-distill - -"
     "d /mnt/data/mesh-distill/promoted 2775 martin mesh-distill - -"
+    # Default POSIX ACL grants group rwX even under mesh-llm.service's UMask=0077
+    # without loosening the umask on node identity keys in /var/lib/mesh-llm.
+    "A+ /mnt/data/mesh-distill - - - - d:g:mesh-distill:rwx,d:m::rwx,g:mesh-distill:rwX,m::rwx"
   ];
 }
