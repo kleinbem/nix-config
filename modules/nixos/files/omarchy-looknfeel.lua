@@ -24,7 +24,8 @@ hl.config({
   cursor = {
     no_warps = true,
     -- Software cursor avoids i915 renderHWCursorBuffer/beginSimple SIGABRT on Raptor Lake.
-    no_hardware_cursors = true,
+    -- no-link: Raptor Lake i915 cursor crash; no upstream Hyprland issue filed yet.
+    no_hardware_cursors = 1,
   },
 })
 
