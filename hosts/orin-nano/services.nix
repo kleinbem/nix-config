@@ -117,9 +117,9 @@ in
           --archive "${meshDistillArchive}/mesh-distill.tar.gz" \
           --name mesh-distill \
           --version "${meshDistillVersion}"
-        # Point the executable at /nix/store (matching blobstore) so DynamicUser=true
-        # executes from the immutable store rather than /var/lib/private/mesh-llm,
-        # while keeping plugin-install.json and bundle/ in place for Web UI loading.
+        # no-link: NixOS-specific DynamicUser=true layout; point the executable at /nix/store
+        # (matching blobstore) so it executes from the immutable store rather than
+        # /var/lib/private/mesh-llm, while keeping plugin-install.json and bundle/ for Web UI loading.
         ln -sf "${meshDistillArchive}/share/mesh-distill/mesh-distill" "$installed_bin"
         printf '%s\n' "${meshDistillArchive}" > "$stamp"
       fi
