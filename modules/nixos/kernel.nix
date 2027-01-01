@@ -33,7 +33,10 @@
     ]
     ++ lib.optionals pkgs.stdenv.hostPlatform.isx86 [
       "intel_pstate=active"
-      "i915.enable_guc=3" # GuC/HuC on 12th/13th gen Intel
+      # Avoid forced GuC/HuC override and aggressive display power-saving (PSR/DC),
+      # which cause rcs0 GPU hangs and GuC engine reset timeouts on Raptor Lake-P.
+      "i915.enable_psr=0"
+      "i915.enable_dc=0"
       "snd_hda_intel.power_save=0"
       "snd_hda_intel.power_save_controller=N"
       "acpi_osi=Linux"
