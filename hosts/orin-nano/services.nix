@@ -6,6 +6,34 @@
   secretFile,
   ...
 }:
+let
+  meshDistillVersion = "0.11.0";
+  # Official aarch64 release archive repacked with Nix dynamic linker + libgcc_s
+  # via autoPatchelfHook so mesh-llm.service runs mesh-distill with zero local
+  # Rust compilation on this 8 GB host and no runtime nix-ld dependency.
+  meshDistillArchive = pkgs.stdenvNoCC.mkDerivation {
+    pname = "mesh-distill-plugin";
+    version = meshDistillVersion;
+    src = pkgs.fetchurl {
+      url = "https://github.com/Mesh-LLM/distill-plugin/releases/download/v${meshDistillVersion}/mesh-distill-${meshDistillVersion}-aarch64-unknown-linux-gnu.tar.gz";
+      hash = "sha256-2AkqCorMZpTBcVietMi+2PFbl8j4XWRXEgUoiYp5OW0=";
+    };
+    sourceRoot = ".";
+    nativeBuildInputs = [ pkgs.autoPatchelfHook ];
+    buildInputs = [ pkgs.stdenv.cc.cc.lib ];
+    installPhase = ''
+      mkdir -p $out/share
+      cp -r mesh-distill $out/share/mesh-distill
+      chmod +x $out/share/mesh-distill/mesh-distill
+    '';
+    # Pack after autoPatchelfHook runs in fixupPhase while keeping $out/share/mesh-distill
+    # unpacked so Nix tracks runtime references to glibc and libgcc_s.
+    postFixup = ''
+      tar --sort=name --mtime='UTC 1970-01-01' --owner=0 --group=0 --numeric-owner \
+        -czf $out/mesh-distill.tar.gz -C $out/share mesh-distill
+    '';
+  };
+in
 {
   # ─── Virtualization ─────────────────────────────────────────
   containers = lib.mkIf config.my.containers.ollama.enable {
@@ -34,9 +62,59 @@
     orin_frigate_crypt /dev/disk/by-partlabel/disk-second-frigate /nix/persist/etc/crypt/frigate.key luks,discard,nofail,x-systemd.requires=nix.mount,x-systemd.after=nix.mount
   '';
 
-  # Hindsight's fact-extraction prompt alone is ~5k tokens; mesh-llm's default
-  # left the Orin with a smaller window and every retain was rejected.
-  services.mesh-llm.settings.defaults.model_fit.ctx_size = 8192;
+  services.mesh-llm.settings = {
+    # Hindsight's fact-extraction prompt alone is ~5k tokens; mesh-llm's default
+    # left the Orin with a smaller window and every retain was rejected.
+    defaults.model_fit.ctx_size = 8192;
+    plugin = [
+      {
+        name = "mesh-distill";
+        allow_inference_observation = true;
+        settings = {
+          jobs_dir = "/mnt/data/mesh-distill/jobs";
+          worker_python = "/run/current-system/sw/bin/mesh-distill-python";
+          max_temp_celsius = 82;
+          max_power_mw = 15000;
+          min_free_disk_gib = 8;
+          auto_resume_idle_secs = 90;
+          max_wall_secs = 7200;
+        };
+      }
+    ];
+  };
+
+  # Shared group so both martin (CLI) and mesh-llm.service (DynamicUser=true)
+  # can read and write persistent distillation state under /mnt/data/mesh-distill.
+  users = {
+    groups.mesh-distill = { };
+    users.martin.extraGroups = [ "mesh-distill" ];
+  };
+
+  systemd.services.mesh-llm = {
+    path = [
+      pkgs.jq
+      pkgs.uv
+      # no-link: llama-quantize is CPU-bound; cudaSupport = false pulls cache.nixos.org and avoids compiling CUDA llama-cpp on 8 GB RAM.
+      (pkgs.llama-cpp.override { cudaSupport = false; })
+    ];
+    environment.XDG_STATE_HOME = "/mnt/data";
+    preStart = lib.mkAfter ''
+      stamp="$HOME/.mesh-llm/plugins/mesh-distill/.nix-store-stamp"
+      if [ "$(cat "$stamp" 2>/dev/null || true)" != "${meshDistillArchive}" ]; then
+        ${config.services.mesh-llm.package}/bin/mesh-llm plugins install \
+          --archive "${meshDistillArchive}/mesh-distill.tar.gz" \
+          --name mesh-distill \
+          --version "${meshDistillVersion}"
+        printf '%s\n' "${meshDistillArchive}" > "$stamp"
+      fi
+    '';
+    serviceConfig = {
+      ReadWritePaths = [ "/mnt/data/mesh-distill" ];
+      SupplementaryGroups = [ "mesh-distill" ];
+      # no-link: PyTorch/CUDA/libffi worker subprocesses spawned by mesh-distill need W+X mappings for JIT/trampolines.
+      MemoryDenyWriteExecute = lib.mkForce false;
+    };
+  };
 
   services.nix-gantry.updater = {
     enable = true;
@@ -159,8 +237,8 @@
   systemd.tmpfiles.rules = [
     "d /nix/persist/syncthing/nix-config 0755 1000 100 - -"
     "d /nix/persist/var/lib/frigate 0755 root root - -"
-    "d /mnt/data/mesh-distill 0755 1000 100 - -"
-    "d /mnt/data/mesh-distill/jobs 0755 1000 100 - -"
-    "d /mnt/data/mesh-distill/promoted 0755 1000 100 - -"
+    "d /mnt/data/mesh-distill 2775 martin mesh-distill - -"
+    "d /mnt/data/mesh-distill/jobs 2775 martin mesh-distill - -"
+    "d /mnt/data/mesh-distill/promoted 2775 martin mesh-distill - -"
   ];
 }
