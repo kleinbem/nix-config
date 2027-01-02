@@ -73,9 +73,10 @@
       backend = "iptables";
       package = pkgs.iptables-legacy;
       trustedInterfaces = [ "cbr0" ];
-      # SSH and MeshLLM API over NetBird
+      # SSH, MeshLLM Web Console (unauthenticated — keep off LAN), and MeshLLM API over NetBird
       interfaces."wt0".allowedTCPPorts = [
         22
+        3131
         9337
       ];
       # Allow SSH and MeshLLM API on LAN
