@@ -56,7 +56,7 @@
 - 🧠 **Hindsight** (`hindsight`) `10.85.50.10:8888` → `hindsight.kleinbem.dev` — Shared agent memory (retain/recall over MCP). _[src: nix-presets/containers/hindsight.nix:27]_
 - 📊 **Monitoring** (`monitoring`) `10.85.50.2:3000` → `grafana.kleinbem.dev` — VictoriaMetrics + Grafana Stack. _[src: nix-presets/containers/monitoring.nix:16]_
 - 🤖 **Open WebUI** (`open-webui`) `10.85.50.3:8080` → `chat.kleinbem.dev` — AI Chat interface via Ollama. _[src: nix-presets/containers/open-webui.nix:20]_
-- 📦 **persona-runtime** (`persona-runtime`) _[src: nix-presets/containers/persona-runtime.nix:155]_
+- 📦 **persona-runtime** (`persona-runtime`) _[src: nix-presets/containers/persona-runtime.nix:161]_
 
 ### nasbook
 
