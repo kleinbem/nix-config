@@ -818,7 +818,7 @@
   "options": {
     "modules.ai-agents.claude.settings": {
       "type": "attrsOf",
-      "declared": ["nix-config/modules/home-manager/ai-agents.nix:373"],
+      "declared": ["nix-config/modules/home-manager/ai-agents.nix:374"],
       "modules": ["nix-config/modules/home-manager/ai-agents.nix"],
       "set_by": {
         "nix-config/users/martin/home.nix": ["martin@nixos-nvme"]
@@ -826,20 +826,20 @@
     },
     "modules.ai-agents.crashHandler.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/home-manager/ai-agents.nix:437"],
+      "declared": ["nix-config/modules/home-manager/ai-agents.nix:438"],
       "modules": ["nix-config/modules/home-manager/ai-agents.nix"],
       "set_by": {},
       "true_on": ["martin@nixos-nvme"]
     },
     "modules.ai-agents.defaultAgent": {
       "type": "enum",
-      "declared": ["nix-config/modules/home-manager/ai-agents.nix:343"],
+      "declared": ["nix-config/modules/home-manager/ai-agents.nix:344"],
       "modules": ["nix-config/modules/home-manager/ai-agents.nix"],
       "set_by": {}
     },
     "modules.ai-agents.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/home-manager/ai-agents.nix:341"],
+      "declared": ["nix-config/modules/home-manager/ai-agents.nix:342"],
       "modules": ["nix-config/modules/home-manager/ai-agents.nix"],
       "set_by": {
         "nix-config/users/martin/home.nix": ["martin@nixos-nvme"]
@@ -848,7 +848,7 @@
     },
     "modules.ai-agents.goose.extraPackages": {
       "type": "listOf",
-      "declared": ["nix-config/modules/home-manager/ai-agents.nix:401"],
+      "declared": ["nix-config/modules/home-manager/ai-agents.nix:402"],
       "modules": ["nix-config/modules/home-manager/ai-agents.nix"],
       "set_by": {
         "nix-config/users/martin/home.nix": ["martin@nixos-nvme"]
@@ -856,38 +856,38 @@
     },
     "modules.ai-agents.goose.mcpExtensions": {
       "type": "bool",
-      "declared": ["nix-config/modules/home-manager/ai-agents.nix:390"],
+      "declared": ["nix-config/modules/home-manager/ai-agents.nix:391"],
       "modules": ["nix-config/modules/home-manager/ai-agents.nix"],
       "set_by": {},
       "true_on": ["martin@nixos-nvme"]
     },
     "modules.ai-agents.goose.ntfy.minSeconds": {
       "type": "unsignedInt",
-      "declared": ["nix-config/modules/home-manager/ai-agents.nix:429"],
+      "declared": ["nix-config/modules/home-manager/ai-agents.nix:430"],
       "modules": ["nix-config/modules/home-manager/ai-agents.nix"],
       "set_by": {}
     },
     "modules.ai-agents.goose.ntfy.tokenFile": {
       "type": "nullOr",
-      "declared": ["nix-config/modules/home-manager/ai-agents.nix:424"],
+      "declared": ["nix-config/modules/home-manager/ai-agents.nix:425"],
       "modules": ["nix-config/modules/home-manager/ai-agents.nix"],
       "set_by": {}
     },
     "modules.ai-agents.goose.ntfy.topicFile": {
       "type": "nullOr",
-      "declared": ["nix-config/modules/home-manager/ai-agents.nix:419"],
+      "declared": ["nix-config/modules/home-manager/ai-agents.nix:420"],
       "modules": ["nix-config/modules/home-manager/ai-agents.nix"],
       "set_by": {}
     },
     "modules.ai-agents.goose.ntfy.url": {
       "type": "nullOr",
-      "declared": ["nix-config/modules/home-manager/ai-agents.nix:413"],
+      "declared": ["nix-config/modules/home-manager/ai-agents.nix:414"],
       "modules": ["nix-config/modules/home-manager/ai-agents.nix"],
       "set_by": {}
     },
     "modules.ai-agents.installAgents": {
       "type": "listOf",
-      "declared": ["nix-config/modules/home-manager/ai-agents.nix:353"],
+      "declared": ["nix-config/modules/home-manager/ai-agents.nix:354"],
       "modules": ["nix-config/modules/home-manager/ai-agents.nix"],
       "set_by": {
         "nix-config/users/martin/home.nix": ["martin@nixos-nvme"]
@@ -895,7 +895,7 @@
     },
     "modules.ai-agents.skills.enable": {
       "type": "bool",
-      "declared": ["nix-config/modules/home-manager/ai-agents.nix:367"],
+      "declared": ["nix-config/modules/home-manager/ai-agents.nix:368"],
       "modules": ["nix-config/modules/home-manager/ai-agents.nix"],
       "set_by": {},
       "true_on": ["martin@nixos-nvme"]

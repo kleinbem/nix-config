@@ -2441,7 +2441,7 @@ personas_and_agents:
     date_joined: '2026-06-16'
   juan-gonzalez:
     kind: agent
-    tool: gemini-cli
+    tool: hermes
     model: gemini-2.5-pro
     role_tags:
     - experimental
