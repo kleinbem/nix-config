@@ -178,6 +178,12 @@ in
     (llama-cpp.override { cudaSupport = false; })
     (writeShellScriptBin "mesh-distill-python" ''
       export LD_LIBRARY_PATH="/run/current-system/sw/share/nix-ld/lib:/run/opengl-driver/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+      # no-link: NixOS DynamicUser=true mounts /var/lib/private noexec, lacks /sbin/ldconfig,
+      # and needs a C compiler for Triton's CUDA utility shim during TRL training.
+      export USE_HUB_KERNELS="''${USE_HUB_KERNELS:-0}"
+      export TRITON_LIBCUDA_PATH="''${TRITON_LIBCUDA_PATH:-/run/opengl-driver/lib}"
+      export TRITON_CACHE_DIR="''${TRITON_CACHE_DIR:-/mnt/data/mesh-distill/triton-cache}"
+      export CC="''${CC:-${gcc}/bin/gcc}"
       for py in /mnt/data/mesh-distill/venv/bin/python3 /mnt/models/bench/mesh-moa-distill/.venv/bin/python3; do
         if [ -x "$py" ]; then
           exec "$py" "$@"
