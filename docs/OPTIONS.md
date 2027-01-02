@@ -470,7 +470,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `my.containers.persona-runtime`
 
-- **Declared:** `nix-presets/containers/persona-runtime.nix:156`, `nix-presets/lib/tls-options.nix:6`
+- **Declared:** `nix-presets/containers/persona-runtime.nix:162`, `nix-presets/lib/tls-options.nix:6`
 - **Sub-options:** `autoStart`, `egress.lanAllowlist`, `egress.restrictLan`, `enable`, `gitConfigFile`, `hostDataDir`, `ip`, `memoryLimit`, `personas`, `personas.<name>.apiKeyPath`, `personas.<name>.email`, `personas.<name>.fullName`, `personas.<name>.signingKeyPath`, `personas.<name>.tool`, `secretsEnvFile`, `signingKeyFile`, `tls.airlock`, `tls.allowedClients`, `tls.enable`, `tls.pkiDir`, `tls.serverPort`, `tls.upstreams`, `tls.upstreams.*.name`, `tls.upstreams.*.port`, `tls.upstreams.*.target`, `tls.whitelistDomains`
 - **Configured in:** `host:mac-mini`
 - **Enabled on:** mac-mini

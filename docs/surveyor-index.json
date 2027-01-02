@@ -1686,7 +1686,7 @@
     },
     "my.containers": {
       "type": "submodule",
-      "declared": ["nix-config/modules/nixos/options.nix:83", "nix-presets/containers/agent-team.nix:184", "nix-presets/containers/agent-zero.nix:84", "nix-presets/containers/anythingllm.nix:12", "nix-presets/containers/attic.nix:14", "nix-presets/containers/authentik.nix:28", "nix-presets/containers/backup.nix:12", "nix-presets/containers/buzz.nix:41", "nix-presets/containers/caddy/default.nix:20", "nix-presets/containers/caido.nix:16", "nix-presets/containers/cloudflared.nix:15", "nix-presets/containers/code-server.nix:14", "nix-presets/containers/coderabbit-steward.nix:30", "nix-presets/containers/comfyui.nix:13", "nix-presets/containers/common.nix:3", "nix-presets/containers/crowdsec.nix:13", "nix-presets/containers/cups.nix:12", "nix-presets/containers/dashboard/foyer/default.nix:23", "nix-presets/containers/dashboard/options.nix:6", "nix-presets/containers/dev-db.nix:16", "nix-presets/containers/ente.nix:33", "nix-presets/containers/forgejo.nix:29", "nix-presets/containers/frigate.nix:32", "nix-presets/containers/gatus.nix:74", "nix-presets/containers/github-runner.nix:82", "nix-presets/containers/hermes.nix:14", "nix-presets/containers/hindsight.nix:27", "nix-presets/containers/home-assistant.nix:14", "nix-presets/containers/langflow.nix:13", "nix-presets/containers/langfuse.nix:17", "nix-presets/containers/litellm.nix:13", "nix-presets/containers/llama-cpp.nix:41", "nix-presets/containers/loki.nix:13", "nix-presets/containers/miniflux.nix:27", "nix-presets/containers/monitoring.nix:16", "nix-presets/containers/music-assistant.nix:14", "nix-presets/containers/n8n.nix:15", "nix-presets/containers/netdata.nix:13", "nix-presets/containers/nextcloud.nix:14", "nix-presets/containers/node-red.nix:19", "nix-presets/containers/ntfy.nix:13", "nix-presets/containers/ollama.nix:13", "nix-presets/containers/open-webui.nix:20", "nix-presets/containers/openclaw.nix:14", "nix-presets/containers/paperless.nix:14", "nix-presets/containers/persona-runtime.nix:155", "nix-presets/containers/photo-frame.nix:16", "nix-presets/containers/playground.nix:27", "nix-presets/containers/qbittorrent.nix:16", "nix-presets/containers/qdrant.nix:14", "nix-presets/containers/revue.nix:39", "nix-presets/containers/roundcube.nix:16", "nix-presets/containers/stalwart.nix:43", "nix-presets/containers/syncthing.nix:13", "nix-presets/containers/vaultwarden.nix:23", "nix-presets/containers/wyoming.nix:14"],
+      "declared": ["nix-config/modules/nixos/options.nix:83", "nix-presets/containers/agent-team.nix:184", "nix-presets/containers/agent-zero.nix:84", "nix-presets/containers/anythingllm.nix:12", "nix-presets/containers/attic.nix:14", "nix-presets/containers/authentik.nix:28", "nix-presets/containers/backup.nix:12", "nix-presets/containers/buzz.nix:41", "nix-presets/containers/caddy/default.nix:20", "nix-presets/containers/caido.nix:16", "nix-presets/containers/cloudflared.nix:15", "nix-presets/containers/code-server.nix:14", "nix-presets/containers/coderabbit-steward.nix:30", "nix-presets/containers/comfyui.nix:13", "nix-presets/containers/common.nix:3", "nix-presets/containers/crowdsec.nix:13", "nix-presets/containers/cups.nix:12", "nix-presets/containers/dashboard/foyer/default.nix:23", "nix-presets/containers/dashboard/options.nix:6", "nix-presets/containers/dev-db.nix:16", "nix-presets/containers/ente.nix:33", "nix-presets/containers/forgejo.nix:29", "nix-presets/containers/frigate.nix:32", "nix-presets/containers/gatus.nix:74", "nix-presets/containers/github-runner.nix:82", "nix-presets/containers/hermes.nix:14", "nix-presets/containers/hindsight.nix:27", "nix-presets/containers/home-assistant.nix:14", "nix-presets/containers/langflow.nix:13", "nix-presets/containers/langfuse.nix:17", "nix-presets/containers/litellm.nix:13", "nix-presets/containers/llama-cpp.nix:41", "nix-presets/containers/loki.nix:13", "nix-presets/containers/miniflux.nix:27", "nix-presets/containers/monitoring.nix:16", "nix-presets/containers/music-assistant.nix:14", "nix-presets/containers/n8n.nix:15", "nix-presets/containers/netdata.nix:13", "nix-presets/containers/nextcloud.nix:14", "nix-presets/containers/node-red.nix:19", "nix-presets/containers/ntfy.nix:13", "nix-presets/containers/ollama.nix:13", "nix-presets/containers/open-webui.nix:20", "nix-presets/containers/openclaw.nix:14", "nix-presets/containers/paperless.nix:14", "nix-presets/containers/persona-runtime.nix:161", "nix-presets/containers/photo-frame.nix:16", "nix-presets/containers/playground.nix:27", "nix-presets/containers/qbittorrent.nix:16", "nix-presets/containers/qdrant.nix:14", "nix-presets/containers/revue.nix:39", "nix-presets/containers/roundcube.nix:16", "nix-presets/containers/stalwart.nix:43", "nix-presets/containers/syncthing.nix:13", "nix-presets/containers/vaultwarden.nix:23", "nix-presets/containers/wyoming.nix:14"],
       "modules": ["nix-config/modules/nixos/options.nix", "nix-presets/flake.nix#nixosModules.agent-team", "nix-presets/flake.nix#nixosModules.agent-zero", "nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.anythingllm", "nix-presets/flake.nix#nixosModules.attic", "nix-presets/flake.nix#nixosModules.authentik", "nix-presets/flake.nix#nixosModules.backup", "nix-presets/flake.nix#nixosModules.buzz", "nix-presets/flake.nix#nixosModules.caddy", "nix-presets/flake.nix#nixosModules.caido", "nix-presets/flake.nix#nixosModules.cloudflared", "nix-presets/flake.nix#nixosModules.code-server", "nix-presets/flake.nix#nixosModules.coderabbit-steward", "nix-presets/flake.nix#nixosModules.comfyui", "nix-presets/flake.nix#nixosModules.crowdsec", "nix-presets/flake.nix#nixosModules.cups", "nix-presets/flake.nix#nixosModules.dashboard-foyer", "nix-presets/flake.nix#nixosModules.dev-db", "nix-presets/flake.nix#nixosModules.ente", "nix-presets/flake.nix#nixosModules.forgejo", "nix-presets/flake.nix#nixosModules.frigate", "nix-presets/flake.nix#nixosModules.gatus", "nix-presets/flake.nix#nixosModules.hermes", "nix-presets/flake.nix#nixosModules.hindsight", "nix-presets/flake.nix#nixosModules.home-assistant", "nix-presets/flake.nix#nixosModules.langflow", "nix-presets/flake.nix#nixosModules.langfuse", "nix-presets/flake.nix#nixosModules.litellm", "nix-presets/flake.nix#nixosModules.llama-cpp", "nix-presets/flake.nix#nixosModules.loki", "nix-presets/flake.nix#nixosModules.miniflux", "nix-presets/flake.nix#nixosModules.monitoring", "nix-presets/flake.nix#nixosModules.music-assistant", "nix-presets/flake.nix#nixosModules.n8n", "nix-presets/flake.nix#nixosModules.netdata", "nix-presets/flake.nix#nixosModules.node-red", "nix-presets/flake.nix#nixosModules.ntfy", "nix-presets/flake.nix#nixosModules.ollama", "nix-presets/flake.nix#nixosModules.open-webui", "nix-presets/flake.nix#nixosModules.openclaw", "nix-presets/flake.nix#nixosModules.paperless", "nix-presets/flake.nix#nixosModules.persona-runtime", "nix-presets/flake.nix#nixosModules.photo-frame-container", "nix-presets/flake.nix#nixosModules.playground", "nix-presets/flake.nix#nixosModules.qbittorrent", "nix-presets/flake.nix#nixosModules.qdrant", "nix-presets/flake.nix#nixosModules.revue", "nix-presets/flake.nix#nixosModules.roundcube", "nix-presets/flake.nix#nixosModules.stalwart", "nix-presets/flake.nix#nixosModules.syncthing", "nix-presets/flake.nix#nixosModules.vaultwarden", "nix-presets/flake.nix#nixosModules.wyoming"],
       "set_by": {
         "nix-config/hosts/container-factory/arm.nix": ["container-factory-aarch64"],
@@ -6693,27 +6693,27 @@
     },
     "my.containers.persona-runtime.autoStart": {
       "type": "bool",
-      "declared": ["nix-presets/containers/persona-runtime.nix:158"],
+      "declared": ["nix-presets/containers/persona-runtime.nix:164"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.persona-runtime"],
       "set_by": {},
       "true_on": []
     },
     "my.containers.persona-runtime.egress.lanAllowlist": {
       "type": "listOf",
-      "declared": ["nix-presets/containers/persona-runtime.nix:193"],
+      "declared": ["nix-presets/containers/persona-runtime.nix:199"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.persona-runtime"],
       "set_by": {}
     },
     "my.containers.persona-runtime.egress.restrictLan": {
       "type": "bool",
-      "declared": ["nix-presets/containers/persona-runtime.nix:184"],
+      "declared": ["nix-presets/containers/persona-runtime.nix:190"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.persona-runtime"],
       "set_by": {},
       "true_on": ["mac-mini", "nixos-nvme"]
     },
     "my.containers.persona-runtime.enable": {
       "type": "bool",
-      "declared": ["nix-presets/containers/persona-runtime.nix:156"],
+      "declared": ["nix-presets/containers/persona-runtime.nix:162"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.persona-runtime"],
       "set_by": {
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"]
@@ -6722,7 +6722,7 @@
     },
     "my.containers.persona-runtime.gitConfigFile": {
       "type": "str",
-      "declared": ["nix-presets/containers/persona-runtime.nix:175"],
+      "declared": ["nix-presets/containers/persona-runtime.nix:181"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.persona-runtime"],
       "set_by": {
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"]
@@ -6730,7 +6730,7 @@
     },
     "my.containers.persona-runtime.hostDataDir": {
       "type": "str",
-      "declared": ["nix-presets/containers/persona-runtime.nix:163"],
+      "declared": ["nix-presets/containers/persona-runtime.nix:169"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.persona-runtime"],
       "set_by": {
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"]
@@ -6738,7 +6738,7 @@
     },
     "my.containers.persona-runtime.ip": {
       "type": "str",
-      "declared": ["nix-presets/containers/persona-runtime.nix:157"],
+      "declared": ["nix-presets/containers/persona-runtime.nix:163"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.persona-runtime"],
       "set_by": {
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"]
@@ -6746,7 +6746,7 @@
     },
     "my.containers.persona-runtime.memoryLimit": {
       "type": "nullOr",
-      "declared": ["nix-presets/containers/persona-runtime.nix:167"],
+      "declared": ["nix-presets/containers/persona-runtime.nix:173"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.persona-runtime"],
       "set_by": {
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"]
@@ -6754,7 +6754,7 @@
     },
     "my.containers.persona-runtime.personas": {
       "type": "attrsOf",
-      "declared": ["nix-presets/containers/persona-runtime.nix:198"],
+      "declared": ["nix-presets/containers/persona-runtime.nix:204"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.persona-runtime"],
       "set_by": {
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"]
@@ -6762,37 +6762,37 @@
     },
     "my.containers.persona-runtime.personas.<name>.apiKeyPath": {
       "type": "nullOr",
-      "declared": ["nix-presets/containers/persona-runtime.nix:210"],
+      "declared": ["nix-presets/containers/persona-runtime.nix:216"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.persona-runtime"],
       "set_by": null
     },
     "my.containers.persona-runtime.personas.<name>.email": {
       "type": "str",
-      "declared": ["nix-presets/containers/persona-runtime.nix:219"],
+      "declared": ["nix-presets/containers/persona-runtime.nix:225"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.persona-runtime"],
       "set_by": null
     },
     "my.containers.persona-runtime.personas.<name>.fullName": {
       "type": "str",
-      "declared": ["nix-presets/containers/persona-runtime.nix:215"],
+      "declared": ["nix-presets/containers/persona-runtime.nix:221"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.persona-runtime"],
       "set_by": null
     },
     "my.containers.persona-runtime.personas.<name>.signingKeyPath": {
       "type": "str",
-      "declared": ["nix-presets/containers/persona-runtime.nix:206"],
+      "declared": ["nix-presets/containers/persona-runtime.nix:212"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.persona-runtime"],
       "set_by": null
     },
     "my.containers.persona-runtime.personas.<name>.tool": {
       "type": "enum",
-      "declared": ["nix-presets/containers/persona-runtime.nix:202"],
+      "declared": ["nix-presets/containers/persona-runtime.nix:208"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.persona-runtime"],
       "set_by": null
     },
     "my.containers.persona-runtime.secretsEnvFile": {
       "type": "str",
-      "declared": ["nix-presets/containers/persona-runtime.nix:171"],
+      "declared": ["nix-presets/containers/persona-runtime.nix:177"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.persona-runtime"],
       "set_by": {
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"]
@@ -6800,7 +6800,7 @@
     },
     "my.containers.persona-runtime.signingKeyFile": {
       "type": "str",
-      "declared": ["nix-presets/containers/persona-runtime.nix:179"],
+      "declared": ["nix-presets/containers/persona-runtime.nix:185"],
       "modules": ["nix-presets/flake.nix#nixosModules.all", "nix-presets/flake.nix#nixosModules.persona-runtime"],
       "set_by": {
         "nix-config/hosts/mac-mini/default.nix": ["mac-mini"]
