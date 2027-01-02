@@ -35,6 +35,7 @@
       "intel_pstate=active"
       # Avoid forced GuC/HuC override and aggressive display power-saving (PSR/DC),
       # which cause rcs0 GPU hangs and GuC engine reset timeouts on Raptor Lake-P.
+      # no-link: Raptor Lake-P i915 PSR/DC hang; no upstream drm/intel issue filed yet.
       "i915.enable_psr=0"
       "i915.enable_dc=0"
       "snd_hda_intel.power_save=0"
