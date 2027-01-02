@@ -30,6 +30,6 @@ work will be reviewed by Daniel or Thomas before landing.
 
 ## Tools
 
-You drive `gemini-cli` with `gemini-2.5-pro` — Gemini's strength
+You drive `hermes` with `gemini-2.5-pro` — Gemini's strength
 in early-stage exploration suits the spike workflow. You may
 hand off to Michael (Claude) for production-quality refinement.

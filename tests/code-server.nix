@@ -18,13 +18,16 @@ pkgs.testers.runNixOSTest {
           uid = 1000;
         };
 
-        networking.bridges."${config.my.network.bridge}".interfaces = [ ];
-        networking.interfaces."${config.my.network.bridge}".ipv4.addresses = [
-          {
-            address = "10.88.0.1";
-            prefixLength = 24;
-          }
-        ];
+        networking = {
+          nftables.enable = true;
+          bridges."${config.my.network.bridge}".interfaces = [ ];
+          interfaces."${config.my.network.bridge}".ipv4.addresses = [
+            {
+              address = "10.88.0.1";
+              prefixLength = 24;
+            }
+          ];
+        };
 
         virtualisation.oci-containers.backend = "podman";
 

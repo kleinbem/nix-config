@@ -4,7 +4,7 @@
 let
   personas = import ../personas.nix;
   toolApiKeyField = {
-    gemini-cli = "gemini_api_key";
+    hermes = "gemini_api_key";
     claude-code = "anthropic_api_key";
   };
   invocablePersonas = lib.filterAttrs (_: p: toolApiKeyField ? ${p.tool}) personas;
