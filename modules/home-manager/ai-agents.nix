@@ -25,9 +25,10 @@ let
       package = null; # provided by modules.opencode (self-updating `nix run`)
       skillDir = ".config/opencode/skills";
     };
-    gemini = {
-      exe = "gemini";
-      package = pkgs.gemini-cli;
+    antigravity = {
+      exe = "agy";
+      # modules.herdr installs google-antigravity-cli itself when enabled.
+      package = if config.modules.herdr.enable or false then null else pkgs.google-antigravity-cli;
       skillDir = ".gemini/config/skills";
     };
     codex = {
@@ -226,8 +227,8 @@ let
       );
 
   # Deep-merges declared keys into a JSON settings file (lists are replaced).
-  # Reads comments, as Gemini CLI does (strip-json-comments). Exit 3 = nothing
-  # to change, so a commented file isn't rewritten; 2 = unparseable.
+  # Reads JSON5/comments. Exit 3 = nothing to change, so a commented file
+  # isn't rewritten; 2 = unparseable.
   jsonSettingsMerge =
     pkgs.writers.writePython3 "json-settings-merge"
       {
@@ -354,7 +355,7 @@ in
       type = lib.types.listOf (lib.types.enum (lib.attrNames agents));
       default = [ ];
       example = [
-        "gemini"
+        "antigravity"
         "codex"
       ];
       description = ''
@@ -521,16 +522,6 @@ in
     home.activation.claudeSettings = lib.mkIf (cfg.claude.settings != { }) (
       mergeJsonSettings "claude" ".claude/settings.json" cfg.claude.settings
     );
-
-    # Gemini CLI reads only GEMINI.md by default; repos carry AGENTS.md.
-    # Set even when gemini isn't installed here: devshells and `just agent`
-    # bring their own gemini, which still reads ~/.gemini.
-    home.activation.geminiSettings = mergeJsonSettings "gemini" ".gemini/settings.json" {
-      context.fileName = [
-        "AGENTS.md"
-        "GEMINI.md"
-      ];
-    };
 
     # goose's config.yaml gets the same kind of merge from services.cadre.
     services.cadre.goose.extensions = lib.mkIf (

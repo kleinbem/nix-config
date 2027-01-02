@@ -94,7 +94,7 @@
     kind = "agent";
     date-joined = "2026-06-16";
     signing-key = "id_ed25519_juan-gonzalez";
-    tool = "gemini-cli";
+    tool = "hermes";
     model = "gemini-2.5-pro";
     role-tags = [
       "experimental"

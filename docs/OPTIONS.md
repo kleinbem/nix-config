@@ -15,7 +15,7 @@ Use this index to find (1) where an option is declared, (2) which files set it (
 
 ### `modules.ai-agents`
 
-- **Declared:** `nix-config/modules/home-manager/ai-agents.nix:341`
+- **Declared:** `nix-config/modules/home-manager/ai-agents.nix:342`
 - **Sub-options:** `claude.settings`, `crashHandler.enable`, `defaultAgent`, `enable`, `goose.extraPackages`, `goose.mcpExtensions`, `goose.ntfy.minSeconds`, `goose.ntfy.tokenFile`, `goose.ntfy.topicFile`, `goose.ntfy.url`, `installAgents`, `skills.enable`
 - **Configured in:** `user:martin`
 - **Enabled on:** hm: martin@nixos-nvme

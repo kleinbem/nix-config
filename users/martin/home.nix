@@ -66,7 +66,7 @@ in
       # services.cadre.goose.settings below.
       installAgents = [
         "goose"
-        "gemini"
+        "antigravity"
       ];
       goose.extraPackages = [ pkgs.claude-agent-acp ];
     };
