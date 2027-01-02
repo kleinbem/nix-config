@@ -57,6 +57,9 @@ in
     # no-link: bridge firmware bug; not yet in the kernel's unusual_uas.h.
     kernelParams = [
       "usb-storage.quirks=152d:0581:u"
+      # Disable Panel Self-Refresh to avoid i915 rcs0 GPU hangs on Raptor Lake-P.
+      # no-link: Raptor Lake-P i915 PSR hang; no upstream drm/intel issue filed yet.
+      "i915.enable_psr=0"
     ];
     # acpi_tad takes rtc0 before rtc_cmos, and neither chrony nor hwclock can
     # use it, so the CMOS clock never gets trimmed and boots start years behind.
